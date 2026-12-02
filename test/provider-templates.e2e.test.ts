@@ -1,15 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { getProviderTemplate, resolveRegionTemplate } from "@/templates";
+import { getAvailableProviders, getProviderTemplate, resolveRegionTemplate } from "@/templates";
 
 const root = mkdtempSync(join(tmpdir(), "claude-multi-templates-"));
 const home = join(root, "home");
@@ -20,8 +13,16 @@ const cases = [
   { name: "minimax", provider: "minimax", apiKey: "sk-test-minimax" },
   { name: "deepseek", provider: "deepseek", apiKey: "sk-test-deepseek" },
   { name: "mimo", provider: "mimo", apiKey: "sk-test-mimo" },
+  { name: "mimo-ultraspeed", provider: "mimo-ultraspeed", apiKey: "sk-test-mimo-ultra" },
   { name: "mimo-token", provider: "mimo-token", apiKey: "tp-test-mimo", region: "sgp" },
+  {
+    name: "mimo-token-ultraspeed",
+    provider: "mimo-token-ultraspeed",
+    apiKey: "tp-test-mimo-ultra",
+    region: "ams",
+  },
   { name: "kimi", provider: "kimi", apiKey: "sk-test-kimi" },
+  { name: "kimi-highspeed", provider: "kimi-highspeed", apiKey: "sk-test-kimi-fast" },
   { name: "qwen", provider: "qwen", apiKey: "sk-test-qwen" },
   { name: "qwen-coding", provider: "qwen-coding", apiKey: "sk-test-qwen-coding" },
 ] as const;
@@ -41,6 +42,14 @@ afterAll(() => {
 });
 
 describe("provider template CLI smoke test", () => {
+  test("smoke test cases cover every available provider", () => {
+    expect(cases.map((c) => c.provider).toSorted()).toEqual(
+      getAvailableProviders()
+        .map((p) => p.name)
+        .toSorted(),
+    );
+  });
+
   for (const testCase of cases) {
     test(`creates ${testCase.name} with the shipped template`, async () => {
       const configDir = join(root, `inst-${testCase.name}`);
@@ -98,10 +107,14 @@ describe("provider template CLI smoke test", () => {
         env: Record<string, string>;
       };
       const template = getProviderTemplate(testCase.provider)!;
+      if (template.warning) {
+        expect(stderr).toContain(template.warning);
+      } else {
+        expect(stderr).not.toContain("High cost");
+      }
+
       const resolved =
-        "region" in testCase
-          ? resolveRegionTemplate(template, testCase.region)
-          : template;
+        "region" in testCase ? resolveRegionTemplate(template, testCase.region) : template;
       const expected = resolved.settings.env;
 
       for (const [key, value] of Object.entries(expected)) {

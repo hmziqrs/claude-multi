@@ -6,6 +6,7 @@ export interface ProviderTemplate {
   name: string;
   displayName: string;
   description: string;
+  warning?: string;
   settings: {
     env: Record<string, string>;
     includeCoAuthoredBy: boolean;
@@ -20,20 +21,21 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
     name: "glm",
     displayName: "GLM Coding Plan",
     description:
-      "GLM-5.3 and GLM-5.3-Flash via the z.ai Coding Plan, with GLM-5.3 for main work and Flash for background tasks",
+      "GLM-5.4 and GLM-5.3-Flash via the z.ai Coding Plan, with GLM-5.4 for main work and Flash for background tasks",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
         ANTHROPIC_BASE_URL: "https://api.z.ai/api/anthropic",
         API_TIMEOUT_MS: "3000000",
-        ANTHROPIC_MODEL: "glm-5.3[1m]",
-        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3[1m]",
-        ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.3[1m]",
-        ANTHROPIC_DEFAULT_FABLE_MODEL: "glm-5.3[1m]",
+        ANTHROPIC_MODEL: "glm-5.4[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.4[1m]",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.4[1m]",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "glm-5.4[1m]",
         ANTHROPIC_DEFAULT_HAIKU_MODEL: "glm-5.3-flash[1m]",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1000000",
         CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1000000",
         CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
-        CLAUDE_CODE_EFFORT_LEVEL: "high",
+        CLAUDE_CODE_EFFORT_LEVEL: "max",
         CLAUDE_CODE_ALWAYS_ENABLE_EFFORT: "1",
         MAX_THINKING_TOKENS: "8000",
         CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
@@ -115,6 +117,30 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
       alwaysThinkingEnabled: false,
     },
   },
+  "mimo-ultraspeed": {
+    name: "mimo-ultraspeed",
+    displayName: "Xiaomi MiMo (Ultraspeed)",
+    description:
+      "MiMo-V2.6-Pro-Ultraspeed (up to 20x faster) and MiMo-V2.6-Flash via platform.xiaomimimo.com — 10x per-token cost",
+    warning:
+      "High cost: mimo-v2.6-pro-ultraspeed costs 10x standard V2.6-Pro ($4.35/1M input, $8.70/1M output vs $0.435/$0.87). Real-time API only (no Batch API).",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://api.xiaomimimo.com/anthropic",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "mimo-v2.6-flash[1m]",
+        CLAUDE_CODE_SUBAGENT_MODEL: "mimo-v2.6-flash[1m]",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
   "mimo-token": {
     name: "mimo-token",
     displayName: "Xiaomi MiMo (Token Plan)",
@@ -129,6 +155,30 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
         ANTHROPIC_DEFAULT_OPUS_MODEL: "mimo-v2.6-pro[1m]",
         ANTHROPIC_DEFAULT_SONNET_MODEL: "mimo-v2.6-pro[1m]",
         ANTHROPIC_DEFAULT_FABLE_MODEL: "mimo-v2.6-pro[1m]",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "mimo-v2.6-flash[1m]",
+        CLAUDE_CODE_SUBAGENT_MODEL: "mimo-v2.6-flash[1m]",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  "mimo-token-ultraspeed": {
+    name: "mimo-token-ultraspeed",
+    displayName: "Xiaomi MiMo (Token Plan Ultraspeed)",
+    description:
+      "MiMo-V2.6-Pro-Ultraspeed (up to 20x faster) and MiMo-V2.6-Flash via Xiaomi Token Plan — 10x credit cost, Pro/Max tiers only",
+    warning:
+      "High cost & tier limit: mimo-v2.6-pro-ultraspeed consumes 10x credits vs standard V2.6-Pro and requires Token Plan Pro or Max (not Lite).",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://token-plan-cn.xiaomimimo.com/anthropic",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
         ANTHROPIC_DEFAULT_HAIKU_MODEL: "mimo-v2.6-flash[1m]",
         CLAUDE_CODE_SUBAGENT_MODEL: "mimo-v2.6-flash[1m]",
         CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
@@ -163,20 +213,48 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
       alwaysThinkingEnabled: false,
     },
   },
+  "kimi-highspeed": {
+    name: "kimi-highspeed",
+    displayName: "Moonshot Kimi (Highspeed)",
+    description:
+      "Kimi K3.1 Pro Highspeed (2-3x faster) via moonshot.ai, with standard K3.1 Pro for haiku/subagents — 2x token cost ($4/$20 per 1M)",
+    warning:
+      "High cost: kimi-k3.1-pro-highspeed costs 2x standard K3.1 Pro ($4/1M input, $20/1M output vs $2/$10). Haiku and subagents stay on standard speed.",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://api.moonshot.ai/anthropic",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "kimi-k3.1-pro-highspeed[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "kimi-k3.1-pro-highspeed[1m]",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "kimi-k3.1-pro-highspeed[1m]",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "kimi-k3.1-pro-highspeed[1m]",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "kimi-k3.1-pro[1m]",
+        CLAUDE_CODE_SUBAGENT_MODEL: "kimi-k3.1-pro[1m]",
+        CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1000000",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+        CLAUDE_CODE_EFFORT_LEVEL: "max",
+        CLAUDE_CODE_ALWAYS_ENABLE_EFFORT: "1",
+        MAX_THINKING_TOKENS: "16000",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
   qwen: {
     name: "qwen",
     displayName: "Qwen (Alibaba)",
     description:
-      "Qwen3.8-Max, Qwen3.7-Plus, and Qwen3.8-Flash via Alibaba DashScope, pay-per-token API",
+      "Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash via Alibaba DashScope, pay-per-token API",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
         ANTHROPIC_BASE_URL: "https://dashscope-intl.aliyuncs.com/apps/anthropic",
         API_TIMEOUT_MS: "3000000",
-        ANTHROPIC_MODEL: "qwen3.8-max",
-        ANTHROPIC_DEFAULT_OPUS_MODEL: "qwen3.8-max",
+        ANTHROPIC_MODEL: "qwen4-max",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "qwen4-max",
         ANTHROPIC_DEFAULT_SONNET_MODEL: "qwen3.7-plus",
-        ANTHROPIC_DEFAULT_FABLE_MODEL: "qwen3.8-max",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "qwen4-max",
         ANTHROPIC_DEFAULT_HAIKU_MODEL: "qwen3.8-flash",
         CLAUDE_CODE_SUBAGENT_MODEL: "qwen3.8-flash",
         CLAUDE_CODE_MAX_CONTEXT_TOKENS: "983616",
@@ -216,6 +294,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
 
 const API_KEY_PREFIXES: Record<string, string> = {
   "mimo-token": "tp_",
+  "mimo-token-ultraspeed": "tp_",
 };
 
 export function getApiKeyPlaceholder(providerName: string): string {
@@ -240,6 +319,7 @@ export const MIMO_TOKEN_REGIONS: Record<string, { label: string; baseUrl: string
 
 const PROVIDER_REGION_MAPS: Record<string, Record<string, { label: string; baseUrl: string }>> = {
   "mimo-token": MIMO_TOKEN_REGIONS,
+  "mimo-token-ultraspeed": MIMO_TOKEN_REGIONS,
 };
 
 export function providerHasRegions(providerName: string): boolean {
@@ -311,9 +391,7 @@ export function getProviderByBaseUrl(baseUrl: string): string | null {
     const templateUrl = template.settings.env.ANTHROPIC_BASE_URL;
     if (!templateUrl) continue;
 
-    if (name === "mimo-token") {
-      if (normalizedBaseUrl.startsWith("https://token-plan-")) continue;
-    }
+    if (providerHasRegions(name)) continue;
 
     if (normalizedBaseUrl === templateUrl) return name;
   }
@@ -333,7 +411,21 @@ export function detectProvider(configDir: string): string | null {
     const raw = JSON.parse(readFileSync(settingsFile, "utf-8")) as Record<string, unknown>;
     const env = raw.env as Record<string, string> | undefined;
     if (!env?.ANTHROPIC_BASE_URL) return null;
-    return getProviderByBaseUrl(env.ANTHROPIC_BASE_URL);
+    const provider = getProviderByBaseUrl(env.ANTHROPIC_BASE_URL);
+    if (!provider) return null;
+
+    const model = typeof env.ANTHROPIC_MODEL === "string" ? env.ANTHROPIC_MODEL : "";
+    if (provider === "kimi" && model.startsWith("kimi-k3.1-pro-highspeed")) {
+      return "kimi-highspeed";
+    }
+    if (provider === "mimo" && model.startsWith("mimo-v2.6-pro-ultraspeed")) {
+      return "mimo-ultraspeed";
+    }
+    if (provider === "mimo-token" && model.startsWith("mimo-v2.6-pro-ultraspeed")) {
+      return "mimo-token-ultraspeed";
+    }
+
+    return provider;
   } catch {
     return null;
   }
@@ -349,6 +441,7 @@ export const LEGACY_ENV_DEFAULTS: Readonly<
     MAX_OUTPUT_TOKENS: ["64000", "128000"],
     CLAUDE_CODE_AUTO_COMPACT_WINDOW: ["131072"],
     CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: ["75"],
+    CLAUDE_CODE_EFFORT_LEVEL: ["high"],
   },
   minimax: {
     MAX_OUTPUT_TOKENS: ["64000", "512000"],
@@ -359,10 +452,21 @@ export const LEGACY_ENV_DEFAULTS: Readonly<
   mimo: {
     MAX_OUTPUT_TOKENS: ["128000"],
   },
+  "mimo-ultraspeed": {
+    MAX_OUTPUT_TOKENS: ["128000"],
+  },
   "mimo-token": {
     MAX_OUTPUT_TOKENS: ["128000"],
   },
+  "mimo-token-ultraspeed": {
+    MAX_OUTPUT_TOKENS: ["128000"],
+  },
   kimi: {
+    MAX_OUTPUT_TOKENS: ["65536", "131072"],
+    CLAUDE_CODE_AUTO_COMPACT_WINDOW: ["262144"],
+    CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: ["75"],
+  },
+  "kimi-highspeed": {
     MAX_OUTPUT_TOKENS: ["65536", "131072"],
     CLAUDE_CODE_AUTO_COMPACT_WINDOW: ["262144"],
     CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: ["75"],

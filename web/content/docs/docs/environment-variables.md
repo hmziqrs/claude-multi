@@ -95,17 +95,20 @@ The templates set this window at or below the model's context limit. Values belo
 
 ## Per-provider defaults
 
-Each template writes its own base URL, model slots, timeout, and tuning values. This table matches `src/templates.ts` in 0.13.2.
+Each template writes its own base URL, model slots, timeout, and tuning values. This table matches `src/templates.ts`.
 
 | Template | Provider page | Base URL | Primary slot | Fable slot | Fast slot | Timeout |
 |----------|---------------|----------|--------------|------------|-----------|---------|
-| `glm` | [GLM](/providers/glm/) | `https://api.z.ai/api/anthropic` | `glm-5.3[1m]` | `glm-5.3[1m]` | `glm-5.3-flash[1m]` | `3000000` |
+| `glm` | [GLM](/providers/glm/) | `https://api.z.ai/api/anthropic` | `glm-5.4[1m]` | `glm-5.4[1m]` | `glm-5.3-flash[1m]` | `3000000` |
 | `minimax` | [MiniMax](/providers/minimax/) | `https://api.minimax.io/anthropic` | `MiniMax-M3.1-Flash[1m]` | `MiniMax-M3.1-Flash[1m]` | `MiniMax-M3.1-Flash[1m]` | `3000000` |
 | `deepseek` | [DeepSeek](/providers/deepseek/) | `https://api.deepseek.com/anthropic` | `deepseek-flash[1m]` | `deepseek-flash[1m]` | `deepseek-flash` | `3000000` |
 | `mimo` | [Xiaomi MiMo](/providers/mimo/) | `https://api.xiaomimimo.com/anthropic` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
+| `mimo-ultraspeed` | [Xiaomi MiMo](/providers/mimo/) | `https://api.xiaomimimo.com/anthropic` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
 | `mimo-token` | [Xiaomi MiMo](/providers/mimo/) | `https://token-plan-cn.xiaomimimo.com/anthropic` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
+| `mimo-token-ultraspeed` | [Xiaomi MiMo](/providers/mimo/) | `https://token-plan-cn.xiaomimimo.com/anthropic` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
 | `kimi` | [Moonshot Kimi](/providers/kimi/) | `https://api.moonshot.ai/anthropic` | `kimi-k3.1-pro[1m]` | `kimi-k3.1-pro[1m]` | `kimi-k3.1-pro[1m]` | `3000000` |
-| `qwen` | [Alibaba Qwen](/providers/qwen/) | `https://dashscope-intl.aliyuncs.com/apps/anthropic` | `qwen3.8-max` | `qwen3.8-max` | `qwen3.8-flash` | `3000000` |
+| `kimi-highspeed` | [Moonshot Kimi](/providers/kimi/) | `https://api.moonshot.ai/anthropic` | `kimi-k3.1-pro-highspeed[1m]` | `kimi-k3.1-pro-highspeed[1m]` | `kimi-k3.1-pro[1m]` | `3000000` |
+| `qwen` | [Alibaba Qwen](/providers/qwen/) | `https://dashscope-intl.aliyuncs.com/apps/anthropic` | `qwen4-max` | `qwen4-max` | `qwen3.8-flash` | `3000000` |
 | `qwen-coding` | [Alibaba Qwen](/providers/qwen/) | `https://coding-intl.dashscope.aliyuncs.com/apps/anthropic` | `qwen3.7-plus` | `qwen3.7-plus` | `qwen3.7-plus` | `3000000` |
 
 The primary column shows `ANTHROPIC_MODEL`. The Fable column shows `ANTHROPIC_DEFAULT_FABLE_MODEL`. The fast column shows `ANTHROPIC_DEFAULT_HAIKU_MODEL`. Templates that set `CLAUDE_CODE_SUBAGENT_MODEL` point it at the fast model.
@@ -116,26 +119,29 @@ Other defaults that differ by template:
 
 | Template | Output and reasoning defaults |
 |----------|-------------------------------|
-| `glm` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=high`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=8000`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
+| `glm` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=8000`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
 | `minimax` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=524288`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
 | `deepseek` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=32000` |
 | `mimo` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` |
+| `mimo-ultraspeed` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` (10x per-token cost; real-time API only) |
 | `mimo-token` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` |
+| `mimo-token-ultraspeed` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` (10x credits; Token Plan Pro/Max only) |
 | `kimi` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=16000` |
+| `kimi-highspeed` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=16000` (2x input/output cost) |
 | `qwen` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=75`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `MAX_THINKING_TOKENS=16000` |
 | `qwen-coding` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=75`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `MAX_THINKING_TOKENS=16000` |
 
-The `mimo-token` base URL depends on the region you picked at creation. `cn` uses `token-plan-cn.xiaomimimo.com`, `sgp` uses `token-plan-sgp.xiaomimimo.com`, and `ams` uses `token-plan-ams.xiaomimimo.com`. All three keep the `/anthropic` path.
+The `mimo-token` and `mimo-token-ultraspeed` base URLs depend on the region you picked at creation. `cn` uses `token-plan-cn.xiaomimimo.com`, `sgp` uses `token-plan-sgp.xiaomimimo.com`, and `ams` uses `token-plan-ams.xiaomimimo.com`. All three keep the `/anthropic` path.
 
 ## Template status
 
-The 0.13.2 templates match the current vendor model lists as of 2026-11-03. The notes below cover plan coverage and model availability where they affect a slot.
+The templates match the current vendor model lists as of 2026-12-02. The notes below cover plan coverage and model availability where they affect a slot.
 
 ### Alibaba Qwen
 
-The `qwen` template maps `qwen3.8-max` to the primary, opus, and fable slots, `qwen3.7-plus` to sonnet, and `qwen3.8-flash` to haiku and subagents. It sets `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616` and compacts at 75 percent. It does not set an effort level, so the provider default applies.
+The `qwen` template maps `qwen4-max` to the primary, opus, and fable slots, `qwen3.7-plus` to sonnet, and `qwen3.8-flash` to haiku and subagents. It sets `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616` and compacts at 75 percent. It does not set an effort level, so the provider default applies.
 
-The `qwen-coding` template uses `qwen3.7-plus` in every slot. The Coding Plan includes Qwen3.7-Plus but not Qwen3.8-Max or Qwen3.8-Flash. That is a plan limit, not an endpoint limit. If the plan rejects requests above 200K, lower `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to `200000`.
+The `qwen-coding` template uses `qwen3.7-plus` in every slot. The Coding Plan includes Qwen3.7-Plus but not Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash. That is a plan limit, not an endpoint limit. If the plan rejects requests above 200K, lower `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to `200000`.
 
 `qwen3-coder-next` and `qwen3-coder-plus` are absent from the current Anthropic-compatible model matrix. Only `qwen3-coder-flash` remains as a legacy Coder model.
 
@@ -159,9 +165,9 @@ The `kimi` template uses `kimi-k3.1-pro[1m]` in every slot, including Fable. Sta
 
 ### GLM
 
-The `glm` template maps `glm-5.3[1m]` to the primary, opus, sonnet, and Fable slots and `glm-5.3-flash[1m]` to haiku. It sets effort to `high` and adds `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Z.ai's current default configuration maps opus, sonnet, and haiku to `glm-5.3-flash[1m]`; the template keeps the manual split so the main slots use the flagship model. GLM-5-Turbo is not a Coding Plan model and is not a template tier.
+The `glm` template maps `glm-5.4[1m]` to the primary, opus, sonnet, and Fable slots and `glm-5.3-flash[1m]` to haiku. It sets effort to `max`, adds `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, and sets `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000`. There is no GLM-5.4-Flash model yet, so haiku stays on `glm-5.3-flash[1m]`. GLM-5-Turbo is not a Coding Plan model and is not a template tier.
 
-If you created an instance before 0.13.2 (including 0.13.0 and 0.13.1), run `claude-multi doctor check`, then `claude-multi doctor fix`. The sync updates model slots, the Fable alias, the effort opt-in, and known legacy defaults while keeping your API key and custom values.
+If you created an instance earlier, run `claude-multi doctor check`, then `claude-multi doctor fix`. The sync updates model slots, the Fable alias, the effort opt-in, and known legacy defaults while keeping your API key and custom values.
 
 ## Where to set variables
 
@@ -169,7 +175,7 @@ claude-multi variables go in your shell profile (`.zshrc`, `.bashrc`, `.profile`
 
 Instance variables go in `~/.claude-<name>/settings.json` under `env`. The provider template fills them when you create the instance, and they apply to that instance only. They do not affect other instances or your default `~/.claude` setup. See [Configuration](/docs/configuration/) for the file layout and [Plugins and MCP](/docs/plugins-mcp/) for MCP server settings.
 
-Reviewed 2026-11-03
+Reviewed 2026-12-02
 
 ## Related
 

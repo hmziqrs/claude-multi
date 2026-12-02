@@ -109,10 +109,15 @@ program
   .option("--skip-prompts", "Skip interactive prompts (start fresh)")
   .option(
     "--provider <name>",
-    "Use a provider template (glm, minimax, deepseek, mimo, mimo-token, kimi, qwen, qwen-coding)",
+    `Use a provider template (${getAvailableProviders()
+      .map((p) => p.name)
+      .join(", ")})`,
   )
   .option("--api-key <key>", "API key for the provider")
-  .option("--region <region>", "Region for regional providers (e.g., cn, sgp, ams for mimo-token)")
+  .option(
+    "--region <region>",
+    "Region for regional providers (e.g., cn, sgp, ams for mimo-token, mimo-token-ultraspeed)",
+  )
   .option("--auto-sync", "Auto-sync plugins/skills via symlinks (default)")
   .option("--manual", "Manually manage plugins/skills (full copy)")
   .option("--half-manual", "Symlink individual plugins/skills, new installs stay isolated")
@@ -372,6 +377,9 @@ program
           if (useProviderTemplate && providerTemplate) {
             await mergeProviderEnv(configDir, providerTemplate, apiKey);
             console.log(chalk.green(`✓ Applied ${providerTemplate.displayName} template`));
+            if (providerTemplate.warning) {
+              console.warn(chalk.yellow(`⚠ ${providerTemplate.warning}`));
+            }
           }
         } catch (err: unknown) {
           await removeInstance(name).catch(() => {});

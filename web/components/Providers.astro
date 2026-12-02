@@ -6,7 +6,7 @@ const providers = [
   {
     name: 'GLM Coding Plan',
     templates: 1,
-    models: 'GLM-5.3, GLM-5.3-Flash',
+    models: 'GLM-5.4, GLM-5.3-Flash',
     alias: 'claude-glm',
     href: '/providers/glm/',
   },
@@ -26,22 +26,22 @@ const providers = [
   },
   {
     name: 'Xiaomi MiMo',
-    templates: 2,
-    models: 'MiMo V2.6',
+    templates: 4,
+    models: 'MiMo V2.6 (+ Ultraspeed)',
     alias: 'claude-mimo',
     href: '/providers/mimo/',
   },
   {
     name: 'Moonshot Kimi',
-    templates: 1,
-    models: 'Kimi K3.1 Pro',
+    templates: 2,
+    models: 'Kimi K3.1 Pro (+ Highspeed)',
     alias: 'claude-kimi',
     href: '/providers/kimi/',
   },
   {
     name: 'Alibaba Qwen',
     templates: 2,
-    models: 'Qwen3.8-Max, Qwen3.7-Plus, Qwen3.8-Flash',
+    models: 'Qwen4-Max, Qwen3.7-Plus, Qwen3.8-Flash',
     alias: 'claude-qwen',
     href: '/providers/qwen/',
   },
@@ -63,7 +63,7 @@ const graph = {
     {
       chain: [
         { label: 'lab', sublabel: '~/.claude-lab', icon: 'folder', status: 'running' },
-        { label: 'GLM-5.3', sublabel: 'api.z.ai', tone: 'violet' },
+        { label: 'GLM-5.4', sublabel: 'api.z.ai', tone: 'violet' },
         { label: 'GLM-5.3-Flash', sublabel: 'api.z.ai', tone: 'violet' },
       ],
     },
@@ -81,7 +81,7 @@ const graph = {
 
   <div class="ui-section__inner">
     <div class="ui-section__head">
-      <h2 class="ui-section-title">Six providers, eight templates.</h2>
+      <h2 class="ui-section-title">Six providers, eleven templates.</h2>
       <p class="ui-section-sub">
         Each template sets the base URL and model names for one provider or plan. Pick one,
         paste a key, and the config lands in

@@ -1,8 +1,8 @@
 ---
 title: "Moonshot Kimi K3.1 Pro Provider for Claude Code"
-description: "Run Claude Code with Kimi K3.1 Pro in every slot. 1M context, always-on thinking, pay-per-token pricing, and the K2 retirement timeline."
+description: "Run Claude Code with Kimi K3.1 Pro or the 2-3x faster Kimi Highspeed template. 1M context, always-on thinking, pay-per-token pricing, and the K2 retirement timeline."
 provider: "kimi"
-tagline: "One model for every slot, 1M context"
+tagline: "1M context, standard or 2-3x faster highspeed template"
 setupCommand: "claude-multi add kimi"
 useCases:
   - "Agentic coding with complex tool chains"
@@ -11,30 +11,31 @@ useCases:
   - "API integration and glue code"
 pricing: "Pay-per-token via platform.kimi.ai"
 order: 5
-updated: 2026-11-03
+updated: 2026-12-02
 ---
 
-[Kimi K3.1 Pro](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart) is Moonshot's current flagship: 1M token context, vision input, tool calling, and thinking that cannot be turned off. K2.7 Code is the older coding specialist with a 256K window and closed to new users on October 31, 2026. Both connect through the Anthropic-compatible endpoint at `api.moonshot.ai/anthropic`.
+[Kimi K3.1 Pro](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart) is Moonshot's current flagship: 1M token context, vision input, tool calling, and thinking that cannot be turned off. claude-multi ships two Kimi templates: standard `kimi` for everyday cost and `kimi-highspeed` for 2 to 3x faster main-slot inference at double the input and output price. K2.7 Code is the older coding specialist with a 256K window and closed to new users on October 31, 2026. All connect through the Anthropic-compatible endpoint at `api.moonshot.ai/anthropic`.
 
 ## Model specs
 
 | Role | Model | Context | Max output |
 |------|-------|---------|------------|
-| Primary, opus, sonnet, fable, haiku, subagents | `kimi-k3.1-pro[1m]` | 1M | 131K default, up to 1M |
-| Optional faster variant | `kimi-k3.1-pro-highspeed[1m]` | 1M | 131K default, up to 1M |
+| `kimi`: primary, opus, sonnet, fable, haiku, subagents | `kimi-k3.1-pro[1m]` | 1M | 131K default, up to 1M |
+| `kimi-highspeed`: primary, opus, sonnet, fable | `kimi-k3.1-pro-highspeed[1m]` | 1M | 131K default, up to 1M |
+| `kimi-highspeed`: haiku, subagents | `kimi-k3.1-pro[1m]` | 1M | 131K default, up to 1M |
 | Legacy | `kimi-k2.7-code` | 256K | 32K default |
 | Legacy | `kimi-k2.6` | 256K | 32K default |
 | Retired | `kimi-k2.5` | 256K | n/a |
 
-K3.1 Pro Highspeed runs the same model 2 to 3 times faster at double the token price. It is optional. The template uses standard speed in every slot, including haiku and subagents, because the fast slots do not need the extra cost.
+K3.1 Pro Highspeed runs the same model 2 to 3 times faster at double the input and output price. The standard `kimi` template keeps standard speed in every slot. The `kimi-highspeed` template puts `kimi-k3.1-pro-highspeed[1m]` in primary, opus, sonnet, and fable while keeping `kimi-k3.1-pro[1m]` in haiku and subagents so background calls do not pay the 2x premium.
 
-K3.1 Pro always thinks. `reasoning_effort` accepts `low`, `high`, and `max`, and defaults to `max`. The template sets `max`, adds `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, and uses `MAX_THINKING_TOKENS=16000` as a client-side hint.
+K3.1 Pro always thinks. `reasoning_effort` accepts `low`, `high`, and `max`, and defaults to `max`. Both templates set `max`, add `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, and use `MAX_THINKING_TOKENS=16000` as a client-side hint.
 
 K2.7 Code does not support non-thinking mode and fixes temperature at 1.0. It remains available to existing users during the K2 retirement window.
 
 ## Template status: current
 
-The 0.13.2 template ships `kimi-k3.1-pro[1m]` for primary, opus, sonnet, fable, haiku, and subagents. It sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to 1000000, `CLAUDE_CODE_MAX_OUTPUT_TOKENS` to 128000, `CLAUDE_CODE_EFFORT_LEVEL` to `max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT` to `1`, and `MAX_THINKING_TOKENS` to 16000. No manual override is needed for a new instance.
+The standard `kimi` template ships `kimi-k3.1-pro[1m]` for primary, opus, sonnet, fable, haiku, and subagents. The `kimi-highspeed` template ships `kimi-k3.1-pro-highspeed[1m]` for primary, opus, sonnet, and fable, and `kimi-k3.1-pro[1m]` for haiku and subagents. Both set `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to 1000000, `CLAUDE_CODE_MAX_OUTPUT_TOKENS` to 128000, `CLAUDE_CODE_EFFORT_LEVEL` to `max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT` to `1`, and `MAX_THINKING_TOKENS` to 16000. No manual override is needed for a new instance.
 
 Kimi always thinks and has no thinking-budget parameter, so `MAX_THINKING_TOKENS` is a client-side hint; reasoning depth follows the effort level.
 
@@ -56,13 +57,17 @@ Do not mix K3.1 Pro with a K2 model in the same instance. Claude Code applies on
 ## Setup
 
 1. Create an account at [platform.kimi.ai](https://platform.kimi.ai) and generate an API key
-2. Run the setup command:
+2. Run the setup command for standard speed (or `kimi-highspeed` for 2-3x faster main slots):
 
 ```sh
 claude-multi add kimi
+# Or for 2-3x faster primary/opus/sonnet/fable slots (2x input/output cost):
+claude-multi add kimi-highspeed
 ```
 
 3. Paste your API key when prompted
+
+> **Cost warning (`kimi-highspeed`):** `kimi-k3.1-pro-highspeed[1m]` bills at **2x the input and output cost** of standard K3.1 Pro ($4.00/1M input and $20.00/1M output vs $2.00/$10.00; cache reads stay $0.20/1M). The `kimi-highspeed` template keeps haiku and subagents on standard `kimi-k3.1-pro[1m]` so background calls do not pay the 2x rate.
 
 K3.1 Pro requires a top-up of at least $1. Your cumulative top-up also sets your rate limits.
 
@@ -76,7 +81,7 @@ Kimi bills per token, with no subscription on the API. Cache reads are much chea
 | `kimi-k3.1-pro-highspeed` | $4.00 | $20.00 | $0.20 |
 | `kimi-k2.7-code` | $0.95 | $4.00 | $0.19 |
 
-Highspeed doubles the input and output rates. Use it only when response latency matters more than cost, and keep standard speed for haiku and subagents. The template already does this.
+Highspeed doubles the input and output rates ($4.00/1M input and $20.00/1M output vs $2.00/$10.00 for standard), while cache reads remain $0.20/1M. Use `kimi-highspeed` only when response latency matters more than cost; the template automatically keeps haiku and subagents on standard `kimi-k3.1-pro[1m]`.
 
 K2.7 Code costs about half as much as K3.1 Pro on input and 40% as much on output. That gap is why the K2 retirement matters: the cheap coding tier goes away, and K3.1 Pro becomes the default at every slot.
 
@@ -94,7 +99,7 @@ If you created an instance before October, check which model IDs it uses. The 0.
 
 Kimi is strongest in tool-heavy loops: reading files, running commands, and editing in sequence. K2.7 Code was built for that pattern, and K3.1 Pro keeps the tool behavior while adding a 1M window and stronger long-horizon planning.
 
-K3.1 Pro is the default in every slot. Highspeed is optional for latency-sensitive work, but it costs double, so it is not the shipped choice. For a cheaper 1M-context option, [DeepSeek](/providers/deepseek/) and [MiMo](/providers/mimo/) cost less per token.
+Standard `kimi` puts `kimi-k3.1-pro[1m]` in every slot and is the better choice for routine sessions. Pick `kimi-highspeed` when 2 to 3x faster responses justify paying 2x on input and output. For a cheaper 1M-context option, [DeepSeek](/providers/deepseek/) and [MiMo](/providers/mimo/) cost less per token.
 
 ## Related providers
 

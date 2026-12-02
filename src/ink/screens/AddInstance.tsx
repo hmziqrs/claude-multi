@@ -251,12 +251,20 @@ const ProviderSelectStep: React.FC<{
 const ProviderRegionStep: React.FC<{
   state: AddInstanceState;
   dispatch: React.Dispatch<AddInstanceAction>;
+  warning?: string;
   onSelect: (value: string) => void;
-}> = ({ state, onSelect }) => {
+}> = ({ state, warning, onSelect }) => {
   const regions = state.selectedProvider ? getProviderRegions(state.selectedProvider) : undefined;
   return (
     <Box flexDirection="column" gap={1}>
       <Text>Select your subscription region:</Text>
+      {warning && (
+        <Box borderStyle="round" borderColor="yellow" paddingX={1}>
+          <Text bold color="yellow">
+            ⚠ {warning}
+          </Text>
+        </Box>
+      )}
       <Box borderStyle="round" borderColor="yellow" paddingX={1}>
         <Text bold color="yellow">
           Check your account console to confirm the correct region for your subscription.
@@ -282,9 +290,17 @@ const ProviderRegionStep: React.FC<{
 const ProviderApiKeyStep: React.FC<{
   state: AddInstanceState;
   dispatch: React.Dispatch<AddInstanceAction>;
+  warning?: string;
   onSubmit: (value: string) => void;
-}> = ({ state, onSubmit }) => (
+}> = ({ state, warning, onSubmit }) => (
   <Box flexDirection="column" gap={1}>
+    {warning && (
+      <Box borderStyle="round" borderColor="yellow" paddingX={1}>
+        <Text bold color="yellow">
+          ⚠ {warning}
+        </Text>
+      </Box>
+    )}
     <Text>Enter {state.selectedProvider} API key:</Text>
     <PasswordInput
       placeholder={state.selectedProvider ? getApiKeyPlaceholder(state.selectedProvider) : "sk-..."}
@@ -568,6 +584,10 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
     [state.copyOption, doCreate],
   );
 
+  const selectedProviderWarning = state.selectedProvider
+    ? cfg.getProviderTemplate(state.selectedProvider)?.warning
+    : undefined;
+
   const hasDefaultConfig = cfg.hasDefaultConfig();
 
   const providerOptions = [
@@ -615,11 +635,21 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
       )}
 
       {state.step === Step.ProviderRegion && (
-        <ProviderRegionStep state={state} dispatch={dispatch} onSelect={handleRegionSelect} />
+        <ProviderRegionStep
+          state={state}
+          dispatch={dispatch}
+          warning={selectedProviderWarning}
+          onSelect={handleRegionSelect}
+        />
       )}
 
       {state.step === Step.ProviderApiKey && (
-        <ProviderApiKeyStep state={state} dispatch={dispatch} onSubmit={handleApiKeySubmit} />
+        <ProviderApiKeyStep
+          state={state}
+          dispatch={dispatch}
+          warning={selectedProviderWarning}
+          onSubmit={handleApiKeySubmit}
+        />
       )}
 
       {state.step === Step.PathsConfirm && (

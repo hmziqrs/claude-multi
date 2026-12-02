@@ -1389,11 +1389,13 @@ describe("Migration", () => {
       await runInstanceMigrations(glmConfig(instDir));
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.3[1m]");
-      expect(settings.env.ANTHROPIC_DEFAULT_OPUS_MODEL).toBe("glm-5.3[1m]");
-      expect(settings.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_OPUS_MODEL).toBe("glm-5.4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("glm-5.4[1m]");
       expect(settings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("glm-5.3-flash[1m]");
       expect(settings.env.ANTHROPIC_SMALL_FAST_MODEL).toBeUndefined();
+      expect(settings.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS).toBe("1000000");
+      expect(settings.env.CLAUDE_CODE_EFFORT_LEVEL).toBe("max");
       expect(settings.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("128000");
       expect(settings.env.MAX_OUTPUT_TOKENS).toBeUndefined();
       expect(settings.env.ANTHROPIC_AUTH_TOKEN).toBe("sk-glm-secret");
@@ -1409,7 +1411,7 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(glmConfig(instDir));
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
       expect(result.instances[0]!.providerTemplate).toBe("glm");
     });
 
@@ -1423,7 +1425,7 @@ describe("Migration", () => {
       await runInstanceMigrations(glmConfig(instDir));
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
     });
 
     test("carries a custom MAX_OUTPUT_TOKENS value to the Claude Code variable", async () => {
@@ -1515,8 +1517,8 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.3[1m]");
-      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("glm-5.4[1m]");
       expect(settings.env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT).toBe("1");
       expect(settings.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("128000");
       expect(settings.env.MAX_OUTPUT_TOKENS).toBeUndefined();
@@ -1545,7 +1547,7 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
       expect(settings.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("128000");
       expect(settings.env.MAX_OUTPUT_TOKENS).toBeUndefined();
       expect(result.instanceMigrationVersion).toBe(getClaudeMultiVersion());
@@ -1557,9 +1559,9 @@ describe("Migration", () => {
       mkdirSync(join(testDir, ".claude-multi"), { recursive: true });
       const instDir = join(testDir, ".claude-glm-current");
       writeGlmSettings(instDir, {
-        ANTHROPIC_MODEL: "glm-5.3[1m]",
-        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3[1m]",
-        ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.3[1m]",
+        ANTHROPIC_MODEL: "glm-5.4[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.4[1m]",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.4[1m]",
         MAX_OUTPUT_TOKENS: "128000",
       });
 
@@ -1581,8 +1583,8 @@ describe("Migration", () => {
       expect(result.instanceMigrationVersion).toBe(getClaudeMultiVersion());
       expect(existsSync(join(testDir, ".claude-multi", "backups"))).toBe(true);
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.3[1m]");
-      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("glm-5.4[1m]");
       expect(settings.env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT).toBe("1");
       expect(settings.env.API_TIMEOUT_MS).toBe("3000000");
     });
@@ -1805,16 +1807,139 @@ describe("Migration", () => {
       await runInstanceMigrations(glmConfig(instDir));
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("glm-5.3[1m]");
-      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.3[1m]");
-      expect(settings.env.ANTHROPIC_DEFAULT_OPUS_MODEL).toBe("glm-5.3[1m]");
-      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("glm-5.4[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_OPUS_MODEL).toBe("glm-5.4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("glm-5.4[1m]");
       expect(settings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("glm-5.3-flash[1m]");
+      expect(settings.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS).toBe("1000000");
+      expect(settings.env.CLAUDE_CODE_EFFORT_LEVEL).toBe("max");
       expect(settings.env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT).toBe("1");
       expect(settings.env.ANTHROPIC_SMALL_FAST_MODEL).toBeUndefined();
       expect(settings.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("128000");
       expect(settings.env.MAX_OUTPUT_TOKENS).toBeUndefined();
       expect(settings.env.ANTHROPIC_AUTH_TOKEN).toBe("sk-glm-secret");
+    });
+
+    test("migrates legacy GLM effort level 'high' to 'max' while preserving custom values", async () => {
+      const { runInstanceMigrations } = await import("@/migration");
+
+      mkdirSync(join(testDir, ".claude-multi"), { recursive: true });
+      const legacyDir = join(testDir, ".claude-glm-legacy-effort");
+      writeGlmSettings(legacyDir, {
+        ANTHROPIC_MODEL: "glm-5.3[1m]",
+        CLAUDE_CODE_EFFORT_LEVEL: "high",
+      });
+
+      const customDir = join(testDir, ".claude-glm-custom-effort");
+      writeGlmSettings(customDir, {
+        ANTHROPIC_MODEL: "glm-5.3[1m]",
+        CLAUDE_CODE_EFFORT_LEVEL: "medium",
+      });
+
+      const config = makeConfig({
+        instanceMigrationVersion: getClaudeMultiVersion(),
+        instances: [
+          {
+            name: "glm-legacy-effort",
+            configDir: legacyDir,
+            binaryPath: join(testDir, "bin", "glm-legacy-effort"),
+            createdAt: new Date().toISOString(),
+            createdWithVersion: getClaudeMultiVersion(),
+            providerTemplate: "glm",
+          },
+          {
+            name: "glm-custom-effort",
+            configDir: customDir,
+            binaryPath: join(testDir, "bin", "glm-custom-effort"),
+            createdAt: new Date().toISOString(),
+            createdWithVersion: getClaudeMultiVersion(),
+            providerTemplate: "glm",
+          },
+        ],
+      });
+
+      await runInstanceMigrations(config);
+
+      const legacySettings = JSON.parse(readFileSync(join(legacyDir, "settings.json"), "utf-8"));
+      expect(legacySettings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
+      expect(legacySettings.env.CLAUDE_CODE_EFFORT_LEVEL).toBe("max");
+      expect(legacySettings.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS).toBe("1000000");
+
+      const customSettings = JSON.parse(readFileSync(join(customDir, "settings.json"), "utf-8"));
+      expect(customSettings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
+      expect(customSettings.env.CLAUDE_CODE_EFFORT_LEVEL).toBe("medium");
+      expect(customSettings.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS).toBe("1000000");
+    });
+
+    test("preserves highspeed/ultraspeed templates and regions when migrating untagged instances", async () => {
+      const { runInstanceMigrations } = await import("@/migration");
+
+      mkdirSync(join(testDir, ".claude-multi"), { recursive: true });
+
+      const kimiFastDir = join(testDir, ".claude-kimi-fast");
+      mkdirSync(kimiFastDir, { recursive: true });
+      writeFileSync(
+        join(kimiFastDir, "settings.json"),
+        JSON.stringify({
+          env: {
+            ANTHROPIC_AUTH_TOKEN: "sk-kimi-fast",
+            ANTHROPIC_BASE_URL: "https://api.moonshot.ai/anthropic",
+            ANTHROPIC_MODEL: "kimi-k3.1-pro-highspeed[1m]",
+          },
+        }),
+      );
+
+      const mimoTokenUltraDir = join(testDir, ".claude-mimo-token-ultra");
+      mkdirSync(mimoTokenUltraDir, { recursive: true });
+      writeFileSync(
+        join(mimoTokenUltraDir, "settings.json"),
+        JSON.stringify({
+          env: {
+            ANTHROPIC_AUTH_TOKEN: "tp_ultra-key",
+            ANTHROPIC_BASE_URL: "https://token-plan-sgp.xiaomimimo.com/anthropic",
+            ANTHROPIC_MODEL: "mimo-v2.6-pro-ultraspeed[1m]",
+          },
+        }),
+      );
+
+      const config = makeConfig({
+        instanceMigrationVersion: getClaudeMultiVersion(),
+        instances: [
+          {
+            name: "kimi-fast",
+            configDir: kimiFastDir,
+            binaryPath: join(testDir, "bin", "kimi-fast"),
+            createdAt: new Date().toISOString(),
+            createdWithVersion: "0.13.0",
+          },
+          {
+            name: "mimo-token-ultra",
+            configDir: mimoTokenUltraDir,
+            binaryPath: join(testDir, "bin", "mimo-token-ultra"),
+            createdAt: new Date().toISOString(),
+            createdWithVersion: "0.13.0",
+          },
+        ],
+      });
+
+      const result = await runInstanceMigrations(config);
+
+      expect(result.instances[0]!.providerTemplate).toBe("kimi-highspeed");
+      const kimiSettings = JSON.parse(readFileSync(join(kimiFastDir, "settings.json"), "utf-8"));
+      expect(kimiSettings.env.ANTHROPIC_MODEL).toBe("kimi-k3.1-pro-highspeed[1m]");
+      expect(kimiSettings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("kimi-k3.1-pro[1m]");
+
+      expect(result.instances[1]!.providerTemplate).toBe("mimo-token-ultraspeed");
+      expect(result.instances[1]!.providerRegion).toBe("sgp");
+      const mimoSettings = JSON.parse(
+        readFileSync(join(mimoTokenUltraDir, "settings.json"), "utf-8"),
+      );
+      expect(mimoSettings.env.ANTHROPIC_BASE_URL).toBe(
+        "https://token-plan-sgp.xiaomimimo.com/anthropic",
+      );
+      expect(mimoSettings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro-ultraspeed[1m]");
+      expect(mimoSettings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("mimo-v2.6-flash[1m]");
     });
 
     test("fills an absent sonnet slot with the current template even for current-version instances", async () => {
@@ -1823,8 +1948,8 @@ describe("Migration", () => {
       mkdirSync(join(testDir, ".claude-multi"), { recursive: true });
       const instDir = join(testDir, ".claude-glm-missing-sonnet");
       writeGlmSettings(instDir, {
-        ANTHROPIC_MODEL: "glm-5.3[1m]",
-        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3[1m]",
+        ANTHROPIC_MODEL: "glm-5.4[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.4[1m]",
         ANTHROPIC_SMALL_FAST_MODEL: "glm-5-turbo",
         MAX_OUTPUT_TOKENS: "128000",
         API_TIMEOUT_MS: "3000000",
@@ -1852,7 +1977,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("glm-5.3[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("glm-5.4[1m]");
     });
 
     test("fast path skips the migration when instance already matches the current template", async () => {
@@ -1868,15 +1993,16 @@ describe("Migration", () => {
           env: {
             ANTHROPIC_AUTH_TOKEN: "sk-glm-secret",
             ANTHROPIC_BASE_URL: "https://api.z.ai/api/anthropic",
-            ANTHROPIC_MODEL: "glm-5.3[1m]",
-            ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3[1m]",
-            ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.3[1m]",
-            ANTHROPIC_DEFAULT_FABLE_MODEL: "glm-5.3[1m]",
+            ANTHROPIC_MODEL: "glm-5.4[1m]",
+            ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.4[1m]",
+            ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.4[1m]",
+            ANTHROPIC_DEFAULT_FABLE_MODEL: "glm-5.4[1m]",
             ANTHROPIC_DEFAULT_HAIKU_MODEL: "glm-5.3-flash[1m]",
             API_TIMEOUT_MS: "3000000",
+            CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1000000",
             CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1000000",
             CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
-            CLAUDE_CODE_EFFORT_LEVEL: "high",
+            CLAUDE_CODE_EFFORT_LEVEL: "max",
             CLAUDE_CODE_ALWAYS_ENABLE_EFFORT: "1",
             MAX_THINKING_TOKENS: "8000",
             CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",

@@ -81,8 +81,11 @@ Full documentation: **https://claude-multi.hmziq.xyz**
 | MiniMax | `api.minimax.io` | `minimax` |
 | DeepSeek | `api.deepseek.com` | `deepseek` |
 | Xiaomi MiMo | `api.xiaomimimo.com` | `mimo` |
+| Xiaomi MiMo (Ultraspeed) | `api.xiaomimimo.com` | `mimo-ultraspeed` |
 | Xiaomi MiMo (Token Plan) | `token-plan-cn.xiaomimimo.com` | `mimo-token` |
+| Xiaomi MiMo (Token Plan Ultraspeed) | `token-plan-cn.xiaomimimo.com` | `mimo-token-ultraspeed` |
 | Moonshot Kimi | `api.moonshot.ai` | `kimi` |
+| Moonshot Kimi (Highspeed) | `api.moonshot.ai` | `kimi-highspeed` |
 | Alibaba Qwen | `dashscope-intl.aliyuncs.com` | `qwen` |
 | Alibaba Qwen Coding Plan | `coding-intl.dashscope.aliyuncs.com` | `qwen-coding` |
 

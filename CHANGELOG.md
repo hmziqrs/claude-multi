@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2026-12-02
+
+### Added
+- **Highspeed and ultraspeed provider templates with cost and tier warnings.** Added `kimi-highspeed` (`kimi-k3.1-pro-highspeed[1m]`, 2x input/output cost), `mimo-ultraspeed` (`mimo-v2.6-pro-ultraspeed[1m]`, 10x per-token cost, real-time API only), and `mimo-token-ultraspeed` (10x credits, Token Plan Pro/Max tiers only, with `cn`, `sgp`, and `ams` regional endpoints). All three keep haiku and subagents on standard/flash models.
+- **Template warning display in CLI and interactive TUI.** `ProviderTemplate` now supports an optional `warning` field, shown via `console.warn` during `claude-multi add` and in a warning box in the Ink setup flow when selecting a highspeed or ultraspeed template.
+
+### Changed
+- **GLM Coding Plan template upgraded to GLM-5.4.** Primary, opus, sonnet, and fable now map to `glm-5.4[1m]` (haiku remains `glm-5.3-flash[1m]`). `CLAUDE_CODE_EFFORT_LEVEL` moves from `high` to `max` (existing default `high` values migrate automatically via `doctor fix` while custom values are preserved), and `CLAUDE_CODE_MAX_CONTEXT_TOKENS` is set to `1000000`.
+- **Qwen pay-per-token template upgraded to Qwen4-Max.** Primary, opus, and fable now map to `qwen4-max` (sonnet remains `qwen3.7-plus`, haiku and subagents remain `qwen3.8-flash`). `qwen-coding` remains on `qwen3.7-plus`.
+- **Shared-endpoint provider detection.** `detectProvider()` now inspects `ANTHROPIC_MODEL` alongside `ANTHROPIC_BASE_URL` so `kimi` vs `kimi-highspeed`, `mimo` vs `mimo-ultraspeed`, and `mimo-token` vs `mimo-token-ultraspeed` are disambiguated during `doctor check` and `doctor fix`.
+- **Documentation and review checklist updated for all 11 templates.** Refreshed provider pages (`glm`, `qwen`, `kimi`, `mimo`), `/providers/` comparison tables, `README.md`, `public/llms.txt`, and `.github/workflows/model-review.yml`.
+
+### Blog
+- Blog post: [GLM-5.4, Qwen4-Max, and highspeed provider templates in claude-multi](https://claude-multi.hmziq.xyz/blog/glm-5-4-qwen4-max-highspeed-templates/)
+
 ## [0.13.2] - 2026-11-03
 
 ### Changed
