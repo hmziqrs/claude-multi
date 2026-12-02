@@ -37,7 +37,7 @@ export function getClaudePath(): string {
     if (err instanceof ClaudeMultiError) throw err;
     throw new ClaudeMultiError(
       ErrorCode.CLAUDE_NOT_FOUND,
-      "Claude Code is not installed. Please install @anthropic-ai/claude-code first.",
+      "Claude Code is not installed. Install it from https://code.claude.com/docs/en/setup first.",
       { cause: err },
     );
   }

@@ -35,7 +35,7 @@ Thinking is enabled by default. Both models support thinking and non-thinking mo
 
 ## Template status: current
 
-The 0.13.2 template points primary, opus, sonnet, and fable at `deepseek-flash[1m]` and haiku and subagents at `deepseek-flash`. It sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to 786432, `CLAUDE_CODE_MAX_OUTPUT_TOKENS` to 128000, effort to `max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT` to `1`, and `MAX_THINKING_TOKENS` to 32000. No manual edit is required.
+The current template points primary, opus, sonnet, and fable at `deepseek-flash[1m]` and haiku and subagents at `deepseek-flash`. It sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to 786432, `CLAUDE_CODE_MAX_OUTPUT_TOKENS` to 128000, effort to `max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT` to `1`, and `MAX_THINKING_TOKENS` to 32000. No manual edit is required.
 
 The Pro model is not the default. To use it, set the primary, opus, sonnet, and fable slots to `deepseek-v4-pro[1m]` in `~/.claude-<name>/settings.json` and expect the Pro rate. DeepSeek's server also maps request model names that start with `claude-opus` to `deepseek-v4-pro`. That mapping applies to clients that send Claude model names rather than the explicit IDs above.
 

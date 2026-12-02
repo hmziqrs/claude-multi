@@ -2,20 +2,22 @@
 title: "GLM-5.3 for Claude Code: the two-model mapping"
 description: "The claude-multi GLM template maps glm-5.3 to primary, opus, sonnet, and fable, and glm-5.3-flash to haiku. Setup, credits, and vendor benchmarks."
 date: 2026-08-14
-updated: 2026-11-03
+updated: 2026-12-02
 tags: [providers, models, glm, benchmark, claude-code]
 ---
 
+> **Superseded by GLM-5.4.** claude-multi 0.14.0 moved primary, opus, sonnet, and fable to `glm-5.4[1m]`. Haiku stays on `glm-5.3-flash[1m]`. See the [GLM-5.4 post](/blog/glm-5-4-qwen4-max-highspeed-templates/) for the current setup.
+
 Z.ai released GLM-5.3 on 2026-08-14. It uses the same base model as GLM-5.2, and Z.ai says every gain comes from post-training. It takes text in and returns text out. GLM-5.3-Flash, released on 2026-08-26, is the multimodal member of the family.
 
-The claude-multi GLM template is now two models. The current template maps `glm-5.3[1m]` to primary, opus, sonnet, and fable, and `glm-5.3-flash[1m]` to haiku. That is the mapping in Z.ai's Claude Code example. Version 0.11.0 put GLM-5.3 in both the opus and sonnet slots. Version 0.12.0 moved sonnet to Flash. Version 0.13.0 moved Flash to haiku and returned GLM-5.3 to sonnet. Version 0.13.2 added the Fable slot.
+The claude-multi GLM template became two models. Through 0.13.2 it mapped `glm-5.3[1m]` to primary, opus, sonnet, and fable, and `glm-5.3-flash[1m]` to haiku. That was the mapping in Z.ai's Claude Code example at the time. Version 0.11.0 put GLM-5.3 in both the opus and sonnet slots. Version 0.12.0 moved sonnet to Flash. Version 0.13.0 moved Flash to haiku and returned GLM-5.3 to sonnet. Version 0.13.2 added the Fable slot.
 
-| Role | Current model | Context |
+| Role | Model through 0.13.2 | Context |
 |---|---|---|
 | Primary, opus, sonnet, fable | `glm-5.3[1m]` | 1M |
 | Haiku | `glm-5.3-flash[1m]` | 1M |
 
-Z.ai no longer serves `glm-5.2` or `glm-5.1` on the Coding Plan endpoint. Requests for either ID route to `glm-5.3`. Requests for `glm-4.7` route to `glm-5.3-flash`. The plan lists GLM-5.3 and GLM-5.3-Flash as its models, so those are the only two IDs the template needs.
+Z.ai no longer serves `glm-5.2` or `glm-5.1` on the Coding Plan endpoint. Requests for either ID route to `glm-5.3`. Requests for `glm-4.7` route to `glm-5.3-flash`. The plan listed only GLM-5.3 and GLM-5.3-Flash until GLM-5.4 joined it on 2026-11-23.
 
 The details are in [Z.ai's GLM-5.3 announcement](https://z.ai/blog/glm-5.3), the [GLM-5.3 docs](https://docs.z.ai/guides/llm/glm-5.3), and the [GLM-5.3-Flash announcement](https://z.ai/blog/glm-5.3-flash).
 
@@ -25,7 +27,7 @@ The output cap stays at 128,000 tokens, up from 64,000 in 0.10.0. Z.ai documents
 
 The haiku slot gets Flash. Z.ai says Flash carries three times the plan quota of GLM-5.3 and accepts image input, which matters for the short calls and subagents that read screenshots. Primary, opus, sonnet, and fable run on GLM-5.3 for long refactors and hard debugging.
 
-Thinking stays on, and it is no longer optional. GLM-5.3 rejects `thinking.type: "disabled"`. `reasoning_effort` accepts `low`, `high`, or `max`, defaults to `max`, and Z.ai recommends `max` for coding. The template sets `CLAUDE_CODE_EFFORT_LEVEL` to `high`, adds `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1` so Claude Code sends it for the custom model ID, and uses 8,000 thinking tokens as a client-side hint. Thinking bills as output at the 24x multiplier, so `max` is a quota decision as much as a quality one.
+Thinking stays on, and it is no longer optional. GLM-5.3 rejects `thinking.type: "disabled"`. `reasoning_effort` accepts `low`, `high`, or `max`, defaults to `max`, and Z.ai recommends `max` for coding. The template set `CLAUDE_CODE_EFFORT_LEVEL` to `high` at the time (0.14.0 sets `max`), added `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1` so Claude Code sends it for the custom model ID, and used 8,000 thinking tokens as a client-side hint. Thinking bills as output at the 24x multiplier, so `max` is a quota decision as much as a quality one.
 
 Context is simpler now. Both models support 1M, so the template adds the `[1m]` suffix to both and sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to 1000000. Unsuffixed `glm-5.3` defaults to roughly 200K in Claude Code. One global window fits both slots.
 
@@ -39,10 +41,11 @@ The Coding Plan meters usage in credits:
 
 | Model | Input mult | Cached mult | Output mult |
 |---|---|---|---|
+| GLM-5.4 | 4.6 | 1.1 | 16 |
 | GLM-5.3 | 6.9 | 1.7 | 24 |
 | GLM-5.3-Flash | 2.3 | 0.56 | 8 |
 
-Z.ai's table lists these two models. Older IDs do not have their own line: `glm-5.2` and `glm-5.1` route to GLM-5.3, and `glm-4.7` routes to Flash.
+Z.ai's table lists these three models since GLM-5.4 joined on 2026-11-23. Older IDs do not have their own line: `glm-5.2` and `glm-5.1` route to GLM-5.3, and `glm-4.7` routes to Flash.
 
 GLM-5.3 consumes exactly three times the credits of Flash: 6.9 against 2.3 on input and 24 against 8 on output. Flash also carries three times the plan quota, so the two effects compound if you use it for everyday work.
 

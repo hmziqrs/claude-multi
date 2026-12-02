@@ -2,7 +2,7 @@
 title: "Inside claude-multi: a tour of every menu"
 description: "A walkthrough of every screen in the claude-multi TUI. What each option does, when to use it, and the design calls I made."
 date: 2026-05-25
-updated: 2026-10-31
+updated: 2026-12-02
 tags: [claude-code, tui, deep-dive]
 audio: "https://raw.githubusercontent.com/hmziqrs/claude-multi/master/audio/inside-claude-multi-every-menu.mp3"
 ---
@@ -53,7 +53,7 @@ Pick a template, or `None / Custom` if you want to wire things up yourself.
 
 The templates are not magic. They write the right env vars (`ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL`, a few others) into the instance's `settings.json`. You don't have to find the right URLs and model names across four docs sites.
 
-Current templates: GLM (Z.ai), MiniMax, DeepSeek, Xiaomi MiMo (pay-as-you-go and Token Plan), Kimi, and Qwen (pay-as-you-go and Coding Plan). That is six providers and eight templates.
+Current templates: GLM (Z.ai), MiniMax, DeepSeek, Xiaomi MiMo (pay-as-you-go, Token Plan, and Ultraspeed), Kimi (standard and Highspeed), and Qwen (pay-as-you-go and Coding Plan). That is six providers and eleven templates.
 
 ### Step 3: API key (if you picked a provider)
 

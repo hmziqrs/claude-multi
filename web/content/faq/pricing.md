@@ -19,4 +19,4 @@ That is one reason to use claude-multi: you can run the same task against two pr
 
 #### What about Claude Code itself?
 
-The `@anthropic-ai/claude-code` package is free to install. Anthropic charges for model access, either through a subscription or API billing. The CLI is not open source; claude-multi is.
+The Claude Code CLI is free to install. Anthropic charges for model access, either through a subscription or API billing. The CLI is not open source; claude-multi is.

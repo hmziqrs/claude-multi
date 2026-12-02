@@ -63,6 +63,8 @@ Usage is metered in credits: `(input x input_mult + cached_input x cached_mult +
 
 At standard rates, GLM-5.4 uses 2x the credits of GLM-5.3-Flash (4.6 vs 2.3 on input and 16 vs 8 on output) and two-thirds the credits of GLM-5.3. Keeping haiku on `glm-5.3-flash[1m]` preserves quota on lightweight calls, and cached input remains the cheapest line across models, rewarding long sessions that resend the same files.
 
+From November 24 to December 24, 2026, Z.ai charges GLM-5.3-Flash at 50% of its standard rate (1.15 / 0.28 / 4), which doubles the Flash quota for the haiku slot during that window.
+
 | Plan | 5-hour quota | Weekly quota |
 |------|--------------|--------------|
 | Lite | 2,000 credits | 10,000 credits |

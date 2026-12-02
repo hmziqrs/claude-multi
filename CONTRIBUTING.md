@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - [Bun](https://bun.sh/) 1+ (primary runtime for development)
-- [Claude Code](https://www.npmjs.com/package/@anthropic-ai/claude-code) installed globally
+- [Claude Code](https://code.claude.com/docs/en/setup) installed globally (`claude` on your `PATH`)
 - [Git](https://git-scm.com/)
 
 ## Clone and install

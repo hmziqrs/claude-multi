@@ -19,7 +19,7 @@ It doesn't fork or patch Claude Code. It doesn't run a proxy or daemon, and it d
 
 #### What you get
 
-- Templates for six providers: GLM, MiniMax, DeepSeek, Xiaomi MiMo, Kimi, and Qwen. There are eight templates because MiMo and Qwen each have two plan variants.
+- Templates for six providers: GLM, MiniMax, DeepSeek, Xiaomi MiMo, Kimi, and Qwen. There are eleven templates in total, including plan and highspeed variants.
 - Plugin auto-sync through `plugins/` and `skills/` symlinks. Update once, and every synced instance sees it.
 - MCP server management across instances.
 - Health checks for broken symlinks, missing directories, and corrupted config.

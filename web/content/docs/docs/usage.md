@@ -1,6 +1,6 @@
 ---
 title: Usage
-description: "CLI command reference for claude-multi 0.13.2: add, remove, list, sync, doctor, plugins, and MCP commands."
+description: "CLI command reference for claude-multi 0.14.1: add, remove, list, sync, doctor, plugins, and MCP commands."
 ---
 
 ## Default action
@@ -98,14 +98,14 @@ Displays the same fields for one instance without the surrounding list.
 ## Claude Code version and updates
 
 ```bash
-# Check the installed Claude Code version and whether an update is available
+# Check the installed Claude Code version
 claude-multi version
 
-# Update @anthropic-ai/claude-code
+# Update Claude Code via its built-in updater (claude update)
 claude-multi update
 ```
 
-These commands manage the `@anthropic-ai/claude-code` package, not claude-multi. To update claude-multi itself, use your package manager (`npm update -g claude-multi`, `bun update -g claude-multi`, and so on). `claude-multi --version` prints the claude-multi version.
+These commands delegate to your installed `claude` binary (`claude --version` and `claude update`), not npm or claude-multi. To update claude-multi itself, use your package manager (`npm update -g claude-multi`, `bun update -g claude-multi`, and so on). `claude-multi --version` prints the claude-multi version.
 
 ## Sync modes
 

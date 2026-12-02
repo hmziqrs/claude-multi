@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.1] - 2026-12-02
+
+### Fixed
+- **`claude-multi update` no longer installs a Claude Code package.** It ran `<package manager> install -g @anthropic-ai/claude-code@latest`, which added a second copy of Claude Code next to the one you already had, and bun blocked that copy's postinstall. It now runs `claude update` on the `claude` binary the wrappers already launch. Claude Code's updater installs updates for native installs itself and routes package-manager installs back through that package manager.
+- **`claude-multi version` reads `claude --version`.** It previously listed the package manager's global packages, so it saw nothing for a native install. It no longer prints a latest version or an update flag, because both came from the npm registry and `claude update` now does that check. The Updates screen in the terminal UI offers "Update Claude Code" whenever the binary is installed.
+- **No remaining references to the npm package.** The wrapper error, the `update` command description, the Updates screen labels, the README, CONTRIBUTING, and the install and update docs now point to the official Claude Code setup guide.
+- **Site copy now says eleven templates and 0.14.1.** The homepage, about page, features, footer, and two FAQ pages still said eight templates after 0.14.0, and several docs pages still named 0.13.2. The GLM-5.3 blog post is marked as superseded by GLM-5.4.
+
 ## [0.14.0] - 2026-12-02
 
 ### Added

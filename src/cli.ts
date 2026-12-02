@@ -39,7 +39,7 @@ import {
 } from "@/config";
 import { createWrapper, removeWrapper, getDefaultBinaryPath } from "@/wrapper";
 import {
-  checkForUpdates,
+  getClaudeCodeVersion,
   updateClaudeCode,
   checkForClaudeMultiUpdates,
   upgradeClaudeMulti,
@@ -520,27 +520,21 @@ program
 
 program
   .command("version")
-  .description("Check Claude Code version and updates")
-  .action(async () => {
+  .description("Show the installed Claude Code version")
+  .action(() => {
     try {
-      console.log(chalk.gray("Checking for updates...\n"));
+      const current = getClaudeCodeVersion();
 
-      const versionInfo = await checkForUpdates();
-
-      if (versionInfo.current) {
-        console.log(`${chalk.gray("Installed:")} ${chalk.cyan(versionInfo.current)}`);
+      if (current) {
+        console.log(`${chalk.gray("Installed:")} ${chalk.cyan(current)}`);
+        console.log(
+          chalk.gray(
+            "Run 'claude-multi update' to check for and install updates (runs claude update)",
+          ),
+        );
       } else {
-        console.log(chalk.yellow("Claude Code is not installed globally"));
-      }
-
-      console.log(`${chalk.gray("Latest:")}    ${chalk.cyan(versionInfo.latest)}`);
-      console.log();
-
-      if (versionInfo.updateAvailable) {
-        console.log(chalk.yellow(`⚠ Update available: ${versionInfo.latest}`));
-        console.log(chalk.gray("Run 'claude-multi update' to update"));
-      } else if (versionInfo.current) {
-        console.log(chalk.green("✓ You're up to date!"));
+        console.log(chalk.yellow("Claude Code is not installed or not on PATH"));
+        console.log(chalk.gray("Install it from https://code.claude.com/docs/en/setup"));
       }
     } catch (error: unknown) {
       console.error(chalk.red(`✗ Error: ${toMessage(error)}`));
@@ -550,17 +544,10 @@ program
 
 program
   .command("update")
-  .description("Update @anthropic-ai/claude-code to the latest version")
-  .action(async () => {
+  .description("Update Claude Code using its built-in updater (claude update)")
+  .action(() => {
     try {
-      const versionInfo = await checkForUpdates();
-
-      if (!versionInfo.updateAvailable && versionInfo.current) {
-        console.log(chalk.green(`✓ Already up to date (${versionInfo.current})`));
-        return;
-      }
-
-      await updateClaudeCode();
+      updateClaudeCode();
     } catch (error: unknown) {
       console.error(chalk.red(`✗ Error: ${toMessage(error)}`));
       exitWithCode(1);

@@ -1,6 +1,6 @@
 {
   "name": "claude-multi",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Run isolated Claude Code instances with separate providers, configs, plugins, MCP servers, and aliases",
   "type": "module",
   "bin": {

@@ -1,6 +1,6 @@
 ---
 question: "How do I update claude-multi and Claude Code?"
-description: "Use claude-multi version to check for Claude Code updates and claude-multi update to upgrade it. For claude-multi itself, use your package manager."
+description: "Use claude-multi update to run Claude Code's own updater. For claude-multi itself, use your package manager."
 category: "Maintenance"
 order: 14
 ---
@@ -9,19 +9,19 @@ Two things update independently: the claude-multi tool and the Claude Code binar
 
 #### Updating Claude Code
 
-Claude Code is the `@anthropic-ai/claude-code` package. Every `claude-<name>` instance launches the same binary, so you only update it once. Check the installed version against npm:
+Every `claude-<name>` instance launches the same global `claude` binary, so you only update it once. Check the installed version:
 
 ```sh
 claude-multi version
 ```
 
-It prints the installed Claude Code version and the latest version on npm, and flags an update when they differ. To apply it:
+To update Claude Code using its built-in updater (`claude update`):
 
 ```sh
 claude-multi update
 ```
 
-That upgrades the shared `@anthropic-ai/claude-code` package. After it finishes, every instance picks up the new binary on its next launch. You do not need to recreate an instance.
+`claude-multi update` runs `claude update` against the `claude` binary on your `PATH`. Claude Code's updater handles the install method: native installs update in place, and package-manager installs update through that package manager. claude-multi never installs or names a Claude Code package. After it finishes, every instance picks up the new binary on its next launch. You do not need to recreate an instance.
 
 #### Updating claude-multi itself
 

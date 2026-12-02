@@ -44,7 +44,7 @@ claude-minimax
 
 ## Install
 
-Requires Node.js 22+ or Bun 1+, and Claude Code installed globally (`npm install -g @anthropic-ai/claude-code`).
+Requires Node.js 22+ or Bun 1+, and [Claude Code](https://code.claude.com/docs/en/setup) installed (`claude` on your `PATH`).
 
 claude-multi installs globally with bun, npm, or pnpm.
 

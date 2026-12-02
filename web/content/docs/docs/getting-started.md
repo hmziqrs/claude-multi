@@ -3,19 +3,19 @@ title: Getting started
 description: Install claude-multi, add your first provider instance, verify the wrapper, and launch an isolated Claude Code session on macOS, Linux, or Windows.
 ---
 
-Applies to claude-multi 0.13.2.
+Applies to claude-multi 0.14.1.
 
 ## Prerequisites
 
 You need two things:
 
-1. Claude Code installed globally
+1. [Claude Code](https://code.claude.com/docs/en/overview) installed globally (`claude` on your `PATH`)
 2. A JavaScript runtime: Node.js 22+ or Bun 1+
 
-If you don't have Claude Code yet:
+If you don't have Claude Code yet, install it with the official installer:
 
 ```bash
-npm install -g @anthropic-ai/claude-code
+curl -fsSL https://claude.ai/install.sh | bash
 ```
 
 ## Install claude-multi
@@ -138,7 +138,7 @@ Found 1 instance(s):
   Created: 10/31/2026, 10:00:00 AM
   Provider: glm
   Sync mode: Auto-sync (symlink dirs)
-  Version:  0.13.2
+  Version:  0.14.1
 ```
 
 The date format follows your locale. Then check that the wrapper reaches Claude Code:
@@ -153,7 +153,7 @@ The output is Claude Code's version, in the form `2.x.x (Claude Code)`. claude-m
 claude-multi --version
 ```
 
-It prints `0.13.2` on this release.
+It prints `0.14.1` on this release.
 
 ## Add `~/.local/bin` to your PATH
 

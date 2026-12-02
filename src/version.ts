@@ -1,15 +1,11 @@
-import { execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { detectPackageManager } from "@/util/runtime";
-
-export interface VersionInfo {
-  current: string | null;
-  latest: string;
-  updateAvailable: boolean;
-}
+import { getClaudePath, tryGetClaudePath } from "@/wrapper";
 
 export interface ClaudeMultiUpdateInfo {
   current: string;
@@ -68,67 +64,42 @@ export function upgradeClaudeMulti(): void {
   }
 }
 
-function getCurrentVersion(): string | null {
-  const pm = detectPackageManager();
-  try {
-    const commands: Record<typeof pm, string> = {
-      bun: "bun pm ls -g --json",
-      npm: "npm ls -g --json @anthropic-ai/claude-code",
-      pnpm: "pnpm ls -g --json",
-    };
-    const output = execSync(commands[pm], {
-      encoding: "utf-8",
-      stdio: ["pipe", "pipe", "ignore"],
-    });
-    const data = JSON.parse(output);
-    const root = Array.isArray(data) ? data[0] : data;
-    return root?.dependencies?.["@anthropic-ai/claude-code"]?.version ?? null;
-  } catch {
-    return null;
-  }
+/** Windows needs a shell so `.cmd` shims execute. */
+function runClaude(
+  claudePath: string,
+  args: string[],
+  stdio: "pipe" | "inherit",
+): SpawnSyncReturns<string> {
+  return process.platform === "win32"
+    ? spawnSync(`"${claudePath}" ${args.join(" ")}`, { shell: true, stdio, encoding: "utf-8" })
+    : spawnSync(claudePath, args, { stdio, encoding: "utf-8" });
 }
 
-async function getLatestVersion(): Promise<string> {
-  try {
-    const response = await fetch("https://registry.npmjs.org/@anthropic-ai/claude-code/latest");
-    const data = (await response.json()) as { version: string };
-    return data.version;
-  } catch (err: unknown) {
-    throw new ClaudeMultiError(
-      ErrorCode.VERSION_CHECK_FAILED,
-      `Failed to fetch latest version from npm registry: ${err instanceof Error ? err.message : String(err)}`,
-      { cause: err },
-    );
-  }
+export function parseClaudeVersion(output: string): string | null {
+  const match = output.match(/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/);
+  return match ? match[0] : null;
 }
 
-export async function checkForUpdates(): Promise<VersionInfo> {
-  const current = getCurrentVersion();
-  const latest = await getLatestVersion();
-
-  return {
-    current,
-    latest,
-    updateAvailable: current !== null && current !== latest,
-  };
+export function getClaudeCodeVersion(): string | null {
+  const claudePath = tryGetClaudePath();
+  if (!claudePath) return null;
+  const result = runClaude(claudePath, ["--version"], "pipe");
+  if (result.error || result.status !== 0) return null;
+  return parseClaudeVersion(result.stdout);
 }
 
+/**
+ * Delegates to Claude Code's own updater: it installs updates for native installs itself and
+ * routes package-manager installs back through that package manager.
+ */
 export function updateClaudeCode(): void {
-  const pm = detectPackageManager();
-  const commands: Record<typeof pm, string> = {
-    bun: "bun install -g @anthropic-ai/claude-code@latest",
-    npm: "npm install -g @anthropic-ai/claude-code@latest",
-    pnpm: "pnpm add -g @anthropic-ai/claude-code@latest",
-  };
-  try {
-    console.log("Updating @anthropic-ai/claude-code...");
-    execSync(commands[pm], { stdio: "inherit" });
-    console.log("Update completed successfully!");
-  } catch (err: unknown) {
+  const claudePath = getClaudePath();
+  const result = runClaude(claudePath, ["update"], "inherit");
+  if (result.error || result.status !== 0) {
     throw new ClaudeMultiError(
       ErrorCode.UPDATE_FAILED,
-      `Failed to update @anthropic-ai/claude-code: ${err instanceof Error ? err.message : String(err)}`,
-      { cause: err },
+      `Failed to update Claude Code: ${result.error?.message ?? `claude update exited with code ${result.status}`}`,
+      { cause: result.error },
     );
   }
 }

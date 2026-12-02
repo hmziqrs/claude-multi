@@ -9,10 +9,9 @@ import { useMessage } from "@/ink/hooks/useMessage";
 import {
   checkForClaudeMultiUpdates,
   upgradeClaudeMulti,
-  checkForUpdates,
+  getClaudeCodeVersion,
   updateClaudeCode,
   type ClaudeMultiUpdateInfo,
-  type VersionInfo,
 } from "@/version";
 
 type Step = "loading" | "result" | "updating" | "check-failed";
@@ -26,8 +25,8 @@ function VersionCard({
 }: {
   label: string;
   current: string | null;
-  latest: string;
-  hasUpdate: boolean;
+  latest?: string;
+  hasUpdate?: boolean;
   failed?: boolean;
 }) {
   return (
@@ -41,10 +40,12 @@ function VersionCard({
           {current || (failed ? "check failed" : "not installed")}
         </Text>
       </Box>
-      <Box marginLeft={2}>
-        <Text dimColor>Latest: </Text>
-        <Text bold>{latest || (failed ? "unreachable" : "unknown")}</Text>
-      </Box>
+      {latest !== undefined && (
+        <Box marginLeft={2}>
+          <Text dimColor>Latest: </Text>
+          <Text bold>{latest || (failed ? "unreachable" : "unknown")}</Text>
+        </Box>
+      )}
       {failed && (
         <Box marginLeft={2}>
           <Text color="red">✗ Could not reach npm registry</Text>
@@ -55,7 +56,12 @@ function VersionCard({
           <Text color="yellow">▲ Update available</Text>
         </Box>
       )}
-      {!failed && !hasUpdate && current && (
+      {!failed && !hasUpdate && current && latest === undefined && (
+        <Box marginLeft={2}>
+          <Text dimColor>claude update checks for and installs updates</Text>
+        </Box>
+      )}
+      {!failed && !hasUpdate && current && latest !== undefined && (
         <Box marginLeft={2}>
           <Text color="green">✓ Up to date</Text>
         </Box>
@@ -71,7 +77,7 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   const [step, setStep] = useState<Step>("loading");
   const [multiInfo, setMultiInfo] = useState<ClaudeMultiUpdateInfo | null>(null);
-  const [claudeInfo, setClaudeInfo] = useState<VersionInfo | null>(null);
+  const [claudeInfo, setClaudeInfo] = useState<{ current: string | null } | null>(null);
   const [updatingTarget, setUpdatingTarget] = useState<string | null>(null);
 
   useInput((input, key) => {
@@ -83,12 +89,13 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   });
 
   const fetchVersions = useCallback(() => {
-    Promise.all([checkForClaudeMultiUpdates(), checkForUpdates()])
-      .then(([multi, claude]) => {
+    checkForClaudeMultiUpdates()
+      .then((multi) => {
+        const claude = { current: getClaudeCodeVersion() };
         setMultiInfo(multi);
         setClaudeInfo(claude);
         clear();
-        if (!multi.current && !claude.current && !multi.latest && !claude.latest) {
+        if (!multi.current && !multi.latest && !claude.current) {
           setStep("check-failed");
           setError("Could not reach npm registry");
         } else {
@@ -108,37 +115,34 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const handleUpdate = async (target: "multi" | "claude") => {
     setUpdatingTarget(target);
     setStep("updating");
-    const label = target === "multi" ? "claude-multi" : "@anthropic-ai/claude-code";
+    const label = target === "multi" ? "claude-multi" : "Claude Code";
     try {
       if (target === "multi") {
         await upgradeClaudeMulti();
-      } else {
-        await updateClaudeCode();
-      }
-    } catch (err) {
-      setError(`${label}: ${err instanceof Error ? err.message : "Update failed"}`);
-      setUpdatingTarget(null);
-      setStep("result");
-      return;
-    }
+        setSuccess(`${label} updated successfully`);
 
-    setSuccess(`${label} updated successfully`);
-
-    try {
-      if (target === "multi") {
         const updated = await checkForClaudeMultiUpdates();
         setMultiInfo(updated);
         if (updated.latest) {
           setSuccess(`claude-multi updated to v${updated.latest}`);
         }
       } else {
-        const updated = await checkForUpdates();
-        setClaudeInfo(updated);
-        if (updated.latest) {
-          setSuccess(`@anthropic-ai/claude-code updated to v${updated.latest}`);
+        const before = claudeInfo?.current ?? null;
+        updateClaudeCode();
+        const current = getClaudeCodeVersion();
+        setClaudeInfo({ current });
+
+        let message = "Claude Code update finished";
+        if (current && before && current !== before) {
+          message = `Claude Code updated to v${current}`;
+        } else if (current) {
+          message = "Claude Code is up to date";
         }
+        setSuccess(message);
       }
-    } catch {}
+    } catch (err) {
+      setError(`${label}: ${err instanceof Error ? err.message : "Update failed"}`);
+    }
 
     setUpdatingTarget(null);
     setStep("result");
@@ -162,15 +166,7 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 failed={!multiInfo.current && !multiInfo.latest}
               />
             )}
-            {claudeInfo && (
-              <VersionCard
-                label="@anthropic-ai/claude-code"
-                current={claudeInfo.current}
-                latest={claudeInfo.latest}
-                hasUpdate={claudeInfo.updateAvailable}
-                failed={!claudeInfo.current && !claudeInfo.latest}
-              />
-            )}
+            {claudeInfo && <VersionCard label="Claude Code" current={claudeInfo.current} />}
             {error && (
               <Box marginTop={1}>
                 <StatusBar message={error} type="error" />
@@ -209,7 +205,7 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         <Header title="📦 Updates" />
         <Box marginTop={1}>
           <Spinner
-            label={`Updating ${updatingTarget === "multi" ? "claude-multi" : "@anthropic-ai/claude-code"}...`}
+            label={`Updating ${updatingTarget === "multi" ? "claude-multi" : "Claude Code"}...`}
           />
         </Box>
         <Box marginTop={1}>
@@ -220,14 +216,13 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   }
 
   const multiUpdate = multiInfo?.updateAvailable ?? false;
-  const claudeUpdate = claudeInfo?.updateAvailable ?? false;
 
   const actionOptions = [];
   if (multiUpdate) {
     actionOptions.push({ label: "⬆️  Update claude-multi", value: "multi" });
   }
-  if (claudeUpdate) {
-    actionOptions.push({ label: "⬆️  Update @anthropic-ai/claude-code", value: "claude" });
+  if (claudeInfo?.current) {
+    actionOptions.push({ label: "⬆️  Update Claude Code", value: "claude" });
   }
   actionOptions.push({ label: "🔄 Re-check versions", value: "recheck" });
   actionOptions.push({ label: "↩️  Back to menu", value: "back" });
@@ -243,12 +238,7 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasUpdate={multiUpdate}
       />
 
-      <VersionCard
-        label="@anthropic-ai/claude-code"
-        current={claudeInfo?.current ?? null}
-        latest={claudeInfo?.latest ?? ""}
-        hasUpdate={claudeUpdate}
-      />
+      <VersionCard label="Claude Code" current={claudeInfo?.current ?? null} />
 
       {error && (
         <Box marginTop={1}>

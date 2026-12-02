@@ -1,20 +1,20 @@
 ---
 question: "Which AI providers are supported?"
-description: "claude-multi ships eight templates across six providers: GLM, MiniMax, DeepSeek, Xiaomi MiMo, Kimi, and Qwen. Each template sets the endpoint and model mappings."
+description: "claude-multi ships eleven templates across six providers: GLM, MiniMax, DeepSeek, Xiaomi MiMo, Kimi, and Qwen. Each template sets the endpoint and model mappings."
 category: "Providers"
 order: 3
 ---
 
-A provider template bundles environment variables (base URL, model mappings, default settings) that claude-multi merges into a new instance. You bring the API key. There are six providers and eight templates:
+A provider template bundles environment variables (base URL, model mappings, default settings) that claude-multi merges into a new instance. You bring the API key. There are six providers and eleven templates:
 
 - GLM
 - MiniMax
 - DeepSeek
-- Xiaomi MiMo, with pay-as-you-go and Token Plan variants
-- Kimi
+- Xiaomi MiMo, with pay-as-you-go, Token Plan, and Ultraspeed variants
+- Kimi, with standard and Highspeed variants
 - Qwen, with pay-as-you-go and Coding Plan variants
 
-The MiMo and Qwen entries are plan variants, not separate providers. The `--provider` values are `glm`, `minimax`, `deepseek`, `mimo`, `mimo-token`, `kimi`, `qwen`, and `qwen-coding`. The [providers page](/providers/) lists endpoints and model mappings for all eight.
+The MiMo, Kimi, and Qwen entries include plan and speed variants, not separate providers. The `--provider` values are `glm`, `minimax`, `deepseek`, `mimo`, `mimo-ultraspeed`, `mimo-token`, `mimo-token-ultraspeed`, `kimi`, `kimi-highspeed`, `qwen`, and `qwen-coding`. The [providers page](/providers/) lists endpoints and model mappings for all eleven.
 
 #### Using Anthropic directly
 
