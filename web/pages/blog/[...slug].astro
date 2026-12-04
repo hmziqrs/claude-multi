@@ -113,27 +113,6 @@ const olderPost = currentIndex > 0 ? chronological[currentIndex - 1] : null;
         {post.data.description}
       </p>
 
-      <div class="flex items-center gap-3 pb-10 mb-10 border-b border-edge">
-        <img
-          src={author.avatar.dark}
-          alt={author.name}
-          width="44"
-          height="44"
-          class="rounded-full border border-edge"
-        />
-        <div>
-          <a
-            href={author.url}
-            target="_blank"
-            rel="noopener"
-            class="font-semibold text-text text-sm no-underline hover:text-lime block"
-          >
-            {author.name}
-          </a>
-          <span class="text-xs text-text-mute font-mono">{author.handleLabel}</span>
-        </div>
-      </div>
-
       {audioSrc && (
         <AudioPlayer src={audioSrc} title={post.data.title} />
       )}
