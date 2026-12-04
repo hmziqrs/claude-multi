@@ -63,8 +63,9 @@ const olderPost = currentIndex > 0 ? chronological[currentIndex - 1] : null;
     dateModified,
     author: {
       '@type': 'Person',
-      name: 'hmziqrs',
-      url: 'https://hmziq.rs',
+      name: author.name,
+      url: author.url,
+      sameAs: author.sameAs,
     },
     publisher: {
       '@type': 'Organization',
