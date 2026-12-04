@@ -7,7 +7,7 @@ type AuthorPayload = {
     url: string;
     bio: string;
     email: string;
-    twitterHandle: string;
+    twitterHandle: string | null;
     avatar: { light: string; dark: string };
     websites: { main: string; blog?: string };
     socials: Social[];
@@ -26,9 +26,15 @@ const payload = (await res.json()) as AuthorPayload;
 const mainSite = payload.author.websites.main;
 
 const socials: Social[] = [{ platform: "website", url: mainSite }, ...payload.author.socials];
+const xProfile = socials.find((s) => s.platform === "x" || s.platform === "twitter");
+const xHandle = xProfile?.url.match(/(?:x|twitter)\.com\/([^/?#]+)/i)?.[1] ?? null;
+const handle = payload.author.twitterHandle?.trim() || xHandle;
+const websiteLabel = mainSite.replace(/^https?:\/\//, "").replace(/\/+$/, "");
 
 export const author = {
   ...payload.author,
+  twitterHandle: handle,
+  handleLabel: handle ? "@" + handle : websiteLabel,
   socials,
 };
 

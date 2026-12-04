@@ -130,7 +130,7 @@ const olderPost = currentIndex > 0 ? chronological[currentIndex - 1] : null;
           >
             {author.name}
           </a>
-          <span class="text-xs text-text-mute font-mono">@{author.twitterHandle}</span>
+          <span class="text-xs text-text-mute font-mono">{author.handleLabel}</span>
         </div>
       </div>
 
@@ -189,7 +189,7 @@ const olderPost = currentIndex > 0 ? chronological[currentIndex - 1] : null;
               >
                 {author.name}
               </a>
-              <span class="text-xs text-text-mute font-mono">@{author.twitterHandle}</span>
+              <span class="text-xs text-text-mute font-mono">{author.handleLabel}</span>
             </div>
             <p class="text-sm text-text-mute leading-relaxed mb-3">
               {author.bio}

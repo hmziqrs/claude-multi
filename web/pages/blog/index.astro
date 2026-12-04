@@ -91,7 +91,7 @@ const posts = (await getCollection('blog'))
             >
               {author.name}
             </a>
-            <span class="text-xs text-text-mute font-mono">@{author.twitterHandle}</span>
+            <span class="text-xs text-text-mute font-mono">{author.handleLabel}</span>
           </div>
           <p class="text-sm text-text-mute mt-1 mb-3 leading-relaxed">
             {author.bio}
