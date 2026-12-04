@@ -95,5 +95,5 @@ If you want a fixed monthly bill instead, use the [GLM Coding Plan](/providers/g
 ## Related providers
 
 - [GLM](/providers/glm/) - a subscription plan instead of per-token billing
-- [MiniMax](/providers/minimax/) - 1M context, 512K output
+- [MiniMax](/providers/minimax/) - 1M context, M4 flagship or M3.1 Flash pricing
 - [Qwen](/providers/qwen/) - Alibaba's Qwen models, pay-per-token or Coding Plan

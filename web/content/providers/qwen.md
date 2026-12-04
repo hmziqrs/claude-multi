@@ -100,4 +100,4 @@ The Coding Plan is a fixed monthly route for interactive Claude Code use, but it
 
 - [DeepSeek](/providers/deepseek/) - pay-per-token, 1M context
 - [GLM](/providers/glm/) - subscription plan, also a Chinese provider
-- [MiniMax](/providers/minimax/) - 1M context, flash pricing
+- [MiniMax](/providers/minimax/) - 1M context, flat per-token pricing

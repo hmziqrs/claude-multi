@@ -101,4 +101,4 @@ Paste your Z.ai API key when prompted. The template fills in the endpoint, the m
 
 ---
 
-See the [GLM provider page](/providers/glm/) for the full spec table, the [GLM-5.2 post](/blog/glm-5-2-three-tier-coding-plan/) for the older mapping, or compare against [Kimi K3.1 Pro](/blog/kimi-k27-three-tier-agentic-coding/) and [MiniMax M3.1 Flash](/blog/minimax-m3-one-million-context-frontier-coding/). The [CHANGELOG](https://github.com/hmziqrs/claude-multi/blob/master/CHANGELOG.md) has the full diff.
+See the [GLM provider page](/providers/glm/) for the full spec table, the [GLM-5.2 post](/blog/glm-5-2-three-tier-coding-plan/) for the older mapping, or compare against [Kimi K3.1 Pro](/blog/kimi-k27-three-tier-agentic-coding/) and [MiniMax M4](/blog/minimax-m4-claude-code-1m-context/). The [CHANGELOG](https://github.com/hmziqrs/claude-multi/blob/master/CHANGELOG.md) has the full diff.

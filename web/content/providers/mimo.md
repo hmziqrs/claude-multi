@@ -117,4 +117,4 @@ Use standard `mimo` or `mimo-token` for everyday work, and reserve `mimo-ultrasp
 
 - [DeepSeek](/providers/deepseek/) - also pay-per-token, 1M context, 384K output
 - [Kimi](/providers/kimi/) - 1M context on K3.1 Pro, built for tool use
-- [MiniMax](/providers/minimax/) - same 1M context, 512K output
+- [MiniMax](/providers/minimax/) - same 1M context, M4 at $0.80/$3.10

@@ -24,7 +24,7 @@ const entries = (await getCollection('providers')).toSorted(
         command. Each page below lists setup steps, pricing, and use cases.
       </p>
       <p class="reveal mt-4 text-text-mute text-sm font-mono">
-        Six providers, eleven templates. Last verified 2026-12-02.
+        Six providers, eleven templates. Last verified 2026-12-04.
       </p>
     </div>
   </section>
@@ -46,15 +46,16 @@ const entries = (await getCollection('providers')).toSorted(
       </p>
       <p class="reveal mt-4 text-text-dim max-w-3xl leading-relaxed">
         Context is no longer the main filter. Every template now maps a
-        1M-context model: GLM-5.4 and GLM-5.3-Flash, MiniMax-M3.1-Flash,
+        1M-context model: GLM-5.4 and GLM-5.3-Flash, MiniMax-M4,
         DeepSeek Flash, MiMo V2.6, Kimi K3.1 Pro, and Qwen4-Max alongside the
         Qwen 3.8 and 3.7 models. Claude Code caps output at 128,000 tokens for
         these unrecognized model IDs, so larger model maximums do not change
         the practical ceiling.
       </p>
       <p class="reveal mt-4 text-text-dim max-w-3xl leading-relaxed">
-        Price, speed tiers, and plan coverage are the real differences. MiniMax
-        and DeepSeek put a cheap Flash model in every slot. MiMo's Flash is
+        Price, speed tiers, and plan coverage are the real differences. DeepSeek
+        puts a cheap Flash model in every slot, while MiniMax uses M4 in the main
+        slots and M3.1 Flash in haiku and subagents. MiMo's Flash is
         cheaper still, while MiMo Ultraspeed (<code class="font-mono text-lime text-xs">mimo-ultraspeed</code>
         and <code class="font-mono text-lime text-xs">mimo-token-ultraspeed</code>)
         runs up to 20x faster at 10x the price or credit cost ($4.35/$8.70 per
@@ -133,7 +134,7 @@ const entries = (await getCollection('providers')).toSorted(
           </thead>
           <tbody class="text-text-dim">
             <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">glm</td><td class="p-3">GLM Coding Plan</td><td class="p-3 font-mono text-xs">api.z.ai</td><td class="p-3 font-mono text-xs">glm-5.4[1m]</td><td class="p-3 font-mono text-xs">glm-5.4[1m]</td><td class="p-3 font-mono text-xs">glm-5.4[1m]</td><td class="p-3 font-mono text-xs">glm-5.3-flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">minimax</td><td class="p-3">MiniMax</td><td class="p-3 font-mono text-xs">api.minimax.io</td><td class="p-3 font-mono text-xs">MiniMax-M3.1-Flash[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M3.1-Flash[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M3.1-Flash[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M3.1-Flash[1m]</td></tr>
+            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">minimax</td><td class="p-3">MiniMax</td><td class="p-3 font-mono text-xs">api.minimax.io</td><td class="p-3 font-mono text-xs">MiniMax-M4[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M4[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M4[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M3.1-Flash[1m]</td></tr>
             <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">deepseek</td><td class="p-3">DeepSeek</td><td class="p-3 font-mono text-xs">api.deepseek.com</td><td class="p-3 font-mono text-xs">deepseek-flash[1m]</td><td class="p-3 font-mono text-xs">deepseek-flash[1m]</td><td class="p-3 font-mono text-xs">deepseek-flash[1m]</td><td class="p-3 font-mono text-xs">deepseek-flash</td></tr>
             <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">mimo</td><td class="p-3">Xiaomi MiMo</td><td class="p-3 font-mono text-xs">api.xiaomimimo.com</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-flash[1m]</td></tr>
             <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">mimo-ultraspeed</td><td class="p-3">Xiaomi MiMo (Ultraspeed)</td><td class="p-3 font-mono text-xs">api.xiaomimimo.com</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-flash[1m]</td></tr>
@@ -185,7 +186,7 @@ const entries = (await getCollection('providers')).toSorted(
         <li>GLM: the Anthropic-compatible endpoint (<code class="font-mono text-lime text-xs">api.z.ai/api/anthropic</code>) is exclusive to the Z.ai Coding Plan subscription. The metered API only exposes an OpenAI-compatible URL. GLM-5.4 (native vision, 1.5x quota vs GLM-5.3) fills primary, opus, sonnet, and fable; GLM-5.3-Flash fills haiku (no GLM-5.4-Flash exists). Sets 1M max context, 1M auto-compact window, and effort <code class="font-mono text-lime text-xs">max</code>.</li>
         <li>DeepSeek: the template uses <code class="font-mono text-lime text-xs">deepseek-flash[1m]</code> in primary, opus, sonnet, and fable, and <code class="font-mono text-lime text-xs">deepseek-flash</code> in haiku and subagents. V4-Pro is the previous generation and remains a manual option. There is no released V4.1 Pro.</li>
         <li>MiMo: <code class="font-mono text-lime text-xs">mimo</code> and <code class="font-mono text-lime text-xs">mimo-token</code> use V2.6-Pro and V2.6-Flash. <code class="font-mono text-lime text-xs">mimo-ultraspeed</code> and <code class="font-mono text-lime text-xs">mimo-token-ultraspeed</code> use <code class="font-mono text-lime text-xs">mimo-v2.6-pro-ultraspeed[1m]</code> (up to 20x output speed) for main slots and Flash for haiku/subagents — 10x price/credit cost ($4.35/$8.70 vs $0.435/$0.87 per 1M), real-time API only (no Batch API), and Token Plan Ultraspeed requires Pro or Max (not Lite). Token Plan defaults to the CN regional endpoint; update <code class="font-mono text-lime text-xs">ANTHROPIC_BASE_URL</code> for SG or EU.</li>
-        <li>MiniMax: both plans use the same <code class="font-mono text-lime text-xs">api.minimax.io</code> endpoint; the API key type determines which quota is consumed. M3.1 Flash fills every slot, has a 1M token context window and a 512K output maximum, and always thinks. M3 remains available as the previous generation. M3.1 Flash costs $0.15/$0.60 per 1M tokens.</li>
+        <li>MiniMax: both plans use the same <code class="font-mono text-lime text-xs">api.minimax.io</code> endpoint; the API key type determines which quota is consumed. <code class="font-mono text-lime text-xs">MiniMax-M4[1m]</code> fills primary, opus, sonnet, and fable, and <code class="font-mono text-lime text-xs">MiniMax-M3.1-Flash[1m]</code> fills haiku and subagents. M4 has a 1M token context window, a 262,144 output maximum, and always-on thinking. M3.1 Flash remains the cheaper fast model, with a 512K output maximum. M3 remains available as the previous generation. M4 costs $0.80/$3.10 per 1M tokens; M3.1 Flash costs $0.15/$0.60.</li>
         <li>Kimi: K2.5 was retired on 2026-08-31 and returns an error. K2.6 and K2.7 closed to new users on 2026-10-31 and retire by the end of December. <code class="font-mono text-lime text-xs">kimi</code> uses K3.1 Pro in every slot ($2/$10 per 1M, $0.20 cache read). <code class="font-mono text-lime text-xs">kimi-highspeed</code> uses <code class="font-mono text-lime text-xs">kimi-k3.1-pro-highspeed[1m]</code> (2-3x faster, 2x input/output cost at $4/$20 per 1M; cache read stays $0.20) for primary/opus/sonnet/fable and standard <code class="font-mono text-lime text-xs">kimi-k3.1-pro[1m]</code> for haiku/subagents.</li>
         <li>Qwen: pay-as-you-go uses <code class="font-mono text-lime text-xs">qwen4-max</code> (GA 2026-11-16; 1M context, 131K non-thinking / 262K combined max output), <code class="font-mono text-lime text-xs">qwen3.7-plus</code>, and <code class="font-mono text-lime text-xs">qwen3.8-flash</code> with a 983616 thinking-mode context setting and a 128000 output ceiling. The Coding Plan uses <code class="font-mono text-lime text-xs">qwen3.7-plus</code> in every slot and does not support <code class="font-mono text-lime text-xs">qwen4-max</code> or <code class="font-mono text-lime text-xs">qwen3.8-*</code>. Qwen3-Coder-Next and Qwen3-Coder-Plus are not on the Anthropic-compatible matrix.</li>
       </ul>

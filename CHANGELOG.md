@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-12-04
+
+### Changed
+- **MiniMax template upgraded to M4.** Primary, opus, sonnet, and fable now map to `MiniMax-M4[1m]`. Haiku and subagents stay on `MiniMax-M3.1-Flash[1m]` so background calls do not pay flagship rates. M4 has a 1M-token context window, a 262,144-token output ceiling, always-on thinking, effort levels from `low` to `max`, and flat $0.80/$3.10 pricing with $0.05 cache reads. The template keeps the 524288 auto-compact window, effort `max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, and the 128000 output cap.
+- **M4 documentation and site copy.** The MiniMax provider page, providers index, docs tables, `llms.txt`, homepage provider card, and environment-variable reference now describe M4 and the split model mapping. The M3.1 Flash post is marked as superseded by M4. Version references across the docs move to 0.15.0.
+- **MiniMax pricing and plan notes refreshed.** M3.1 Flash remains available at $0.15/$0.60, and M3 remains on the two-band legacy rate. M Plan's Go, Explore, Build, and Scale tiers all include M4, and on the first three M4 counts only toward the weekly limit.
+
+### Blog
+- Blog post: [MiniMax M4 in Claude Code: 1M context, flat pricing](https://claude-multi.hmziq.xyz/blog/minimax-m4-claude-code-1m-context/)
+
 ## [0.14.1] - 2026-12-02
 
 ### Fixed

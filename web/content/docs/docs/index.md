@@ -10,7 +10,7 @@ Claude Code reads its configuration from one directory, `~/.claude` by default. 
 
 claude-multi gives each provider its own directory and its own command. A `claude-glm` session reads `~/.claude-glm/`. A `claude-deepseek` session reads `~/.claude-deepseek/`. Your normal `~/.claude` setup keeps working, with the same Claude Code binary and the plugins you already installed.
 
-The CLI is `claude-multi` 0.14.1, MIT licensed, and runs no daemon. Each instance is a directory plus a small wrapper script that sets `CLAUDE_CONFIG_DIR` and execs the official `claude` binary. Nothing is forked or patched.
+The CLI is `claude-multi` 0.15.0, MIT licensed, and runs no daemon. Each instance is a directory plus a small wrapper script that sets `CLAUDE_CONFIG_DIR` and execs the official `claude` binary. Nothing is forked or patched.
 
 Instances share the Claude Code executable, not its state. Upgrading Claude Code updates every instance at once. Changing a model in one instance's `settings.json` changes only that instance.
 
@@ -21,7 +21,7 @@ Six providers ship as eleven templates (including three highspeed and ultraspeed
 | Provider | Template | Models | Billing | Endpoint | Context | Best for |
 |----------|----------|--------|---------|----------|---------|----------|
 | GLM (Z.ai) | `glm` | `glm-5.4[1m]`, `glm-5.3-flash[1m]` | Coding Plan subscription | `https://api.z.ai/api/anthropic` | 1M, 128K cap | Predictable monthly budget, agentic coding |
-| MiniMax | `minimax` | `MiniMax-M3.1-Flash[1m]` | Pay per token | `https://api.minimax.io/anthropic` | 1M, 128K cap | Large refactors that need a long window |
+| MiniMax | `minimax` | `MiniMax-M4[1m]` (main), `MiniMax-M3.1-Flash[1m]` (fast) | Pay per token | `https://api.minimax.io/anthropic` | 1M, 128K cap | Large refactors that need a long window |
 | DeepSeek | `deepseek` | `deepseek-flash[1m]` (V4.1 Flash; unsuffixed in fast slots), `deepseek-v4-pro[1m]` optional | Pay per token | `https://api.deepseek.com/anthropic` | 1M, 128K cap | Routine work at low per-token cost |
 | Xiaomi MiMo | `mimo` | `mimo-v2.6-pro[1m]`, `mimo-v2.6-flash[1m]` | Pay per token | `https://api.xiaomimimo.com/anthropic` | 1M, 128K cap | Cost-sensitive coding |
 | Xiaomi MiMo Ultraspeed | `mimo-ultraspeed` | `mimo-v2.6-pro-ultraspeed[1m]`, `mimo-v2.6-flash[1m]` | Pay per token (10x cost) | `https://api.xiaomimimo.com/anthropic` | 1M, 128K cap | Latency-sensitive coding (real-time API only) |
@@ -101,7 +101,7 @@ Keep your single-provider setup if you use one provider. Edit `~/.claude/setting
 - [Troubleshooting](/docs/troubleshooting/) covers PATH, auth, symlink, and migration failures.
 - [Providers](/providers/) has the per-provider setup pages and model details.
 
-Reviewed 2026-11-03
+Reviewed 2026-12-04
 
 ## Related
 

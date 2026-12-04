@@ -57,18 +57,21 @@ describe("Provider detection", () => {
       expect(env.ANTHROPIC_SMALL_FAST_MODEL).toBeUndefined();
     });
 
-    test("MiniMax template uses M3.1 Flash in every slot", () => {
-      const env = getProviderTemplate("minimax")!.settings.env;
+    test("MiniMax template uses M4 for main work and M3.1 Flash for background", () => {
+      const template = getProviderTemplate("minimax")!;
+      expect(template.description).toContain("MiniMax-M4");
+      expect(template.description).toContain("M3.1-Flash");
+      const env = template.settings.env;
       for (const key of [
         "ANTHROPIC_MODEL",
         "ANTHROPIC_DEFAULT_OPUS_MODEL",
         "ANTHROPIC_DEFAULT_SONNET_MODEL",
         "ANTHROPIC_DEFAULT_FABLE_MODEL",
-        "ANTHROPIC_DEFAULT_HAIKU_MODEL",
-        "CLAUDE_CODE_SUBAGENT_MODEL",
       ]) {
-        expect(env[key]).toBe("MiniMax-M3.1-Flash[1m]");
+        expect(env[key]).toBe("MiniMax-M4[1m]");
       }
+      expect(env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
+      expect(env.CLAUDE_CODE_SUBAGENT_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
       expect(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW).toBe("524288");
       expect(env.CLAUDE_CODE_EFFORT_LEVEL).toBe("max");
       expect(env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT).toBe("1");

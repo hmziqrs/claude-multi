@@ -1,10 +1,12 @@
 ---
 title: "A reproducible LLM routing setup for Claude Code"
-description: "A shell router for claude-multi, a worked cost example with current DeepSeek, MiniMax, and GLM prices, and why routing between cheap models saves little."
+description: "A shell router for claude-multi, a worked cost example with then-current DeepSeek, MiniMax, and GLM prices, and why routing between cheap models saves little."
 date: 2026-05-27
-updated: 2026-10-31
+updated: 2026-12-04
 tags: [llm-cost, routing, claude-code, deepseek, minimax, glm]
 ---
+
+> **Update (2026-12-04):** the `minimax` template now uses `MiniMax-M4[1m]` in the main slots at $0.80 input and $3.10 output per 1M tokens, and keeps `MiniMax-M3.1-Flash[1m]` in haiku and subagents. The worked example below reflects the earlier M3.1 Flash default.
 
 Running every Claude Code call through a flagship model is expensive. The part people skip is the measurement: routing only saves money if the cheap model finishes the task, and if you count the time you spend redoing its work.
 
@@ -44,7 +46,7 @@ cc hard
 
 With no extra args, `cc mid` starts an interactive session. With `-p`, it runs a one-shot prompt. Everything after the tier goes to the underlying command.
 
-The shipped DeepSeek template already pins `deepseek-flash[1m]` in the main slots, so the cheap branch uses it as is. MiniMax defaults to `MiniMax-M3.1-Flash[1m]`, and GLM defaults to `glm-5.3[1m]`. The shell function does not change any model IDs.
+The shipped DeepSeek template already pins `deepseek-flash[1m]` in the main slots, so the cheap branch uses it as is. MiniMax defaulted to `MiniMax-M3.1-Flash[1m]` at the time, and GLM defaulted to `glm-5.3[1m]`. The shell function does not change any model IDs.
 
 ## The routing rule
 

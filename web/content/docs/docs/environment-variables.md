@@ -100,7 +100,7 @@ Each template writes its own base URL, model slots, timeout, and tuning values. 
 | Template | Provider page | Base URL | Primary slot | Fable slot | Fast slot | Timeout |
 |----------|---------------|----------|--------------|------------|-----------|---------|
 | `glm` | [GLM](/providers/glm/) | `https://api.z.ai/api/anthropic` | `glm-5.4[1m]` | `glm-5.4[1m]` | `glm-5.3-flash[1m]` | `3000000` |
-| `minimax` | [MiniMax](/providers/minimax/) | `https://api.minimax.io/anthropic` | `MiniMax-M3.1-Flash[1m]` | `MiniMax-M3.1-Flash[1m]` | `MiniMax-M3.1-Flash[1m]` | `3000000` |
+| `minimax` | [MiniMax](/providers/minimax/) | `https://api.minimax.io/anthropic` | `MiniMax-M4[1m]` | `MiniMax-M4[1m]` | `MiniMax-M3.1-Flash[1m]` | `3000000` |
 | `deepseek` | [DeepSeek](/providers/deepseek/) | `https://api.deepseek.com/anthropic` | `deepseek-flash[1m]` | `deepseek-flash[1m]` | `deepseek-flash` | `3000000` |
 | `mimo` | [Xiaomi MiMo](/providers/mimo/) | `https://api.xiaomimimo.com/anthropic` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
 | `mimo-ultraspeed` | [Xiaomi MiMo](/providers/mimo/) | `https://api.xiaomimimo.com/anthropic` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
@@ -135,7 +135,7 @@ The `mimo-token` and `mimo-token-ultraspeed` base URLs depend on the region you 
 
 ## Template status
 
-The templates match the current vendor model lists as of 2026-12-02. The notes below cover plan coverage and model availability where they affect a slot.
+The templates match the current vendor model lists as of 2026-12-04. The notes below cover plan coverage and model availability where they affect a slot.
 
 ### Alibaba Qwen
 
@@ -147,7 +147,7 @@ The `qwen-coding` template uses `qwen3.7-plus` in every slot. The Coding Plan in
 
 ### MiniMax
 
-The `minimax` template uses `MiniMax-M3.1-Flash[1m]` in every slot, including Fable and subagents, with a 524288 auto-compact window. It sets effort to `max` and adds `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. M3 is the previous generation and remains available. MiniMax says a Pro model will follow, but no ID or date is published.
+The `minimax` template uses `MiniMax-M4[1m]` for primary, opus, sonnet, and Fable, and `MiniMax-M3.1-Flash[1m]` for haiku and subagents, with a 524288 auto-compact window. It sets effort to `max` and adds `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. MiniMax's Claude Code guide uses M4 in every slot it sets. M3 is the previous generation and remains available. M4's open weights are promised but not released.
 
 ### DeepSeek
 
@@ -175,7 +175,7 @@ claude-multi variables go in your shell profile (`.zshrc`, `.bashrc`, `.profile`
 
 Instance variables go in `~/.claude-<name>/settings.json` under `env`. The provider template fills them when you create the instance, and they apply to that instance only. They do not affect other instances or your default `~/.claude` setup. See [Configuration](/docs/configuration/) for the file layout and [Plugins and MCP](/docs/plugins-mcp/) for MCP server settings.
 
-Reviewed 2026-12-02
+Reviewed 2026-12-04
 
 ## Related
 

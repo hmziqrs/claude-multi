@@ -39,7 +39,7 @@ Requires Node.js 22+ or Bun 1+, and Claude Code installed globally.
 | Provider | Endpoint | Models |
 |----------|----------|--------|
 | GLM Coding Plan (`glm`) | api.z.ai | glm-5.4[1m], glm-5.3-flash[1m] |
-| MiniMax (`minimax`) | api.minimax.io | MiniMax-M3.1-Flash[1m] |
+| MiniMax (`minimax`) | api.minimax.io | MiniMax-M4[1m] (primary/opus/sonnet/fable), MiniMax-M3.1-Flash[1m] (haiku/subagents) |
 | DeepSeek (`deepseek`) | api.deepseek.com | deepseek-flash[1m] (primary/opus/sonnet/fable), deepseek-flash (haiku/subagents), deepseek-v4-pro[1m] (optional) |
 | Xiaomi MiMo (`mimo`) | api.xiaomimimo.com | mimo-v2.6-pro[1m], mimo-v2.6-flash[1m] |
 | Xiaomi MiMo Ultraspeed (`mimo-ultraspeed`) | api.xiaomimimo.com | mimo-v2.6-pro-ultraspeed[1m] (primary/opus/sonnet/fable, 10x cost, real-time only), mimo-v2.6-flash[1m] (haiku/subagents) |

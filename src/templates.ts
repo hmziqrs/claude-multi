@@ -48,17 +48,17 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
     name: "minimax",
     displayName: "MiniMax",
     description:
-      "MiniMax-M3.1-Flash with 1M context, agentic coding, native multimodal input, and flat per-token pricing",
+      "MiniMax-M4 for main work and M3.1-Flash for background tasks, with 1M context, native multimodal input, and flat per-token pricing",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
         ANTHROPIC_BASE_URL: "https://api.minimax.io/anthropic",
         API_TIMEOUT_MS: "3000000",
         CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
-        ANTHROPIC_MODEL: "MiniMax-M3.1-Flash[1m]",
-        ANTHROPIC_DEFAULT_OPUS_MODEL: "MiniMax-M3.1-Flash[1m]",
-        ANTHROPIC_DEFAULT_SONNET_MODEL: "MiniMax-M3.1-Flash[1m]",
-        ANTHROPIC_DEFAULT_FABLE_MODEL: "MiniMax-M3.1-Flash[1m]",
+        ANTHROPIC_MODEL: "MiniMax-M4[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "MiniMax-M4[1m]",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "MiniMax-M4[1m]",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "MiniMax-M4[1m]",
         ANTHROPIC_DEFAULT_HAIKU_MODEL: "MiniMax-M3.1-Flash[1m]",
         CLAUDE_CODE_SUBAGENT_MODEL: "MiniMax-M3.1-Flash[1m]",
         CLAUDE_CODE_AUTO_COMPACT_WINDOW: "524288",

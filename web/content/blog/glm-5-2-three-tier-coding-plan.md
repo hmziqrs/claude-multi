@@ -56,4 +56,4 @@ The mechanics did not change. The `[1m]` suffix opts a model into the million-to
 
 ---
 
-See the [GLM provider page](/providers/glm/) for the current spec table, or compare against [Kimi K3.1 Pro](/blog/kimi-k27-three-tier-agentic-coding/) and [MiniMax M3.1 Flash](/blog/minimax-m3-one-million-context-frontier-coding/). The [CHANGELOG](https://github.com/hmziqrs/claude-multi/blob/master/CHANGELOG.md) has the full diff.
+See the [GLM provider page](/providers/glm/) for the current spec table, or compare against [Kimi K3.1 Pro](/blog/kimi-k27-three-tier-agentic-coding/) and [MiniMax M4](/blog/minimax-m4-claude-code-1m-context/). The [CHANGELOG](https://github.com/hmziqrs/claude-multi/blob/master/CHANGELOG.md) has the full diff.

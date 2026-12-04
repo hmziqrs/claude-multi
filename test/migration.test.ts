@@ -1765,8 +1765,10 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
-      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
+      expect(settings.env.ANTHROPIC_MODEL).toBe("MiniMax-M4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_FABLE_MODEL).toBe("MiniMax-M4[1m]");
+      expect(settings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
+      expect(settings.env.CLAUDE_CODE_SUBAGENT_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
       expect(settings.env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT).toBe("1");
       expect(settings.env.ANTHROPIC_SMALL_FAST_MODEL).toBeUndefined();
       expect(settings.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("128000");

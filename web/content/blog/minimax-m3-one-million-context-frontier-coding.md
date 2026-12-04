@@ -1,14 +1,16 @@
 ---
 title: "MiniMax M3.1 Flash in Claude Code: 1M context, flat pricing"
-description: "MiniMax M3.1 Flash is now the minimax template default: 1M context, 512K max output, always-on thinking, and flat $0.15/$0.60 pricing. M3 stays available."
+description: "MiniMax M3.1 Flash was the minimax default through 0.14.1: 1M context, 512K max output, always-on thinking, flat $0.15/$0.60 pricing. M3 remains available."
 date: 2026-06-01
-updated: 2026-11-03
+updated: 2026-12-04
 tags: [providers, models, minimax, benchmark, claude-code]
 ---
 
-MiniMax released M3.1 Flash on 2026-10-19. It is the default in the claude-multi `minimax` template, in the primary, Opus, Sonnet, Fable, Haiku, and subagent slots. The template pins `MiniMax-M3.1-Flash[1m]` and sets a 524288 compaction window, effort `max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, and a 128000 output cap. Existing instances can sync with `claude-multi doctor fix`.
+> **Superseded by MiniMax M4.** claude-multi 0.15.0 moved primary, opus, sonnet, and fable to `MiniMax-M4[1m]`. Haiku and subagents stay on `MiniMax-M3.1-Flash[1m]`. See the [MiniMax M4 post](/blog/minimax-m4-claude-code-1m-context/) for the current setup.
 
-M3, released 2026-06-01, is the previous generation and remains available. MiniMax says a Pro model will follow, but it has not published an ID or date, so there is no Pro model to configure. The M3 sections below are kept as historical context.
+MiniMax released M3.1 Flash on 2026-10-19. It was the default in the claude-multi `minimax` template through 0.14.1, in the primary, Opus, Sonnet, Fable, Haiku, and subagent slots. The 0.14.1 template pinned `MiniMax-M3.1-Flash[1m]` and set a 524288 compaction window, effort `max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, and a 128000 output cap. Existing instances could sync with `claude-multi doctor fix`.
+
+M3, released 2026-06-01, is the previous generation and remains available. At the time, MiniMax said a Pro model would follow, but it had not published an ID or date. The M3 sections below are kept as historical context.
 
 ## What the template sets
 
@@ -163,7 +165,7 @@ claude-multi doctor fix     # re-applies the latest template
 
 Or from the TUI: press `!` to open the health screen, then `f` to fix. The sync preserves your API key and any custom env vars.
 
-The template is current. You do not need to add the `[1m]` suffix or edit the model ID by hand. To use M3 instead of M3.1 Flash, change the model slots to `MiniMax-M3[1m]` and keep the 524288 window. M3 bills at the rates in the pricing section. MiniMax says a Pro model will follow, but there is no ID or date to configure yet.
+The 0.14.1 template was current at the time. You did not need to add the `[1m]` suffix or edit the model ID by hand. To use M3 instead of M3.1 Flash, change the model slots to `MiniMax-M3[1m]` and keep the 524288 window. M3 bills at the rates in the pricing section. MiniMax has since released M4.
 
 ---
 
