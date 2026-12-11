@@ -10,7 +10,7 @@ Claude Code reads its configuration from one directory, `~/.claude` by default. 
 
 claude-multi gives each provider its own directory and its own command. A `claude-glm` session reads `~/.claude-glm/`. A `claude-deepseek` session reads `~/.claude-deepseek/`. Your normal `~/.claude` setup keeps working, with the same Claude Code binary and the plugins you already installed.
 
-The CLI is `claude-multi` 0.15.0, MIT licensed, and runs no daemon. Each instance is a directory plus a small wrapper script that sets `CLAUDE_CONFIG_DIR` and execs the official `claude` binary. Nothing is forked or patched.
+The CLI is `claude-multi` 0.16.0, MIT licensed, and runs no daemon. Each instance is a directory plus a small wrapper script that sets `CLAUDE_CONFIG_DIR` and execs the official `claude` binary. Nothing is forked or patched.
 
 Instances share the Claude Code executable, not its state. Upgrading Claude Code updates every instance at once. Changing a model in one instance's `settings.json` changes only that instance.
 

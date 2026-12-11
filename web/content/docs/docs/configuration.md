@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: "Configuration reference for claude-multi 0.15.0: the instance registry, settings.json, .claude.json, plugin tracking, health status, and migration backups."
+description: "Configuration reference for claude-multi 0.16.0: the instance registry, settings.json, .claude.json, plugin tracking, health status, and migration backups."
 ---
 
 ## Config registry
@@ -14,26 +14,26 @@ claude-multi tracks all instances in a central registry at `~/.claude-multi/conf
       "name": "deepseek",
       "configDir": "/Users/you/.claude-deepseek",
       "binaryPath": "/Users/you/.local/bin/claude-deepseek",
-      "createdAt": "2026-10-31T10:00:00.000Z",
+      "createdAt": "2026-12-11T10:00:00.000Z",
       "autoSync": false,
       "syncMode": "full-manual",
-      "createdWithVersion": "0.15.0",
+      "createdWithVersion": "0.16.0",
       "providerTemplate": "deepseek"
     },
     {
       "name": "mimo-sg",
       "configDir": "/Users/you/.claude-mimo-sg",
       "binaryPath": "/Users/you/.local/bin/claude-mimo-sg",
-      "createdAt": "2026-10-31T10:05:00.000Z",
+      "createdAt": "2026-12-11T10:05:00.000Z",
       "autoSync": true,
       "syncMode": "auto",
-      "createdWithVersion": "0.15.0",
+      "createdWithVersion": "0.16.0",
       "providerTemplate": "mimo-token",
       "providerRegion": "sgp"
     }
   ],
   "version": "2.0.0",
-  "instanceMigrationVersion": "0.15.0"
+  "instanceMigrationVersion": "0.16.0"
 }
 ```
 

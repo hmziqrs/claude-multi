@@ -78,7 +78,7 @@ See [Sync modes](/docs/usage/#sync-modes) for the full comparison and [Plugins a
 
 A provider template is a bundle of environment variables (base URL, model slots, thinking settings, output limits) and a few Claude Code settings. claude-multi merges the template into an instance's `settings.json` when it creates the instance. You supply the API key.
 
-This is what the `deepseek` template writes into `settings.json` in 0.15.0, with the key filled in:
+This is what the `deepseek` template writes into `settings.json` in 0.16.0, with the key filled in:
 
 ```json
 {

@@ -3,7 +3,7 @@ title: Getting started
 description: Install claude-multi, add your first provider instance, verify the wrapper, and launch an isolated Claude Code session on macOS, Linux, or Windows.
 ---
 
-Applies to claude-multi 0.15.0.
+Applies to claude-multi 0.16.0.
 
 ## Prerequisites
 
@@ -135,10 +135,10 @@ Found 1 instance(s):
 ● glm
   Binary:  /Users/you/.local/bin/claude-glm
   Config:  /Users/you/.claude-glm
-  Created: 10/31/2026, 10:00:00 AM
+  Created: 12/11/2026, 10:00:00 AM
   Provider: glm
   Sync mode: Auto-sync (symlink dirs)
-  Version:  0.15.0
+  Version:  0.16.0
 ```
 
 The date format follows your locale. Then check that the wrapper reaches Claude Code:
@@ -153,7 +153,7 @@ The output is Claude Code's version, in the form `2.x.x (Claude Code)`. claude-m
 claude-multi --version
 ```
 
-It prints `0.15.0` on this release.
+It prints `0.16.0` on this release.
 
 ## Add `~/.local/bin` to your PATH
 

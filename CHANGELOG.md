@@ -5,11 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.16.0] - 2026-12-11
 
 ### Added
 - **Eight provider templates.** `qwen-token` (Alibaba Token Plan), `kimi-code` (Kimi Code membership), `stepfun`, `byteplus`, `opencode-go`, `openrouter`, `ollama-cloud`, and `longcat`. There are now 19 templates across 12 providers.
 - Templates can store their key in `ANTHROPIC_API_KEY`. `kimi-code` uses it.
+- The homepage now shows recent blog posts.
 
 ### Changed
 - The provider picker shows six templates at a time and scrolls.
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MiMo Token Plan key hints use `tp-`, and Qwen Coding Plan key hints use `sk-sp-`.
 - The MiMo Token Plan Ultraspeed warning now says that Standard is excluded as well as Lite.
 - The local models FAQ no longer says vLLM needs a proxy.
+- Blog posts show a single author byline, including when the author has no handle.
 
 ## [0.15.0] - 2026-12-04
 

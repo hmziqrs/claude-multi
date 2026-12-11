@@ -1,6 +1,6 @@
 ---
 title: Usage
-description: "CLI command reference for claude-multi 0.15.0: add, remove, list, sync, doctor, plugins, and MCP commands."
+description: "CLI command reference for claude-multi 0.16.0: add, remove, list, sync, doctor, plugins, and MCP commands."
 ---
 
 ## Default action
