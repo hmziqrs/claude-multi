@@ -1,9 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  getCommitDateForPaths,
-  isGitAvailable,
-  normalizeLastmod,
-} from "../web/util/lastmod";
+import { getCommitDateForPaths, isGitAvailable, normalizeLastmod } from "../web/util/lastmod";
 
 const gitAvailable = isGitAvailable();
 

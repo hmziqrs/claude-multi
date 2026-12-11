@@ -33,17 +33,59 @@ const providers = [
   },
   {
     name: 'Moonshot Kimi',
-    templates: 2,
+    templates: 3,
     models: 'Kimi K3.1 Pro (+ Highspeed)',
     alias: 'claude-kimi',
     href: '/providers/kimi/',
   },
   {
     name: 'Alibaba Qwen',
-    templates: 2,
+    templates: 3,
     models: 'Qwen4-Max, Qwen3.7-Plus, Qwen3.8-Flash',
     alias: 'claude-qwen',
     href: '/providers/qwen/',
+  },
+  {
+    name: 'StepFun',
+    templates: 1,
+    models: 'Step 5',
+    alias: 'claude-stepfun',
+    href: '/providers/stepfun/',
+  },
+  {
+    name: 'BytePlus',
+    templates: 1,
+    models: 'Seed 2.1 Turbo, Seed 2.0 Mini',
+    alias: 'claude-byteplus',
+    href: '/providers/byteplus/',
+  },
+  {
+    name: 'OpenCode Go',
+    templates: 1,
+    models: 'Qwen4-Max, MiniMax-M3, Qwen3.8-Flash',
+    alias: 'claude-opencode-go',
+    href: '/providers/opencode-go/',
+  },
+  {
+    name: 'OpenRouter',
+    templates: 1,
+    models: 'Latest Claude models',
+    alias: 'claude-openrouter',
+    href: '/providers/openrouter/',
+  },
+  {
+    name: 'Ollama Cloud',
+    templates: 1,
+    models: 'GLM-5.4, GLM-5.3-Flash',
+    alias: 'claude-ollama-cloud',
+    href: '/providers/ollama-cloud/',
+  },
+  {
+    name: 'Meituan LongCat',
+    templates: 1,
+    models: 'LongCat-2.5',
+    alias: 'claude-longcat',
+    href: '/providers/longcat/',
   },
 ];
 
@@ -81,7 +123,7 @@ const graph = {
 
   <div class="ui-section__inner">
     <div class="ui-section__head">
-      <h2 class="ui-section-title">Six providers, eleven templates.</h2>
+      <h2 class="ui-section-title">12 providers, 19 templates.</h2>
       <p class="ui-section-sub">
         Each template sets the base URL and model names for one provider or plan. Pick one,
         paste a key, and the config lands in
@@ -135,7 +177,7 @@ const graph = {
         </div>
 
         <p class="mt-3 text-[12.5px] leading-[1.6] text-text-mute">
-          Counts include the MiMo Token Plan and Qwen Coding Plan. Anthropic is not a
+          Counts include separate plans, such as the MiMo and Qwen Token Plans. Anthropic is not a
           template: your existing <span class="ui-inline-code text-[12.5px]">~/.claude</span>
           setup stays as it is. Templates pin the models listed above. Check a provider
           page for exact model IDs, plan coverage, regional endpoints, and current pricing.

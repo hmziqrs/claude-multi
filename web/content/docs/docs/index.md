@@ -16,7 +16,7 @@ Instances share the Claude Code executable, not its state. Upgrading Claude Code
 
 ## Providers and templates
 
-Six providers ship as eleven templates (including three highspeed and ultraspeed variants with cost warnings). `claude-multi add <name>` asks which template to use, then writes the base URL, model slots, and defaults into the new instance.
+12 providers ship as 19 templates (including three highspeed and ultraspeed variants with cost warnings). `claude-multi add <name>` asks which template to use, then writes the base URL, model slots, and defaults into the new instance.
 
 | Provider | Template | Models | Billing | Endpoint | Context | Best for |
 |----------|----------|--------|---------|----------|---------|----------|
@@ -31,8 +31,16 @@ Six providers ship as eleven templates (including three highspeed and ultraspeed
 | Moonshot Kimi Highspeed | `kimi-highspeed` | `kimi-k3.1-pro-highspeed[1m]`, `kimi-k3.1-pro[1m]` | Pay per token (2x cost) | `https://api.moonshot.ai/anthropic` | 1M, 128K cap | Fast tool-heavy loops when latency matters |
 | Alibaba Qwen | `qwen` | `qwen4-max`, `qwen3.7-plus`, `qwen3.8-flash` | Pay per token | `https://dashscope-intl.aliyuncs.com/apps/anthropic` | 1M, 128K cap | General coding on DashScope |
 | Alibaba Qwen Coding Plan | `qwen-coding` | `qwen3.7-plus` | Coding Plan subscription | `https://coding-intl.dashscope.aliyuncs.com/apps/anthropic` | 1M, 128K cap | Subscription coding on DashScope |
+| Qwen Token Plan (Alibaba) | `qwen-token` | `qwen4-max`, `qwen3.7-plus`, `qwen3.8-flash` | Token Plan subscription | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic` | 1M, 128K cap | Qwen4-Max on a fixed budget |
+| Kimi Code (membership) | `kimi-code` | `k3.1-pro` | Kimi Code membership | `https://api.kimi.ai/coding/` | 256K (1M on Pro and up) | Kimi on a fixed budget |
+| StepFun Step Plan | `stepfun` | `step-5` | Step Plan subscription | `https://api.stepfun.ai/step_plan` | 1M, 64K cap | Long context on a fixed budget |
+| BytePlus ModelArk Agent Plan | `byteplus` | `dola-seed-2.1-turbo`, `seed-2.0-mini` | Agent Plan subscription | `https://ark.ap-southeast.bytepluses.com/api/plan` | 256K, 128K cap | ByteDance Seed models |
+| OpenCode Go | `opencode-go` | `qwen4-max`, `minimax-m3`, `qwen3.8-flash` | Subscription | `https://opencode.ai/inference/go/anthropic` | 1M, 128K cap | Several models with one key |
+| OpenRouter | `openrouter` | `~anthropic/claude-opus-latest[1m]`, `~anthropic/claude-sonnet-latest[1m]`, `~anthropic/claude-fable-latest[1m]`, `~anthropic/claude-haiku-latest` | Pay per token | `https://openrouter.ai/api` | 1M | Claude without an Anthropic account |
+| Ollama Cloud | `ollama-cloud` | `glm-5.4`, `glm-5.3-flash` | Pay per token or credits | `https://ollama.com` | 1M, 128K cap | Open models without a GPU |
+| Meituan LongCat | `longcat` | `LongCat-2.5` | Pay per token | `https://api.longcat.chat/anthropic` | 1M, 128K cap | Low-cost long context |
 
-All eleven templates match the current model lists. Every template also maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model, and the effort-capable templates set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Qwen coverage differs by plan, not by endpoint. The `qwen` template maps Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. The `qwen-coding` template uses Qwen3.7-Plus in every slot because the Coding Plan does not include Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash.
+All 19 templates match the current model lists. Every template except `openrouter` maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model, and the effort-capable templates set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Qwen coverage differs by plan, not by endpoint. The `qwen` template maps Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. The `qwen-coding` template uses Qwen3.7-Plus in every slot because the Coding Plan does not include Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash.
 
 Run `claude-multi doctor check` after upgrading claude-multi. It reports pending instance migrations, and `claude-multi doctor fix` refreshes model slots and known legacy defaults. Your API keys and values you changed yourself survive.
 
@@ -47,7 +55,7 @@ Isolation is per directory, not per process. Each instance has its own settings 
 | Plugins | `~/.claude-<name>/plugins/` | A directory symlink in `auto` mode, per-item symlinks in `half-manual`, or a real copy in `full-manual`. |
 | Skills | `~/.claude-<name>/skills/` | Same sync rules as plugins. |
 | MCP servers | `mcpServers` in the instance's `settings.json` | Entries in the settings file. They are not symlinked, even when plugins are. |
-| Credentials | `ANTHROPIC_AUTH_TOKEN` in the instance's `settings.json` | Each instance stores its own key. `--copy-settings` never copies the `env` block; `--copy-all` copies the settings file, and a provider template then merges over it. |
+| Credentials | `ANTHROPIC_AUTH_TOKEN` (`ANTHROPIC_API_KEY` for Kimi Code) in the instance's `settings.json` | Each instance stores its own key. `--copy-settings` never copies the `env` block; `--copy-all` copies the settings file, and a provider template then merges over it. |
 | Registry | `~/.claude-multi/config.json` | Shared index of names and paths. It holds no API keys. |
 
 Plugins can ship their own MCP servers in a `.mcp.json` file. Those arrive with the plugin directory, so a symlinked plugin can expose a server in every synced instance. Servers you add yourself live only in that instance's `settings.json`.
@@ -101,7 +109,7 @@ Keep your single-provider setup if you use one provider. Edit `~/.claude/setting
 - [Troubleshooting](/docs/troubleshooting/) covers PATH, auth, symlink, and migration failures.
 - [Providers](/providers/) has the per-provider setup pages and model details.
 
-Reviewed 2026-12-04
+Reviewed 2026-12-11
 
 ## Related
 

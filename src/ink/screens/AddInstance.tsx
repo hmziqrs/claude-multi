@@ -241,7 +241,7 @@ const ProviderSelectStep: React.FC<{
     <Text>Select a provider:</Text>
     <Select
       options={providerOptions}
-      visibleOptionCount={providerOptions.length}
+      visibleOptionCount={Math.min(providerOptions.length, 6)}
       defaultValue={state.selectedProvider ?? undefined}
       onChange={onSelect}
     />

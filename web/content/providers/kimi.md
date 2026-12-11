@@ -11,10 +11,10 @@ useCases:
   - "API integration and glue code"
 pricing: "Pay-per-token via platform.kimi.ai"
 order: 5
-updated: 2026-12-02
+updated: 2026-12-11
 ---
 
-[Kimi K3.1 Pro](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart) is Moonshot's current flagship: 1M token context, vision input, tool calling, and thinking that cannot be turned off. claude-multi ships two Kimi templates: standard `kimi` for everyday cost and `kimi-highspeed` for 2 to 3x faster main-slot inference at double the input and output price. K2.7 Code is the older coding specialist with a 256K window and closed to new users on October 31, 2026. All connect through the Anthropic-compatible endpoint at `api.moonshot.ai/anthropic`.
+[Kimi K3.1 Pro](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart) is Moonshot's current flagship: 1M token context, vision input, tool calling, and thinking that cannot be turned off. claude-multi ships three Kimi templates: standard `kimi` for everyday cost, `kimi-highspeed` for 2 to 3x faster main-slot inference at double the input and output price, and `kimi-code` for a Kimi Code membership. K2.7 Code is the older coding specialist with a 256K window and closed to new users on October 31, 2026. The pay-per-token templates connect through `api.moonshot.ai/anthropic`, and `kimi-code` uses `api.kimi.ai/coding/`.
 
 ## Model specs
 
@@ -70,6 +70,20 @@ claude-multi add kimi-highspeed
 > **Cost warning (`kimi-highspeed`):** `kimi-k3.1-pro-highspeed[1m]` bills at **2x the input and output cost** of standard K3.1 Pro ($4.00/1M input and $20.00/1M output vs $2.00/$10.00; cache reads stay $0.20/1M). The `kimi-highspeed` template keeps haiku and subagents on standard `kimi-k3.1-pro[1m]` so background calls do not pay the 2x rate.
 
 K3.1 Pro requires a top-up of at least $1. Your cumulative top-up also sets your rate limits.
+
+## Kimi Code membership
+
+[Kimi Code](https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html) is a monthly membership with its own endpoint and keys. A key from platform.kimi.ai does not work with it.
+
+```sh
+claude-multi add kimi-code
+```
+
+Plus costs $19/month and Pro costs $39/month. The Go plan has no coding quota. The membership is for personal, interactive use.
+
+The template uses `k3.1-pro` in every slot with the 256K window that Plus includes. On Pro or higher, you can use the 1M window. Edit `~/.claude-<name>/settings.json` and set `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to `1048576` and `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `1000000`. `claude-multi doctor fix` keeps both values.
+
+This template stores your key in `ANTHROPIC_API_KEY`, as Kimi's guide does. If Claude Code asks whether to use that key, choose yes.
 
 ## Pricing details
 

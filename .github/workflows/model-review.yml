@@ -35,23 +35,31 @@ jobs:
           cat > "$body_file" <<'EOF'
           # Monthly provider model review
 
-          Monthly re-verification checklist for the eleven provider templates.
+          Monthly re-verification checklist for the 19 provider templates.
 
           ## Templates
 
           - [ ] **GLM**: confirm `glm-5.4[1m]` (primary, opus, sonnet, fable; effort `max`; `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000`) and `glm-5.3-flash[1m]` (haiku; check if a GLM-5.4-Flash exists) against the [official source](https://docs.z.ai/devpack/overview).
           - [ ] **MiniMax**: confirm `MiniMax-M4[1m]` (primary, opus, sonnet, fable) and `MiniMax-M3.1-Flash[1m]` (haiku, subagents) against the [official source](https://platform.minimax.io/docs/m-plan/claude-code).
           - [ ] **DeepSeek**: confirm `deepseek-flash[1m]` for primary, opus, sonnet, and fable, `deepseek-flash` for haiku and subagents, and the optional `deepseek-v4-pro[1m]` against the [official source](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/).
-          - [ ] **MiMo**: confirm `mimo-v2.6-pro[1m]` and `mimo-v2.6-flash[1m]` against the [official source](https://mimo.mi.com/docs/en-US/tokenplan/integration/claudecode).
-          - [ ] **MiMo Ultraspeed**: confirm `mimo-v2.6-pro-ultraspeed[1m]` (primary, opus, sonnet, fable; 10x price; real-time API only) and `mimo-v2.6-flash[1m]` (haiku, subagents) against the [official source](https://mimo.mi.com/docs/en-US/tokenplan/integration/claudecode).
-          - [ ] **MiMo Token**: confirm `mimo-v2.6-pro[1m]` and `mimo-v2.6-flash[1m]` against the [official source](https://mimo.mi.com/docs/en-US/tokenplan/integration/claudecode).
-          - [ ] **MiMo Token Ultraspeed**: confirm `mimo-v2.6-pro-ultraspeed[1m]` (primary, opus, sonnet, fable; 10x credits; Pro/Max tiers only) and `mimo-v2.6-flash[1m]` (haiku, subagents) against the [official source](https://mimo.mi.com/docs/en-US/tokenplan/integration/claudecode).
+          - [ ] **MiMo**: confirm `mimo-v2.6-pro[1m]` and `mimo-v2.6-flash[1m]` against the [official source](https://mimo.mi.com/docs/en-US/integration/claudecode).
+          - [ ] **MiMo Ultraspeed**: confirm `mimo-v2.6-pro-ultraspeed[1m]` (primary, opus, sonnet, fable; 10x price; real-time API only) and `mimo-v2.6-flash[1m]` (haiku, subagents) against the [official source](https://mimo.mi.com/docs/en-US/integration/claudecode).
+          - [ ] **MiMo Token**: confirm `mimo-v2.6-pro[1m]` and `mimo-v2.6-flash[1m]` against the [official source](https://mimo.mi.com/docs/en-US/integration/claudecode).
+          - [ ] **MiMo Token Ultraspeed**: confirm `mimo-v2.6-pro-ultraspeed[1m]` (primary, opus, sonnet, fable; 10x credits; Pro/Max tiers only) and `mimo-v2.6-flash[1m]` (haiku, subagents) against the [official source](https://mimo.mi.com/docs/en-US/integration/claudecode).
           - [ ] **Kimi**: confirm `kimi-k3.1-pro[1m]` against the [official source](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart).
           - [ ] **Kimi Highspeed**: confirm `kimi-k3.1-pro-highspeed[1m]` (primary, opus, sonnet, fable; 2x input/output cost) and `kimi-k3.1-pro[1m]` (haiku, subagents) against the [official source](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart).
           - [ ] **Qwen**: confirm `qwen4-max`, `qwen3.7-plus`, and `qwen3.8-flash` against the [official source](https://www.alibabacloud.com/help/en/model-studio/anthropic-api-messages).
           - [ ] **Qwen Coding Plan**: confirm `qwen3.7-plus` (and whether `qwen4-max` or `qwen3.8-*` are supported) against the [official source](https://www.alibabacloud.com/help/en/model-studio/anthropic-api-messages).
+          - [ ] **Qwen Token Plan (Alibaba)**: confirm `qwen4-max`, `qwen3.7-plus`, `qwen3.8-flash` against the [official source](https://www.alibabacloud.com/help/en/model-studio/claude-code).
+          - [ ] **Kimi Code (membership)**: confirm `k3.1-pro` against the [official source](https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html).
+          - [ ] **StepFun Step Plan**: confirm `step-5` against the [official source](https://platform.stepfun.ai/docs/en/guides/developer/integrations/claude-code).
+          - [ ] **BytePlus ModelArk Agent Plan**: confirm `dola-seed-2.1-turbo`, `seed-2.0-mini` against the [official source](https://docs.byteplus.com/en/docs/ModelArk/agent-plan-personal-claude-code).
+          - [ ] **OpenCode Go**: confirm `qwen4-max`, `minimax-m3`, `qwen3.8-flash` against the [official source](https://opencode.ai/docs/console/harnesses/claude-code/).
+          - [ ] **OpenRouter**: confirm `~anthropic/claude-opus-latest[1m]`, `~anthropic/claude-sonnet-latest[1m]`, `~anthropic/claude-fable-latest[1m]`, `~anthropic/claude-haiku-latest` against the [official source](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration).
+          - [ ] **Ollama Cloud**: confirm `glm-5.4`, `glm-5.3-flash` against the [official source](https://docs.ollama.com/integrations/claude-code).
+          - [ ] **Meituan LongCat**: confirm `LongCat-2.5` against the [official source](https://longcat.chat/platform/docs/claude-code).
           - [ ] **Claude Code env vars**: confirm the environment variable names and behavior against the [official reference](https://code.claude.com/docs/en/env-vars). Include the `ANTHROPIC_DEFAULT_FABLE_MODEL` alias and the `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT` opt-in for custom model IDs.
-          - [ ] **Fable slot**: confirm every template maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model (`glm-5.4[1m]`, `MiniMax-M4[1m]`, `deepseek-flash[1m]`, `mimo-v2.6-pro[1m]`, `mimo-v2.6-pro-ultraspeed[1m]`, `kimi-k3.1-pro[1m]`, `kimi-k3.1-pro-highspeed[1m]`, `qwen4-max`, `qwen3.7-plus`); `mimo-token` matches `mimo` and `mimo-token-ultraspeed` matches `mimo-ultraspeed`.
+          - [ ] **Fable slot**: confirm every template except OpenRouter maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model (`glm-5.4[1m]`, `MiniMax-M4[1m]`, `deepseek-flash[1m]`, `mimo-v2.6-pro[1m]`, `mimo-v2.6-pro-ultraspeed[1m]`, `kimi-k3.1-pro[1m]`, `kimi-k3.1-pro-highspeed[1m]`, `qwen4-max`, `qwen3.7-plus`); `mimo-token` matches `mimo` and `mimo-token-ultraspeed` matches `mimo-ultraspeed`.
 
           ## Verification
 

@@ -50,7 +50,7 @@ These live in each instance's `settings.json` under the `env` key. Provider temp
 | `ANTHROPIC_SMALL_FAST_MODEL` | Deprecated. Use `ANTHROPIC_DEFAULT_HAIKU_MODEL` for the fast model | Superseded by `ANTHROPIC_DEFAULT_HAIKU_MODEL`; current templates do not write it |
 | `ANTHROPIC_DEFAULT_SONNET_MODEL` | Sonnet-tier model | Used when Claude Code requests a "sonnet" class model |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL` | Opus-tier model | Used when Claude Code requests an "opus" class model |
-| `ANTHROPIC_DEFAULT_FABLE_MODEL` | Fable-tier model | Used by the `fable` alias and automatic fallback. Without it, Claude Code asks the provider for `claude-fable-5-1`, which a third-party endpoint cannot serve |
+| `ANTHROPIC_DEFAULT_FABLE_MODEL` | Fable-tier model | Used by the `fable` alias and automatic fallback. Without it, Claude Code asks the provider for `claude-fable-5-2`, which a third-party endpoint cannot serve |
 | `ANTHROPIC_DEFAULT_HAIKU_MODEL` | Haiku-tier model | Used when Claude Code requests a "haiku" class model, and by most templates for the fast slot |
 
 ### Sub-agent, effort, and thinking variables
@@ -110,10 +110,18 @@ Each template writes its own base URL, model slots, timeout, and tuning values. 
 | `kimi-highspeed` | [Moonshot Kimi](/providers/kimi/) | `https://api.moonshot.ai/anthropic` | `kimi-k3.1-pro-highspeed[1m]` | `kimi-k3.1-pro-highspeed[1m]` | `kimi-k3.1-pro[1m]` | `3000000` |
 | `qwen` | [Alibaba Qwen](/providers/qwen/) | `https://dashscope-intl.aliyuncs.com/apps/anthropic` | `qwen4-max` | `qwen4-max` | `qwen3.8-flash` | `3000000` |
 | `qwen-coding` | [Alibaba Qwen](/providers/qwen/) | `https://coding-intl.dashscope.aliyuncs.com/apps/anthropic` | `qwen3.7-plus` | `qwen3.7-plus` | `qwen3.7-plus` | `3000000` |
+| `qwen-token` | [Qwen Token Plan (Alibaba)](/providers/qwen/) | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic` | `qwen4-max` | `qwen4-max` | `qwen3.8-flash` | `3000000` |
+| `kimi-code` | [Kimi Code (membership)](/providers/kimi/) | `https://api.kimi.ai/coding/` | `k3.1-pro` | `k3.1-pro` | `k3.1-pro` | `3000000` |
+| `stepfun` | [StepFun Step Plan](/providers/stepfun/) | `https://api.stepfun.ai/step_plan` | `step-5` | `step-5` | `step-5` | `3000000` |
+| `byteplus` | [BytePlus ModelArk Agent Plan](/providers/byteplus/) | `https://ark.ap-southeast.bytepluses.com/api/plan` | `dola-seed-2.1-turbo` | `dola-seed-2.1-turbo` | `seed-2.0-mini` | `3000000` |
+| `opencode-go` | [OpenCode Go](/providers/opencode-go/) | `https://opencode.ai/inference/go/anthropic` | `qwen4-max` | `qwen4-max` | `qwen3.8-flash` | `3000000` |
+| `openrouter` | [OpenRouter](/providers/openrouter/) | `https://openrouter.ai/api` | `~anthropic/claude-opus-latest[1m]` | `~anthropic/claude-fable-latest[1m]` | `~anthropic/claude-haiku-latest` | `3000000` |
+| `ollama-cloud` | [Ollama Cloud](/providers/ollama-cloud/) | `https://ollama.com` | `glm-5.4` | `glm-5.4` | `glm-5.3-flash` | `3000000` |
+| `longcat` | [Meituan LongCat](/providers/longcat/) | `https://api.longcat.chat/anthropic` | `LongCat-2.5` | `LongCat-2.5` | `LongCat-2.5` | `3000000` |
 
 The primary column shows `ANTHROPIC_MODEL`. The Fable column shows `ANTHROPIC_DEFAULT_FABLE_MODEL`. The fast column shows `ANTHROPIC_DEFAULT_HAIKU_MODEL`. Templates that set `CLAUDE_CODE_SUBAGENT_MODEL` point it at the fast model.
 
-Every template maps the `fable` alias to its primary model. Claude Code otherwise resolves `fable` to `claude-fable-5-1`, and a third-party Anthropic-compatible endpoint rejects that ID.
+Every template except `openrouter` maps the `fable` alias to its primary model. `openrouter` maps it to Claude Fable. Claude Code otherwise resolves `fable` to `claude-fable-5-2`, and a third-party Anthropic-compatible endpoint rejects that ID.
 
 Other defaults that differ by template:
 
@@ -125,17 +133,27 @@ Other defaults that differ by template:
 | `mimo` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` |
 | `mimo-ultraspeed` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` (10x per-token cost; real-time API only) |
 | `mimo-token` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` |
-| `mimo-token-ultraspeed` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` (10x credits; Token Plan Pro/Max only) |
+| `mimo-token-ultraspeed` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` (10x credits; Token Plan Pro or Max only) |
 | `kimi` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=16000` |
 | `kimi-highspeed` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=16000` (2x input/output cost) |
 | `qwen` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=75`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `MAX_THINKING_TOKENS=16000` |
 | `qwen-coding` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=75`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `MAX_THINKING_TOKENS=16000` |
+| `qwen-token` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=75`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `MAX_THINKING_TOKENS=16000` |
+| `kimi-code` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=262144`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW=262144`, `CLAUDE_CODE_EFFORT_LEVEL=high`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1` |
+| `stepfun` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=64000` |
+| `byteplus` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=256000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
+| `opencode-go` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=983616`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` |
+| `openrouter` | None |
+| `ollama-cloud` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` |
+| `longcat` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
 
 The `mimo-token` and `mimo-token-ultraspeed` base URLs depend on the region you picked at creation. `cn` uses `token-plan-cn.xiaomimimo.com`, `sgp` uses `token-plan-sgp.xiaomimimo.com`, and `ams` uses `token-plan-ams.xiaomimimo.com`. All three keep the `/anthropic` path.
 
+Some templates handle the key differently. `kimi-code` stores it in `ANTHROPIC_API_KEY` instead of `ANTHROPIC_AUTH_TOKEN`. `openrouter` and `ollama-cloud` set `ANTHROPIC_API_KEY` to an empty value so a key from your shell is not sent.
+
 ## Template status
 
-The templates match the current vendor model lists as of 2026-12-04. The notes below cover plan coverage and model availability where they affect a slot.
+The templates match the current vendor model lists as of 2026-12-11. The notes below cover plan coverage and model availability where they affect a slot.
 
 ### Alibaba Qwen
 

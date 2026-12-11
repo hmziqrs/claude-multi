@@ -1,11 +1,14 @@
 import { describe, test, expect, beforeEach, afterEach } from "bun:test";
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   getAvailableProviders,
   getProviderByBaseUrl,
   getProviderTemplate,
+  applyProviderTemplate,
+  syncProviderEnvToSettings,
+  needsProviderTemplateSync,
   getApiKeyPlaceholder,
   providerHasRegions,
   getProviderRegions,
@@ -129,7 +132,9 @@ describe("Provider detection", () => {
       expect(getProviderTemplate("mimo-token-ultraspeed")!.settings.env.ANTHROPIC_BASE_URL).toBe(
         "https://token-plan-cn.xiaomimimo.com/anthropic",
       );
-      expect(getApiKeyPlaceholder("mimo-token-ultraspeed")).toBe("tp_...");
+      expect(getApiKeyPlaceholder("mimo-token-ultraspeed")).toBe("tp-...");
+      expect(getApiKeyPlaceholder("mimo-token")).toBe("tp-...");
+      expect(getApiKeyPlaceholder("qwen-coding")).toBe("sk-sp-...");
       expect(providerHasRegions("mimo-token-ultraspeed")).toBe(true);
       expect(providerHasRegions("mimo-ultraspeed")).toBe(false);
     });
@@ -231,7 +236,14 @@ describe("Provider detection", () => {
     });
 
     test("every template maps the Fable alias and enables effort only where configured", () => {
-      const effortProviders = new Set(["glm", "minimax", "deepseek", "kimi", "kimi-highspeed"]);
+      const effortProviders = new Set([
+        "glm",
+        "minimax",
+        "deepseek",
+        "kimi",
+        "kimi-highspeed",
+        "kimi-code",
+      ]);
       const warningProviders = new Set([
         "kimi-highspeed",
         "mimo-ultraspeed",
@@ -239,7 +251,11 @@ describe("Provider detection", () => {
       ]);
       for (const template of getAvailableProviders()) {
         const env = template.settings.env;
-        expect(env.ANTHROPIC_DEFAULT_FABLE_MODEL, template.name).toBe(env.ANTHROPIC_MODEL);
+        expect(env.ANTHROPIC_DEFAULT_FABLE_MODEL, template.name).toBe(
+          template.name === "openrouter"
+            ? "~anthropic/claude-fable-latest[1m]"
+            : env.ANTHROPIC_MODEL,
+        );
         expect(env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT, template.name).toBe(
           effortProviders.has(template.name) ? "1" : undefined,
         );
@@ -249,6 +265,80 @@ describe("Provider detection", () => {
           expect(template.warning, template.name).toBeUndefined();
         }
       }
+    });
+
+    test("new plans resolve their provider from the base URL alone", () => {
+      for (const name of [
+        "qwen-token",
+        "kimi-code",
+        "stepfun",
+        "byteplus",
+        "opencode-go",
+        "openrouter",
+        "ollama-cloud",
+        "longcat",
+      ]) {
+        const url = getProviderTemplate(name)!.settings.env.ANTHROPIC_BASE_URL!;
+        const bare = url.replace(/\/$/, "");
+        expect(getProviderByBaseUrl(bare)).toBe(name);
+        expect(getProviderByBaseUrl(`${bare}/`)).toBe(name);
+      }
+    });
+
+    test("kimi-code stores its key in ANTHROPIC_API_KEY and keeps it across sync", () => {
+      const template = getProviderTemplate("kimi-code")!;
+      const applied = applyProviderTemplate(template, "test-key") as {
+        env: Record<string, string>;
+      };
+      expect(applied.env.ANTHROPIC_API_KEY).toBe("test-key");
+      expect(applied.env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
+
+      const settingsFile = join(testDir, "settings.json");
+      writeFileSync(
+        settingsFile,
+        JSON.stringify({ ...applied, env: { ...applied.env, ANTHROPIC_MODEL: "k3" } }),
+      );
+      expect(needsProviderTemplateSync(testDir)).toBe(true);
+      syncProviderEnvToSettings(testDir);
+
+      const synced = JSON.parse(readFileSync(settingsFile, "utf-8")) as {
+        env: Record<string, string>;
+      };
+      expect(synced.env.ANTHROPIC_MODEL).toBe("k3.1-pro");
+      expect(synced.env.ANTHROPIC_API_KEY).toBe("test-key");
+      expect(needsProviderTemplateSync(testDir)).toBe(false);
+    });
+
+    test("kimi-code keeps a user's 1M context override across sync", () => {
+      const applied = applyProviderTemplate(getProviderTemplate("kimi-code")!, "test-key") as {
+        env: Record<string, string>;
+      };
+      const settingsFile = join(testDir, "settings.json");
+      writeFileSync(
+        settingsFile,
+        JSON.stringify({
+          ...applied,
+          env: {
+            ...applied.env,
+            CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1048576",
+            CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1000000",
+          },
+        }),
+      );
+      syncProviderEnvToSettings(testDir, { tunablePolicy: "overwrite-legacy-defaults" });
+      const synced = JSON.parse(readFileSync(settingsFile, "utf-8")) as {
+        env: Record<string, string>;
+      };
+      expect(synced.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS).toBe("1048576");
+      expect(synced.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW).toBe("1000000");
+    });
+
+    test("openrouter clears ANTHROPIC_API_KEY and authenticates with the token", () => {
+      const applied = applyProviderTemplate(getProviderTemplate("openrouter")!, "test-key") as {
+        env: Record<string, string>;
+      };
+      expect(applied.env.ANTHROPIC_API_KEY).toBe("");
+      expect(applied.env.ANTHROPIC_AUTH_TOKEN).toBe("test-key");
     });
 
     test("LEGACY_ENV_DEFAULTS pins the stale defaults the migrations upgrade", () => {

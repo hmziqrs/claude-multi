@@ -2,11 +2,14 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { TUNABLE_ENV_VARS } from "@/constants/env";
 
+export type AuthEnvVar = "ANTHROPIC_AUTH_TOKEN" | "ANTHROPIC_API_KEY";
+
 export interface ProviderTemplate {
   name: string;
   displayName: string;
   description: string;
   warning?: string;
+  authEnvVar?: AuthEnvVar;
   settings: {
     env: Record<string, string>;
     includeCoAuthoredBy: boolean;
@@ -167,9 +170,9 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
     name: "mimo-token-ultraspeed",
     displayName: "Xiaomi MiMo (Token Plan Ultraspeed)",
     description:
-      "MiMo-V2.6-Pro-Ultraspeed (up to 20x faster) and MiMo-V2.6-Flash via Xiaomi Token Plan — 10x credit cost, Pro/Max tiers only",
+      "MiMo-V2.6-Pro-Ultraspeed (up to 20x faster) and MiMo-V2.6-Flash via Xiaomi Token Plan — 10x credit cost, Pro or Max tiers only",
     warning:
-      "High cost & tier limit: mimo-v2.6-pro-ultraspeed consumes 10x credits vs standard V2.6-Pro and requires Token Plan Pro or Max (not Lite).",
+      "High cost & tier limit: mimo-v2.6-pro-ultraspeed consumes 10x credits vs standard V2.6-Pro and requires Token Plan Pro or Max (not Lite or Standard).",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -290,11 +293,206 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
       alwaysThinkingEnabled: false,
     },
   },
+  "qwen-token": {
+    name: "qwen-token",
+    displayName: "Qwen Token Plan (Alibaba)",
+    description:
+      "Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash via the Alibaba Token Plan, a monthly credit subscription",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "qwen4-max",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "qwen4-max",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "qwen3.7-plus",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "qwen4-max",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "qwen3.8-flash",
+        CLAUDE_CODE_SUBAGENT_MODEL: "qwen3.8-flash",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "983616",
+        CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: "75",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+        MAX_THINKING_TOKENS: "16000",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  "kimi-code": {
+    name: "kimi-code",
+    displayName: "Kimi Code (membership)",
+    description:
+      "Kimi K3.1 Pro via a Kimi Code membership, with the 256K context window every paid coding tier includes",
+    authEnvVar: "ANTHROPIC_API_KEY",
+    settings: {
+      env: {
+        ANTHROPIC_API_KEY: "",
+        ANTHROPIC_BASE_URL: "https://api.kimi.ai/coding/",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "k3.1-pro",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "k3.1-pro",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "k3.1-pro",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "k3.1-pro",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "k3.1-pro",
+        CLAUDE_CODE_SUBAGENT_MODEL: "k3.1-pro",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "262144",
+        CLAUDE_CODE_AUTO_COMPACT_WINDOW: "262144",
+        CLAUDE_CODE_EFFORT_LEVEL: "high",
+        CLAUDE_CODE_ALWAYS_ENABLE_EFFORT: "1",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  stepfun: {
+    name: "stepfun",
+    displayName: "StepFun Step Plan",
+    description:
+      "Step 5 via the StepFun Step Plan, a monthly credit subscription with a 1M context window",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://api.stepfun.ai/step_plan",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "step-5",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "step-5",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "step-5",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "step-5",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "step-5",
+        CLAUDE_CODE_SUBAGENT_MODEL: "step-5",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1000000",
+        CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1000000",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "64000",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  byteplus: {
+    name: "byteplus",
+    displayName: "BytePlus ModelArk Agent Plan",
+    description:
+      "ByteDance Seed 2.1 Turbo and Seed 2.0 Mini via the BytePlus ModelArk Agent Plan, with a 256K context window",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://ark.ap-southeast.bytepluses.com/api/plan",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "dola-seed-2.1-turbo",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "dola-seed-2.1-turbo",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "dola-seed-2.1-turbo",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "dola-seed-2.1-turbo",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "seed-2.0-mini",
+        CLAUDE_CODE_SUBAGENT_MODEL: "seed-2.0-mini",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "256000",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  "opencode-go": {
+    name: "opencode-go",
+    displayName: "OpenCode Go",
+    description:
+      "Qwen4-Max, MiniMax-M3, and Qwen3.8-Flash via the OpenCode Go subscription, with a monthly allowance per model",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://opencode.ai/inference/go/anthropic",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "qwen4-max",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "qwen4-max",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "minimax-m3",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "qwen4-max",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "qwen3.8-flash",
+        CLAUDE_CODE_SUBAGENT_MODEL: "qwen3.8-flash",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "983616",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  openrouter: {
+    name: "openrouter",
+    displayName: "OpenRouter",
+    description:
+      "The latest Claude Fable, Opus, Sonnet, and Haiku models via OpenRouter, pay-per-token with one key",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_API_KEY: "",
+        ANTHROPIC_BASE_URL: "https://openrouter.ai/api",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "~anthropic/claude-opus-latest[1m]",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "~anthropic/claude-opus-latest[1m]",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "~anthropic/claude-sonnet-latest[1m]",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "~anthropic/claude-fable-latest[1m]",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "~anthropic/claude-haiku-latest",
+        CLAUDE_CODE_SUBAGENT_MODEL: "~anthropic/claude-opus-latest[1m]",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  "ollama-cloud": {
+    name: "ollama-cloud",
+    displayName: "Ollama Cloud",
+    description:
+      "GLM-5.4 and GLM-5.3-Flash via Ollama Cloud, pay-per-token or with monthly usage credits",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_API_KEY: "",
+        ANTHROPIC_BASE_URL: "https://ollama.com",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "glm-5.4",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.4",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.4",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "glm-5.4",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "glm-5.3-flash",
+        CLAUDE_CODE_SUBAGENT_MODEL: "glm-5.3-flash",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1000000",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
+  longcat: {
+    name: "longcat",
+    displayName: "Meituan LongCat",
+    description: "LongCat-2.5 via longcat.chat, pay-per-token with a 1M context window",
+    settings: {
+      env: {
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_BASE_URL: "https://api.longcat.chat/anthropic",
+        API_TIMEOUT_MS: "3000000",
+        ANTHROPIC_MODEL: "LongCat-2.5",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "LongCat-2.5",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "LongCat-2.5",
+        ANTHROPIC_DEFAULT_FABLE_MODEL: "LongCat-2.5",
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: "LongCat-2.5",
+        CLAUDE_CODE_SUBAGENT_MODEL: "LongCat-2.5",
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1000000",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+      },
+      includeCoAuthoredBy: false,
+      alwaysThinkingEnabled: false,
+    },
+  },
 };
 
 const API_KEY_PREFIXES: Record<string, string> = {
-  "mimo-token": "tp_",
-  "mimo-token-ultraspeed": "tp_",
+  "mimo-token": "tp-",
+  "mimo-token-ultraspeed": "tp-",
+  "qwen-coding": "sk-sp-",
+  "qwen-token": "sk-sp-",
+  "opencode-go": "oc_sk_",
+  openrouter: "sk-or-v1-",
 };
 
 export function getApiKeyPlaceholder(providerName: string): string {
@@ -374,18 +572,26 @@ export function getProviderTemplate(name: string): ProviderTemplate | undefined 
   return PROVIDER_TEMPLATES[name.toLowerCase()];
 }
 
+export function getAuthEnvVar(template: ProviderTemplate): AuthEnvVar {
+  return template.authEnvVar ?? "ANTHROPIC_AUTH_TOKEN";
+}
+
+function withoutTrailingSlash(url: string): string {
+  return url.endsWith("/") ? url.slice(0, -1) : url;
+}
+
 export function applyProviderTemplate(
   template: ProviderTemplate,
   apiKey: string,
 ): Record<string, unknown> {
   const settings = structuredClone(template.settings);
   settings.env = { ...PROVIDER_COMMON_ENV, ...settings.env };
-  settings.env.ANTHROPIC_AUTH_TOKEN = apiKey;
+  settings.env[getAuthEnvVar(template)] = apiKey;
   return settings;
 }
 
 export function getProviderByBaseUrl(baseUrl: string): string | null {
-  const normalizedBaseUrl = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
+  const normalizedBaseUrl = withoutTrailingSlash(baseUrl);
 
   for (const [name, template] of Object.entries(PROVIDER_TEMPLATES)) {
     const templateUrl = template.settings.env.ANTHROPIC_BASE_URL;
@@ -393,7 +599,7 @@ export function getProviderByBaseUrl(baseUrl: string): string | null {
 
     if (providerHasRegions(name)) continue;
 
-    if (normalizedBaseUrl === templateUrl) return name;
+    if (normalizedBaseUrl === withoutTrailingSlash(templateUrl)) return name;
   }
 
   const regionCode = detectRegionFromBaseUrl(normalizedBaseUrl);
@@ -431,9 +637,6 @@ export function detectProvider(configDir: string): string | null {
   }
 }
 
-/**
- * Legacy template defaults: during "overwrite-legacy-defaults" sync these are stale, not user-customized.
- */
 export const LEGACY_ENV_DEFAULTS: Readonly<
   Record<string, Partial<Record<string, readonly string[]>>>
 > = {
@@ -485,11 +688,6 @@ export const LEGACY_ENV_DEFAULTS: Readonly<
 
 export type TunableEnvPolicy = "preserve-custom" | "overwrite-legacy-defaults";
 
-/**
- * Variables that older templates wrote but some current templates no longer set. Remove them on
- * sync only when the target template does not set the variable, so a migrated instance does not
- * keep a dead override around.
- */
 const STALE_ENV_VARS = new Set([
   "ANTHROPIC_SMALL_FAST_MODEL",
   "CLAUDE_CODE_SUBAGENT_MODEL",
@@ -499,10 +697,8 @@ const STALE_ENV_VARS = new Set([
 ]);
 
 export interface ProviderEnvSyncOptions {
-  /** Stored provider hint; falls back to detectProvider(configDir) */
   providerTemplate?: string;
   providerRegion?: string;
-  /** How to treat TUNABLE_ENV_VARS that differ from the template. Default "preserve-custom". */
   tunablePolicy?: TunableEnvPolicy;
   dryRun?: boolean;
 }
@@ -520,10 +716,6 @@ function isLegacyDefault(providerName: string, key: string, value: string): bool
   return (LEGACY_ENV_DEFAULTS[providerName]?.[key] ?? []).includes(value);
 }
 
-/**
- * Sync settings.json env to the provider template: API key, user-only vars, and tunables (per
- * tunablePolicy) survive. Throws on parse/IO errors; writes only when content actually changes.
- */
 export function syncProviderEnvToSettings(
   configDir: string,
   options: ProviderEnvSyncOptions = {},
@@ -546,7 +738,8 @@ export function syncProviderEnvToSettings(
   const existing = JSON.parse(readFileSync(settingsFile, "utf-8")) as Record<string, unknown>;
   const before = JSON.stringify(existing, null, 2);
   const existingEnv = (existing.env as Record<string, string>) ?? {};
-  const apiKey = existingEnv.ANTHROPIC_AUTH_TOKEN ?? "";
+  const authEnvVar = getAuthEnvVar(template);
+  const apiKey = existingEnv[authEnvVar] ?? "";
   const existingBaseUrl = existingEnv.ANTHROPIC_BASE_URL;
 
   let region: string | null = null;
@@ -561,7 +754,7 @@ export function syncProviderEnvToSettings(
 
   const templateSettings = structuredClone(template.settings);
   const templateEnv = templateSettings.env as Record<string, string>;
-  const newEnv: Record<string, string> = { ...templateEnv, ANTHROPIC_AUTH_TOKEN: apiKey };
+  const newEnv: Record<string, string> = { ...templateEnv, [authEnvVar]: apiKey };
 
   const legacyOutput = existingEnv.MAX_OUTPUT_TOKENS;
   if (
@@ -613,7 +806,6 @@ export function syncProviderEnvToSettings(
   return { status: after !== before ? "synced" : "unchanged", providerName, region };
 }
 
-/** Safety net: catches template drift even when a release forgets a versioned migration entry. */
 export function needsProviderTemplateSync(
   configDir: string,
   options: Omit<ProviderEnvSyncOptions, "dryRun"> = {},

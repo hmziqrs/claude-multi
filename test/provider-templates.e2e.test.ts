@@ -2,7 +2,12 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { getAvailableProviders, getProviderTemplate, resolveRegionTemplate } from "@/templates";
+import {
+  getAuthEnvVar,
+  getAvailableProviders,
+  getProviderTemplate,
+  resolveRegionTemplate,
+} from "@/templates";
 
 const root = mkdtempSync(join(tmpdir(), "claude-multi-templates-"));
 const home = join(root, "home");
@@ -25,6 +30,14 @@ const cases = [
   { name: "kimi-highspeed", provider: "kimi-highspeed", apiKey: "sk-test-kimi-fast" },
   { name: "qwen", provider: "qwen", apiKey: "sk-test-qwen" },
   { name: "qwen-coding", provider: "qwen-coding", apiKey: "sk-test-qwen-coding" },
+  { name: "qwen-token", provider: "qwen-token", apiKey: "test-qwen-token" },
+  { name: "kimi-code", provider: "kimi-code", apiKey: "test-kimi-code" },
+  { name: "stepfun", provider: "stepfun", apiKey: "test-stepfun" },
+  { name: "byteplus", provider: "byteplus", apiKey: "test-byteplus" },
+  { name: "opencode-go", provider: "opencode-go", apiKey: "test-opencode-go" },
+  { name: "openrouter", provider: "openrouter", apiKey: "test-openrouter" },
+  { name: "ollama-cloud", provider: "ollama-cloud", apiKey: "test-ollama-cloud" },
+  { name: "longcat", provider: "longcat", apiKey: "test-longcat" },
 ] as const;
 
 beforeAll(() => {
@@ -118,10 +131,10 @@ describe("provider template CLI smoke test", () => {
       const expected = resolved.settings.env;
 
       for (const [key, value] of Object.entries(expected)) {
-        if (key === "ANTHROPIC_AUTH_TOKEN") continue;
+        if (key === getAuthEnvVar(template)) continue;
         expect(settings.env[key], `${testCase.name} ${key}`).toBe(value);
       }
-      expect(settings.env.ANTHROPIC_AUTH_TOKEN).toBe(testCase.apiKey);
+      expect(settings.env[getAuthEnvVar(template)]).toBe(testCase.apiKey);
 
       for (const key of [
         "MAX_OUTPUT_TOKENS",

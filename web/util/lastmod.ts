@@ -15,11 +15,10 @@ export function normalizeLastmod(value: string | null | undefined): string | nul
 
 function gitDate(args: readonly string[], cwd: string): string | null {
   try {
-    const output = execFileSync(
-      "git",
-      ["log", "-1", "--format=%cs", ...args],
-      { encoding: "utf8", cwd }
-    );
+    const output = execFileSync("git", ["log", "-1", "--format=%cs", ...args], {
+      encoding: "utf8",
+      cwd,
+    });
     return normalizeLastmod(output);
   } catch {
     return null;
@@ -28,7 +27,7 @@ function gitDate(args: readonly string[], cwd: string): string | null {
 
 export function getCommitDateForPaths(
   paths: readonly string[],
-  cwd = process.cwd()
+  cwd = process.cwd(),
 ): string | null {
   return gitDate(["--", ...paths], cwd);
 }

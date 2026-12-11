@@ -8,6 +8,7 @@ import {
   resolveRegionTemplate,
   detectRegionFromBaseUrl,
   getProviderRegions,
+  getAuthEnvVar,
 } from "@/templates";
 import { generateWrapperScriptSafe } from "@/wrapper";
 import { TUNABLE_ENV_VARS } from "@/constants/env";
@@ -38,7 +39,6 @@ function tryResolveRegionalTemplate(
   return undefined;
 }
 
-/** Structural-var comparison only: the API key and tunable preference vars are excluded by design. */
 export function detectTemplateMismatch(instance: Instance): TemplateDiagnostic {
   const providerName = instance.providerTemplate ?? detectProvider(instance.configDir);
   if (!providerName) {
@@ -79,7 +79,7 @@ export function detectTemplateMismatch(instance: Instance): TemplateDiagnostic {
 
   const templateEnv = template.settings.env;
   for (const [key, expectedValue] of Object.entries(templateEnv)) {
-    if (key === "ANTHROPIC_AUTH_TOKEN") continue;
+    if (key === getAuthEnvVar(template)) continue;
     if (TUNABLE_ENV_VARS.has(key)) continue;
     if (existingEnv[key] !== expectedValue) {
       return { status: "mismatch", providerName };

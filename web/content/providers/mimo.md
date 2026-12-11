@@ -65,7 +65,7 @@ claude-multi add mimo-ultraspeed
 claude-multi add mimo-token-ultraspeed
 ```
 
-> **Cost and tier warning:** `mimo-v2.6-pro-ultraspeed[1m]` bills at **10x the per-token price or credit cost** of standard V2.6-Pro ($4.35/1M input and $8.70/1M output vs $0.435/$0.87). It is available on the **real-time API only** (no Batch API). On Token Plan, `mimo-token-ultraspeed` requires a **Pro or Max** tier — it is **not supported on Lite**.
+> **Cost and tier warning:** `mimo-v2.6-pro-ultraspeed[1m]` bills at **10x the per-token price or credit cost** of standard V2.6-Pro ($4.35/1M input and $8.70/1M output vs $0.435/$0.87). It is available on the **real-time API only** (no Batch API). On Token Plan, `mimo-token-ultraspeed` requires a **Pro or Max** tier — it is **not supported on Lite or Standard**.
 
 ## Pricing details
 
@@ -103,7 +103,7 @@ Token Plan runs on regional endpoints. Both Token Plan templates default to Chin
 | Singapore | `https://token-plan-sgp.xiaomimimo.com/anthropic` |
 | Europe | `https://token-plan-ams.xiaomimimo.com/anthropic` |
 
-The Token Plan key is separate from a pay-as-you-go key. Individual plans start at $6/month for Lite, which covers `mimo-v2.6-pro` and `mimo-v2.6-flash`. **Ultraspeed (`mimo-v2.6-pro-ultraspeed`) requires a Pro or Max tier (not Lite) and consumes 10x credits per token.** The plan is limited to coding tools, not automated scripts or application backends, so check the terms before pointing a production service at it.
+The Token Plan key is separate from a pay-as-you-go key. Individual plans start at $6/month for Lite, which covers `mimo-v2.6-pro` and `mimo-v2.6-flash`. **Ultraspeed (`mimo-v2.6-pro-ultraspeed`) requires a Pro or Max tier (not Lite or Standard) and consumes 10x credits per token.** The plan is limited to coding tools, not automated scripts or application backends, so check the terms before pointing a production service at it.
 
 ## Where it fits
 

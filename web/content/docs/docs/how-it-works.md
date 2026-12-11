@@ -104,7 +104,7 @@ This is what the `deepseek` template writes into `settings.json` in 0.15.0, with
 
 Templates are plain config. They install nothing and make no network calls. The only thing they change about Claude Code is the endpoint it talks to and the model names it sends.
 
-Qwen coverage differs by plan. The pay-per-token `qwen` template maps Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. The `qwen-coding` template uses Qwen3.7-Plus in every slot because the Coding Plan does not include Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash. [Environment variables](/docs/environment-variables/) has the full mapping.
+Qwen coverage differs by plan. The pay-per-token `qwen` and Token Plan `qwen-token` templates map Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. The `qwen-coding` template uses Qwen3.7-Plus in every slot because the Coding Plan does not include Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash. [Environment variables](/docs/environment-variables/) has the full mapping.
 
 ## Updating existing templates
 

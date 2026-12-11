@@ -107,7 +107,8 @@ Some providers use different base URLs for pay-per-token and subscription plans:
 | Provider | Pay-per-token | Subscription |
 |----------|--------------|--------------|
 | Xiaomi MiMo | `mimo` template, `api.xiaomimimo.com` | `mimo-token` template, `token-plan-<region>.xiaomimimo.com` |
-| Alibaba Qwen | `qwen` template, `dashscope-intl.aliyuncs.com` | `qwen-coding` template, `coding-intl.dashscope.aliyuncs.com` |
+| Alibaba Qwen | `qwen` template, `dashscope-intl.aliyuncs.com` | `qwen-token` template, `token-plan.ap-southeast-1.maas.aliyuncs.com`, or `qwen-coding` template, `coding-intl.dashscope.aliyuncs.com` |
+| Moonshot Kimi | `kimi` template, `api.moonshot.ai` | `kimi-code` template, `api.kimi.ai/coding/` |
 | GLM (Z.ai) | No Anthropic-compatible pay-per-token URL | `glm` template, `api.z.ai/api/anthropic` |
 
 If you are on a subscription plan but used the pay-per-token template, or the other way around, the API key will not authenticate. Remove the instance and recreate it with the correct template.

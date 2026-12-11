@@ -27,9 +27,9 @@ claude-multi add <name> [options]
 
 | Flag | Description |
 |------|-------------|
-| `--provider <name>` | Provider template: `glm`, `minimax`, `deepseek`, `mimo`, `mimo-token`, `kimi`, `qwen`, `qwen-coding` |
+| `--provider <name>` | Provider template: `glm`, `minimax`, `deepseek`, `mimo`, `mimo-ultraspeed`, `mimo-token`, `mimo-token-ultraspeed`, `kimi`, `kimi-highspeed`, `qwen`, `qwen-coding`, `qwen-token`, `kimi-code`, `stepfun`, `byteplus`, `opencode-go`, `openrouter`, `ollama-cloud`, `longcat` |
 | `--api-key <key>` | API key for the provider. Required when `--provider` is used |
-| `--region <region>` | Region for `mimo-token`: `cn`, `sgp`, or `ams`. Defaults to `cn` with a warning |
+| `--region <region>` | Region for `mimo-token` and `mimo-token-ultraspeed`: `cn`, `sgp`, or `ams`. Defaults to `cn` with a warning |
 | `-c, --config <path>` | Custom config directory (default: `~/.claude-<name>/`) |
 | `-b, --binary <path>` | Custom wrapper path (default: `~/.local/bin/claude-<name>` on macOS and Linux, package manager bin on Windows) |
 | `--copy-settings` | Copy `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins` from `~/.claude` |
@@ -53,7 +53,7 @@ claude-multi add deepseek
 claude-multi add deepseek --provider deepseek --api-key sk-your-key --skip-prompts
 
 # MiMo Token Plan in Singapore
-claude-multi add mimo-sg --provider mimo-token --api-key tp_your-key --region sgp --skip-prompts
+claude-multi add mimo-sg --provider mimo-token --api-key tp-your-key --region sgp --skip-prompts
 
 # Start from your default setup, then apply the GLM template
 claude-multi add glm --provider glm --api-key your-zai-key --copy-all --skip-prompts

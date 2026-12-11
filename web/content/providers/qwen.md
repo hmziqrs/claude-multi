@@ -1,6 +1,6 @@
 ---
 title: "Alibaba Qwen Provider for Claude Code"
-description: "Run Claude Code with Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash on Alibaba Cloud Model Studio. 1M context, pay-as-you-go or Coding Plan."
+description: "Run Claude Code with Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash on Alibaba Cloud Model Studio. 1M context, pay-as-you-go, Token Plan, or Coding Plan."
 provider: "qwen"
 tagline: "Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash with 1M context"
 setupCommand: "claude-multi add qwen"
@@ -11,7 +11,7 @@ useCases:
   - "Multi-language codebase navigation"
 pricing: "Pay-per-token via Alibaba Cloud Model Studio"
 order: 6
-updated: 2026-12-02
+updated: 2026-12-11
 ---
 
 Alibaba Cloud Model Studio offers Qwen4-Max (GA November 16, 2026) alongside Qwen3.7-Plus and Qwen3.8-Flash for text and coding work. The pay-as-you-go `qwen` template maps those three models across the Claude Code roles. The Anthropic-compatible endpoint at `dashscope-intl.aliyuncs.com/apps/anthropic` accepts the models directly.
@@ -58,22 +58,40 @@ claude-multi add qwen
 
 The template configures `dashscope-intl.aliyuncs.com`. Mainland China accounts use the cn-beijing hosts shown in the Model Studio console.
 
-## Pay-as-you-go vs Coding Plan
+## Pay-as-you-go, Token Plan, or Coding Plan
 
-Alibaba sells two routes, and they use different hosts and different model mappings:
+Alibaba sells three routes, and each uses its own host and key:
 
 | Route | Template | Anthropic base URL |
 |-------|----------|--------------------|
 | Pay-as-you-go | `qwen` | `https://dashscope-intl.aliyuncs.com/apps/anthropic` |
+| Token Plan | `qwen-token` | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic` |
 | Coding Plan | `qwen-coding` | `https://coding-intl.dashscope.aliyuncs.com/apps/anthropic` |
 
-Pay-as-you-go maps `qwen4-max`, `qwen3.7-plus`, and `qwen3.8-flash` across the roles. Coding Plan maps `qwen3.7-plus` to every slot. Pick the template that matches your account type; the two routes use separate keys and quotas.
+Pay-as-you-go maps `qwen4-max`, `qwen3.7-plus`, and `qwen3.8-flash` across the roles. Coding Plan maps `qwen3.7-plus` to every slot. Pick the template that matches your account type. Keys and quotas are separate for each route.
+
+### Token Plan
+
+The [Token Plan](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) is a monthly credit subscription. The `qwen-token` template uses the same models as `qwen`: Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. Keys start with `sk-sp-`.
+
+| Tier | Price / month | Credits |
+|------|---------------|---------|
+| Lite | $6 | 20,000 |
+| Essential | $10 | 45,000 |
+| Standard | $18 | 80,000 |
+| Pro | $43 | 200,000 |
+
+Every tier includes the same models. The plan runs in the Singapore region and is for interactive coding tools only. Scripts, backends, and batch calls can get your key banned.
+
+### Coding Plan
+
+Alibaba now calls the Coding Plan legacy. Its Lite tier is closed, and Pro is sold in limited numbers.
 
 The Coding Plan is $50/month. Quotas are 6,000 requests per 5 hours, 45,000 per week, and 90,000 per month. Those are request caps, not token caps. The plan is for interactive use in coding tools, so do not point it at automated scripts or a backend service.
 
 The plan has a coverage limit. Among current Qwen models, it supports `qwen3.7-plus`. `qwen4-max` and the `qwen3.8-*` models (`qwen3.8-max`, `qwen3.8-flash`) are not supported on the Coding Plan. Older Qwen options on the supported list are `qwen3.6-plus` and `qwen3.5-plus`. This is a plan-coverage limit, not an endpoint limit: the pay-as-you-go route accepts `qwen4-max` and the 3.8 models through its own Anthropic host.
 
-The template sets a 983616 context window for both Qwen templates. If your Coding Plan rejects requests above 200K, lower `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to `200000` in the instance settings. The plan's request quotas and context limits can change, so check the console before a long session.
+The template sets a 983616 context window for all three Qwen templates. If your Coding Plan rejects requests above 200K, lower `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to `200000` in the instance settings. The plan's request quotas and context limits can change, so check the console before a long session.
 
 ## Pricing details
 
@@ -94,7 +112,7 @@ Cache reads cost less than fresh input, and batch file jobs are discounted on so
 
 The Qwen template is a full 1M-context setup. Qwen4-Max handles complex reasoning and long-horizon coding, Qwen3.7-Plus covers most everyday work, and Qwen3.8-Flash handles completion and simple edits.
 
-The Coding Plan is a fixed monthly route for interactive Claude Code use, but it stops at `qwen3.7-plus` among current Qwen models. If you need Qwen4-Max or Qwen3.8-Flash, use pay-as-you-go. If you have an older config that still names Qwen3-Coder-Next or Qwen3-Coder-Plus, move it to the current IDs; those two models are not on the Anthropic-compatible matrix.
+The Coding Plan is a fixed monthly route for interactive Claude Code use, but it stops at `qwen3.7-plus` among current Qwen models. If you need Qwen4-Max or Qwen3.8-Flash, use the Token Plan or pay-as-you-go. If you have an older config that still names Qwen3-Coder-Next or Qwen3-Coder-Plus, move it to the current IDs; those two models are not on the Anthropic-compatible matrix.
 
 ## Related providers
 
