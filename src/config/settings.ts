@@ -1,12 +1,13 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import chalk from "chalk";
 import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
-import { printError } from "@/output";
+import { print, printError } from "@/output";
 import { writeJsonFileAtomic } from "@/util/json-file";
 import { getDefaultClaudeDir } from "./claude-dir";
-import { ensureDir } from "./fs";
+import { ensureDir, moveAside } from "./fs";
 import type { ClaudeSettings } from "./types";
 
 const SECRET_FREE_SETTINGS_KEYS = ["includeCoAuthoredBy", "alwaysThinkingEnabled", "enabledPlugins"];
@@ -85,5 +86,9 @@ export async function copySettingsFromDefault(targetConfigDir: string): Promise<
   }
 
   ensureDir(targetConfigDir);
-  await writeFile(join(targetConfigDir, "settings.json"), JSON.stringify(safeSettings, null, 2), "utf-8");
+  const targetSettings = join(targetConfigDir, "settings.json");
+  if (existsSync(targetSettings) && !isDeepStrictEqual(await readClaudeSettings(targetConfigDir), safeSettings)) {
+    print(chalk.yellow(`  ⚠ Moved existing settings.json to ${moveAside(targetSettings)}`));
+  }
+  await writeJsonFileAtomic(targetSettings, safeSettings);
 }

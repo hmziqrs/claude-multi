@@ -4,6 +4,7 @@ import { toMessage } from "@/errors";
 import { fixWrapperVersions } from "@/health";
 import type { DoctorOutcome } from "@/ink/screens/DoctorResult";
 import { needsInstanceMigration, runInstanceMigrations } from "@/migration";
+import { tryGetClaudePath } from "@/wrapper";
 
 const MIGRATIONS_UNFINISHED = "Migrations did not finish. Another claude-multi process may be running them.";
 
@@ -24,6 +25,12 @@ async function migrateInstances(): Promise<MigrationOutcome> {
   }
 }
 
+function repairWrappers(instances: Instance[]): Pick<DoctorOutcome, "fixedCount" | "problems"> {
+  if (!tryGetClaudePath()) return { fixedCount: 0, problems: ["Claude Code not found in PATH. Install it first."] };
+  const { fixed, failed } = fixWrapperVersions(instances);
+  return { fixedCount: fixed.length, problems: failed.map((name) => `Could not rewrite the wrapper for '${name}'`) };
+}
+
 export function useDoctorFix(instances: Instance[], reload: () => Promise<void>, onDone: () => void) {
   const [outcome, setOutcome] = useState<DoctorOutcome>({ fixedCount: 0, migratedCount: 0, problems: [] });
   const [running, setRunning] = useState(false);
@@ -32,10 +39,13 @@ export function useDoctorFix(instances: Instance[], reload: () => Promise<void>,
     if (running) return;
     setRunning(true);
     try {
-      const { fixed, failed } = fixWrapperVersions(instances);
-      const wrapperProblems = failed.map((name) => `Could not rewrite the wrapper for '${name}'`);
+      const wrappers = repairWrappers(instances);
       const { migratedCount, problems } = await migrateInstances();
-      setOutcome({ fixedCount: fixed.length, migratedCount, problems: [...wrapperProblems, ...problems] });
+      setOutcome({
+        fixedCount: wrappers.fixedCount,
+        migratedCount,
+        problems: [...wrappers.problems, ...problems],
+      });
       await reload();
       onDone();
     } finally {

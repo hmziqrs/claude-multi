@@ -1,17 +1,10 @@
 import { getInstanceMcpServers, listInstancePlugins, type Instance, type McpServer } from "@/config";
-import { McpServerType } from "@/constants";
 
 export interface McpSource {
   name: string;
   config: McpServer;
   source: "plugin" | "custom";
   pluginName?: string;
-}
-
-export function hasConfigProblem(config: McpServer): boolean {
-  if (config.type === McpServerType.Stdio) return !config.command;
-  const remote = config.type === McpServerType.Http || config.type === McpServerType.Sse;
-  return remote && !config.url;
 }
 
 function mapServersToPlugins(configDir: string): Record<string, string> {

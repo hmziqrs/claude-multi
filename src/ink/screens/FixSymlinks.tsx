@@ -25,7 +25,7 @@ async function fixInstance(instance: Instance): Promise<FixResult> {
   if (broken.length === 0) return { ...result, fixed: true };
   try {
     await resyncLinks(instance.configDir, getSyncMode(instance));
-    return { ...result, fixed: true };
+    return { ...result, fixed: detectBrokenSymlinks(instance.configDir).broken.length === 0 };
   } catch {
     return { ...result, fixed: false };
   }

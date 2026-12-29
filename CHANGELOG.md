@@ -32,7 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reinstalling a plugin no longer adds a duplicate entry to `installed_plugins.json`.
 - Changing plugins or MCP servers on an instance with a corrupt `settings.json` fails with an error that names the file. It previously replaced the file and lost the API key.
 - Auto-sync and `add --copy-all` no longer delete a real `plugins` or `skills` directory. They move it to `<name>.backup-<timestamp>` next to the link.
-- `claude-multi add --config` refuses the default `~/.claude` directory.
+- `add --copy-all` and `--copy-settings` no longer overwrite files left in the instance directory. A file that differs is renamed to `<file>.backup-<timestamp>` first.
+- `claude-multi add --config` refuses `~/.claude`, its parent directories, and anything inside it.
+- New `settings.json` files are readable only by their owner, because they can hold an API key.
+- `claude-multi mcp verify` reports a server with an unknown type, or with no command or URL.
+- `claude-multi fix-symlinks` checks the links again after a repair and prints the reason when a repair fails.
 - `claude-multi plugins enable` and `disable` accept an ID without `@claude-plugins-official`. An ID without it previously had no effect.
 - `claude-multi doctor` reports a failed config migration, and `doctor fix` retries it. `doctor fix` exits 1 when a wrapper or a migration could not be fixed.
 - `claude-multi doctor` no longer reports pending migrations on a fresh install.
@@ -729,14 +733,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.8.2]: https://github.com/hmziqrs/claude-multi/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/hmziqrs/claude-multi/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/hmziqrs/claude-multi/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/hmziqrs/claude-multi/compare/v0.6.5...v0.7.0
-[0.6.5]: https://github.com/hmziqrs/claude-multi/compare/v0.6.4...v0.6.5
-[0.6.4]: https://github.com/hmziqrs/claude-multi/compare/v0.6.3...v0.6.4
-[0.6.3]: https://github.com/hmziqrs/claude-multi/compare/v0.6.2...v0.6.3
+[0.7.0]: https://github.com/hmziqrs/claude-multi/compare/v0.6.4...v0.7.0
+[0.6.4]: https://github.com/hmziqrs/claude-multi/compare/v0.6.1...v0.6.4
 [0.5.5]: https://github.com/hmziqrs/claude-multi/compare/v0.5.1...v0.5.5
 [0.5.1]: https://github.com/hmziqrs/claude-multi/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/hmziqrs/claude-multi/compare/v0.4.4...v0.5.0
 [0.4.4]: https://github.com/hmziqrs/claude-multi/compare/v0.4.3...v0.4.4
 [0.3.0]: https://github.com/hmziqrs/claude-multi/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/hmziqrs/claude-multi/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/hmziqrs/claude-multi/releases/tag/v0.1.0
+[0.2.0]: https://github.com/hmziqrs/claude-multi/tree/v0.2.0

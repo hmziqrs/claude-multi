@@ -48,7 +48,7 @@ export async function hasDefaultMcpConfig(): Promise<boolean> {
   return (await detectMcpConfigurations(getDefaultClaudeDir())) !== null;
 }
 
-export async function copyMcpServersFromDefault(targetConfigDir: string): Promise<void> {
+export async function copyMcpServersFromDefault(targetConfigDir: string): Promise<boolean> {
   const defaultDir = getDefaultClaudeDir();
   ensureDir(targetConfigDir);
 
@@ -59,11 +59,12 @@ export async function copyMcpServersFromDefault(targetConfigDir: string): Promis
   }
 
   const mcpConfig = await detectMcpConfigurations(defaultDir);
-  if (!mcpConfig) return;
+  if (!mcpConfig) return false;
 
   const existing = await detectMcpConfigurations(targetConfigDir);
   const merged = existing ? { mcpServers: { ...mcpConfig.mcpServers, ...existing.mcpServers } } : mcpConfig;
   await writeMcpConfiguration(targetConfigDir, merged);
+  return true;
 }
 
 export async function copyMcpServersBetweenInstances(

@@ -25,7 +25,7 @@ export const PathsConfirmStep: FC<{ wizard: AddWizard }> = ({ wizard }) => (
     <Text>Use default paths?</Text>
     <Text dimColor>Config: {instanceConfigDir(wizard.state.name)}</Text>
     <Text dimColor>Binary: {getDefaultBinaryPath(wizard.state.name)}</Text>
-    <ConfirmInput onConfirm={wizard.confirmPaths} onCancel={wizard.confirmPaths} />
+    <ConfirmInput onConfirm={wizard.confirmPaths} onCancel={wizard.rejectPaths} />
   </Box>
 );
 

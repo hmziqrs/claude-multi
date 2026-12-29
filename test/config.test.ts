@@ -416,6 +416,9 @@ describe("copySettingsFromDefault", () => {
 
       expect(settings.different).toBeUndefined();
       expect(settings.enabledPlugins).toBeDefined();
+
+      const backup = defined(readdirSync(instanceConfigDir).find((name) => name.startsWith("settings.json.backup-")));
+      expect(JSON.parse(await helper.readFile(`${instanceConfigDir}/${backup}`))).toEqual({ different: "content" });
     });
   });
 });

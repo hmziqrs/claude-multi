@@ -94,6 +94,7 @@ function useRemoveFlow(onBack: () => void) {
       setStep("done");
     } catch (err: unknown) {
       setError(toMessage(err));
+      await reload();
       setStep("select");
     }
   };

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { fixtureInstance } from "./support";
-import type { PluginInfo } from "@/config";
+import { findMcpProblem, type PluginInfo } from "@/config";
 import { McpServerType, PluginCategory, SyncMode } from "@/constants";
 import { buildMenuOptions, summarizeIssues } from "@/ink/menu";
 import { applySyncChoice, buildSyncOptions } from "@/ink/screens/auto-sync/options";
 import { buildActionOptions, runInstanceAction } from "@/ink/screens/instance-info/actions";
-import { hasConfigProblem, mergeMcpSources, parseServerConfig } from "@/ink/screens/mcp/sources";
+import { mergeMcpSources, parseServerConfig } from "@/ink/screens/mcp/sources";
 import { pickablePlugins } from "@/ink/screens/plugins/actions";
 
 const instance = fixtureInstance("work", "/home/example");
@@ -120,9 +120,12 @@ describe("mcp sources", () => {
   });
 
   it("flags a server that is missing its command or url", () => {
-    expect(hasConfigProblem(stdio)).toBe(false);
-    expect(hasConfigProblem({ type: McpServerType.Stdio })).toBe(true);
-    expect(hasConfigProblem(http)).toBe(true);
+    expect(findMcpProblem(stdio)).toBeNull();
+    expect(findMcpProblem({ type: McpServerType.Stdio })).toContain("Missing command");
+    expect(findMcpProblem(http)).toContain("Missing URL");
+    expect(findMcpProblem({ command: "npx" })).toBeNull();
+    expect(findMcpProblem({})).toContain("Missing command");
+    expect(findMcpProblem({ ...stdio, type: "stdo" as McpServerType })).toContain("Unknown server type");
   });
 
   it("requires a type field in a typed-in config", () => {

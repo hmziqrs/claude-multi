@@ -75,6 +75,9 @@ function entryHandlers(dispatch: Dispatch<AddInstanceAction>, existing: { name: 
     confirmPaths() {
       goTo(Step.CopyOptions);
     },
+    rejectPaths() {
+      fail("To choose other paths, quit and run: claude-multi add <name> --config <dir> --binary <path>");
+    },
     submitPlugins(ids: string[]) {
       if (ids.length === 0) {
         fail("Select at least one plugin, or go back and choose a different option.");

@@ -132,7 +132,7 @@ function outdatedInstanceIssue(inst: Instance, currentVersion: string): IssueDra
   };
 }
 
-export interface ExpectedVersions {
+interface ExpectedVersions {
   claudePath: string | null;
   claudeMultiVersion: string;
 }

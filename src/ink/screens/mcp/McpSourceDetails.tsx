@@ -1,10 +1,11 @@
+import { findMcpProblem } from "@/config";
 import type { FC } from "react";
 import { Box, Text } from "ink";
 import { StatusBar } from "@/ink/components/StatusBar";
 import { TreeRow } from "@/ink/components/TreeRow";
 import { useFadeIn, useStaggeredReveal } from "@/ink/hooks/useAnimations";
 import { McpAction } from "@/constants";
-import { hasConfigProblem, type McpSource } from "./sources";
+import type { McpSource } from "./sources";
 
 const McpSourceEntry: FC<{ source: McpSource; verify: boolean }> = ({ source, verify }) => {
   const { name, config, pluginName } = source;
@@ -15,7 +16,7 @@ const McpSourceEntry: FC<{ source: McpSource; verify: boolean }> = ({ source, ve
           {name}
         </Text>
         <Text dimColor>[{source.source === "plugin" ? pluginName : "custom"}]</Text>
-        {verify && (hasConfigProblem(config) ? <Text color="yellow">⚠</Text> : <Text color="green">✓</Text>)}
+        {verify && (findMcpProblem(config) ? <Text color="yellow">⚠</Text> : <Text color="green">✓</Text>)}
       </Box>
       <Box marginLeft={2} flexDirection="column">
         <TreeRow label="Type:">

@@ -12,6 +12,7 @@ import {
 } from "@/config";
 import { requireInstance, runGuarded } from "@/commands/shared";
 import { SyncMode } from "@/constants";
+import { toMessage } from "@/errors";
 import { print } from "@/output";
 
 interface RepairResult {
@@ -19,6 +20,7 @@ interface RepairResult {
   mode: SyncMode;
   diagnosis: ReturnType<typeof detectBrokenSymlinks>;
   fixed: boolean;
+  failure: string | null;
 }
 
 async function selectTargets(instances: Instance[], names: string[], fixAll: boolean): Promise<Instance[] | null> {
@@ -38,25 +40,28 @@ async function selectTargets(instances: Instance[], names: string[], fixAll: boo
   return selected?.length ? selected : null;
 }
 
-async function resync(configDir: string, mode: SyncMode): Promise<boolean> {
-  if (mode === SyncMode.FullManual) return false;
+async function resync(configDir: string, mode: SyncMode): Promise<string | null> {
   const sync = mode === SyncMode.Auto ? syncPluginsAndSkills : halfSyncPluginsAndSkills;
   try {
     await sync(configDir);
-    return true;
-  } catch {
-    return false;
+  } catch (err: unknown) {
+    return toMessage(err);
   }
+  const stillBroken = detectBrokenSymlinks(configDir).broken;
+  return stillBroken.length > 0 ? `Still broken: ${stillBroken.join(", ")}` : null;
 }
 
 async function repair(instance: Instance): Promise<RepairResult> {
   const diagnosis = detectBrokenSymlinks(instance.configDir);
   const mode = getSyncMode(instance);
-  const fixed = diagnosis.broken.length > 0 && (await resync(instance.configDir, mode));
-  return { instance, mode, diagnosis, fixed };
+  if (diagnosis.broken.length === 0 || mode === SyncMode.FullManual) {
+    return { instance, mode, diagnosis, fixed: false, failure: null };
+  }
+  const failure = await resync(instance.configDir, mode);
+  return { instance, mode, diagnosis, fixed: failure === null, failure };
 }
 
-function printBroken({ mode, diagnosis, fixed }: RepairResult): void {
+function printBroken({ mode, diagnosis, fixed, failure }: RepairResult): void {
   const broken = diagnosis.broken.join(", ");
   print(chalk.red(`  ❌ Broken: ${broken}`));
 
@@ -65,7 +70,7 @@ function printBroken({ mode, diagnosis, fixed }: RepairResult): void {
   } else if (mode === SyncMode.FullManual) {
     print(chalk.yellow("  ⚠ Full-manual mode: no symlinks to repair."));
   } else {
-    print(chalk.yellow("  ⚠ Could not auto-repair. Try re-syncing via 'claude-multi auto-sync'."));
+    print(chalk.yellow(`  ⚠ Could not repair: ${failure}`));
   }
 }
 

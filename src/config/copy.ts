@@ -1,12 +1,22 @@
 import { existsSync, readdirSync, readlinkSync, rmSync } from "node:fs";
-import { copyFile, symlink } from "node:fs/promises";
-import { join } from "node:path";
+import { symlink } from "node:fs/promises";
+import { basename, join } from "node:path";
 import chalk from "chalk";
 import { SyncMode } from "@/constants";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { print } from "@/output";
 import { getDefaultClaudeDir, SYNC_DIRS } from "./claude-dir";
-import { dirSymlinkType, ensureDir, isDirectory, isLink, linkItem, lstatSafe, moveAside, statSafe } from "./fs";
+import {
+  copyFileKeepingBackup,
+  dirSymlinkType,
+  ensureDir,
+  isDirectory,
+  isLink,
+  linkItem,
+  lstatSafe,
+  moveAside,
+  statSafe,
+} from "./fs";
 import { copySettingsFromDefault } from "./settings";
 
 const PER_INSTANCE_ENTRIES = new Set([
@@ -65,7 +75,8 @@ async function linkDirItems(sourcePath: string, targetPath: string, entry: strin
 
 async function copyEntry(sourcePath: string, targetPath: string, directory: boolean): Promise<void> {
   if (!directory) {
-    await copyFile(sourcePath, targetPath);
+    const backup = await copyFileKeepingBackup(sourcePath, targetPath);
+    if (backup) print(chalk.yellow(`  ⚠ Moved existing ${basename(targetPath)} to ${backup}`));
     return;
   }
 

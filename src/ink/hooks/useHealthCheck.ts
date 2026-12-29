@@ -30,8 +30,8 @@ export function useHealthCheck(
     if (!enabled) return;
     try {
       const merged = withPreviousDismissals(runHealthChecks(instances, migrationStatus, instanceMigrationsPending));
-      saveHealthStatus({ lastChecked: new Date().toISOString(), issues: merged });
       setIssues(merged.filter((i) => !i.resolved && !i.dismissed));
+      saveHealthStatus({ lastChecked: new Date().toISOString(), issues: merged });
     } catch {}
   }, [instances, migrationStatus, instanceMigrationsPending, enabled]);
 

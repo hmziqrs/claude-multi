@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Instance } from "@/config";
 import { buildWrapperScript, extractClaudePathFromWrapper, tryGetClaudePath } from "@/wrapper";
 
-export interface WrapperRepairs {
+interface WrapperRepairs {
   fixed: string[];
   failed: string[];
 }

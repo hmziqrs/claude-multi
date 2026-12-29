@@ -66,7 +66,7 @@ export const App: FC = () => {
   const scheduleExit = useDelayedExit(() => setScreen("goodbye"));
 
   useInput((input, key) => {
-    if (screen !== "menu") return;
+    if (screen !== "menu" && !loadError) return;
     if (input === "q" || key.escape) {
       scheduleExit();
     } else if (input === "!" && issues.length > 0) {

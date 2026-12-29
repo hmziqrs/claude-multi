@@ -9,7 +9,7 @@ import {
   statSync,
   type Stats,
 } from "node:fs";
-import { copyFile, mkdir, symlink } from "node:fs/promises";
+import { copyFile, mkdir, readFile, symlink } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 export function ensureDir(path: string): void {
@@ -55,6 +55,23 @@ export function moveAside(path: string): string | null {
 
 export function isDirectory(path: string): boolean {
   return statSafe(path)?.isDirectory() ?? false;
+}
+
+async function hasSameContent(first: string, second: string): Promise<boolean> {
+  if (statSync(first).size !== statSync(second).size) return false;
+  const [a, b] = await Promise.all([readFile(first), readFile(second)]);
+  return a.equals(b);
+}
+
+export async function copyFileKeepingBackup(source: string, target: string): Promise<string | null> {
+  if (!existsSync(target)) {
+    await copyFile(source, target);
+    return null;
+  }
+  if (await hasSameContent(source, target)) return null;
+  const backup = moveAside(target);
+  await copyFile(source, target);
+  return backup;
 }
 
 export async function copyDirRecursive(source: string, target: string): Promise<void> {

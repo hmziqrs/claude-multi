@@ -31,8 +31,12 @@ const COPIED_ALL_MESSAGES: Record<SyncMode, string> = {
 
 async function copyDefaultMcpServers(configDir: string): Promise<void> {
   try {
-    await copyMcpServersFromDefault(configDir);
-    print(chalk.green("✓ Copied MCP server configurations"));
+    const copied = await copyMcpServersFromDefault(configDir);
+    print(
+      copied
+        ? chalk.green("✓ Copied MCP server configurations")
+        : chalk.yellow("⚠ The default Claude config has no MCP servers to copy"),
+    );
   } catch (error: unknown) {
     print(chalk.yellow(`⚠ Warning: ${toMessage(error)}`));
   }

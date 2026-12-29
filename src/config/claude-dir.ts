@@ -1,6 +1,6 @@
 import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 export const SYNC_DIRS = ["plugins", "skills"] as const;
 
@@ -20,15 +20,21 @@ export function getDefaultClaudeDir(): string {
 }
 
 function canonicalPath(path: string): string {
-  try {
-    return realpathSync.native(path);
-  } catch {
-    return resolve(path);
-  }
+  const absolute = resolve(path);
+  if (existsSync(absolute)) return realpathSync.native(absolute);
+  const parent = dirname(absolute);
+  return parent === absolute ? absolute : join(canonicalPath(parent), basename(absolute));
 }
 
-export function isDefaultClaudeDir(path: string): boolean {
-  return canonicalPath(path) === canonicalPath(getDefaultClaudeDir());
+function contains(parent: string, child: string): boolean {
+  const path = relative(parent, child);
+  return path === "" || !(path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path));
+}
+
+export function overlapsDefaultClaudeDir(path: string): boolean {
+  const candidate = canonicalPath(path);
+  const defaultDir = canonicalPath(getDefaultClaudeDir());
+  return contains(candidate, defaultDir) || contains(defaultDir, candidate);
 }
 
 export function hasDefaultClaudeConfig(): boolean {

@@ -11,7 +11,7 @@ import {
 } from "@/commands/add-provider";
 import { resolveSyncMode, type SyncModeOptions } from "@/commands/add-sync-mode";
 import { failWith, runGuarded } from "@/commands/shared";
-import { isDefaultClaudeDir, type Instance } from "@/config";
+import { overlapsDefaultClaudeDir, type Instance } from "@/config";
 import { SyncMode } from "@/constants";
 import { getClaudeMultiVersion } from "@/version";
 import { getDefaultBinaryPath } from "@/wrapper";
@@ -31,8 +31,8 @@ interface InstanceDraft {
 
 function resolveConfigDir(name: string, override: string | undefined): string {
   if (!override) return join(homedir(), `.claude-${name}`);
-  if (isDefaultClaudeDir(override)) {
-    failWith(`✗ '${override}' is the default Claude config directory. Choose another directory for this instance.`);
+  if (overlapsDefaultClaudeDir(override)) {
+    failWith(`✗ '${override}' overlaps the default Claude config directory. Choose a separate directory.`);
   }
   return resolve(override);
 }

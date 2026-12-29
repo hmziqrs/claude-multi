@@ -1,13 +1,14 @@
 export {
   clearTestDefaultClaudeDir,
   hasDefaultClaudeConfig,
-  isDefaultClaudeDir,
+  overlapsDefaultClaudeDir,
   setTestDefaultClaudeDir,
 } from "./claude-dir";
 export { copyAllFromDefault } from "./copy";
 export { detectBrokenSymlinks, isHalfManualSync, isPluginsSymlinked } from "./inspect";
 export { initializeInstanceState, mergeProviderEnv, syncProviderTemplateForInstance } from "./instance-setup";
 export { addInstance, getInstance, listInstances, removeInstance, updateInstanceSyncMode } from "./instances";
+export { findMcpProblem } from "./mcp-problem";
 export {
   copyMcpServersBetweenInstances,
   copyMcpServersFromDefault,

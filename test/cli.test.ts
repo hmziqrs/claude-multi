@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -131,12 +131,24 @@ describe("cli", () => {
     () => {
       const claudeDir = join(home, ".claude");
       mkdirSync(join(claudeDir, "plugins"), { recursive: true });
-      const { exitCode, stderr } = run("add", "selfref", "--config", claudeDir, "--copy-all", "--auto-sync");
-
-      expect(exitCode).toBe(1);
-      expect(stderr).toContain("is the default Claude config directory");
+      for (const overlapping of [claudeDir, home, join(claudeDir, "nested", "instance")]) {
+        const { exitCode, stderr } = run("add", "selfref", "--config", overlapping, "--copy-all", "--auto-sync");
+        expect(exitCode).toBe(1);
+        expect(stderr).toContain("overlaps the default Claude config directory");
+      }
+      expect(readdirSync(claudeDir)).toEqual(["plugins"]);
       expect(run("list").stdout).not.toContain("selfref");
       rmSync(claudeDir, { recursive: true, force: true });
+    },
+    SPAWN_TIMEOUT_MS * 4,
+  );
+
+  test.skipIf(process.platform === "win32")(
+    "a stored API key is readable only by its owner",
+    () => {
+      expect(run("add", "keyed", "--provider", "deepseek", "--api-key", "test-key", "--skip-prompts").exitCode).toBe(0);
+      expect(statSync(join(home, ".claude-keyed", "settings.json")).mode & 0o777).toBe(0o600);
+      expect(run("remove", "keyed", "--force").exitCode).toBe(0);
     },
     SPAWN_TIMEOUT_MS * 2,
   );

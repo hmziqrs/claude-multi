@@ -1,18 +1,11 @@
 import chalk from "chalk";
 import { nameOrPrompt } from "@/commands/mcp-select";
-import { listInstances, listMcpServers, type McpServer } from "@/config";
-import { McpServerType } from "@/constants";
+import { findMcpProblem, listInstances, listMcpServers, type McpServer } from "@/config";
 import { print } from "@/output";
 
-function findProblem({ type, command, url }: McpServer): string | null {
-  if (type === McpServerType.Stdio && !command) return "Missing command for stdio server";
-  if ((type === McpServerType.Http || type === McpServerType.Sse) && !url) return `Missing URL for ${type} server`;
-  return null;
-}
-
 function printVerdict(serverName: string, server: McpServer): void {
-  print(chalk.gray(`  • ${serverName}: ${server.type}`));
-  const problem = findProblem(server);
+  print(chalk.gray(`  • ${serverName}: ${server.type ?? "stdio"}`));
+  const problem = findMcpProblem(server);
   if (problem) {
     print(chalk.yellow(`    ⚠ ${problem}`));
   } else {
