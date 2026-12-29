@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from "astro:content";
+import DocsLayout from "#brand/blocks/content/docs-layout.astro";
+import { docsForLocale, docsNeighboursV2, docsTrail } from "@hmziqrs/brand-core/docs-reference";
+import { tocFrom } from "@hmziqrs/brand-core/scroll-spy";
+import "#src/styles/app.css";
+import { headImage } from "#src/lib/head-image";
+import { docsPath, docsSite, docsSlug } from "#src/lib/docs";
+import { crumbsJsonLd, siteJsonLd } from "#src/lib/json-ld";
+import { footerStatus } from "#src/lib/release";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("docs");
+  return entries.map((entry) => ({ params: { slug: docsSlug(entry.id) || undefined }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const slug = docsSlug(entry.id);
+const site = docsForLocale(await docsSite(), "en");
+const page = site.pages[slug];
+if (!page) throw new Error(`docs: no page for "${entry.id}"`);
+const neighbours = docsNeighboursV2(site, page);
+const trail = slug
+  ? [
+      { name: "Docs", path: "/docs/" },
+      { name: page.title, path: docsPath(slug) },
+    ]
+  : [{ name: page.title, path: "/docs/" }];
+---
+
+<DocsLayout
+  site={site}
+  page={page}
+  locale="en"
+  toc={tocFrom(headings)}
+  trail={docsTrail(site, page)}
+  prev={neighbours.prev}
+  next={neighbours.next}
+  meta={{
+    title: `${page.title} | claude-multi`,
+    robots: "",
+    image: headImage(Astro.url.pathname, page.title), structuredData: [...siteJsonLd(), crumbsJsonLd(trail)] }}
+  footer={{ status: footerStatus }}
+>
+  <meta slot="head" name="seznam-wmt" content="e9Kf235nZIkJ3433Jw66gSduJ2aZ6vkj" />
+  <Content />
+</DocsLayout>

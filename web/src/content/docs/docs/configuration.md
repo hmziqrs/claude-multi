@@ -221,7 +221,7 @@ Severity is `error`, `warning`, or `info`. You can dismiss issues from the TUI h
 
 When the config format changes or an instance migration runs, claude-multi creates a timestamped backup directory:
 
-```
+```text
 ~/.claude-multi/backups/
 └── 2026-10-31T10-00-00-000Z-a1b2-v2.0.0-to-v2.0.0/
     ├── config.json

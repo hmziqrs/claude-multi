@@ -1,0 +1,64 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { siGithub } from "@hmziqrs/brand-core/brand-icons";
+import type { TerminalLineData } from "@hmziqrs/brand-core/data";
+import { type } from "@hmziqrs/brand-core/recipes";
+import HeroActions from "#brand/blocks/site/hero-actions.astro";
+import HeroLede from "#brand/blocks/site/hero-lede.astro";
+import HeroNote from "#brand/blocks/site/hero-note.astro";
+import HeroNotes from "#brand/blocks/site/hero-notes.astro";
+import HeroShell from "#brand/blocks/site/hero-shell.astro";
+import BrandIcon from "#brand/components/brand-icon.astro";
+import CodeBlock from "#brand/components/code-block.astro";
+import InlineCode from "#brand/components/inline-code.astro";
+import Rings from "#brand/components/rings.astro";
+import TerminalBody from "#brand/components/terminal-body.astro";
+import TerminalLine from "#brand/components/terminal-line.astro";
+import TerminalWindow from "#brand/components/terminal-window.astro";
+import { site } from "#brand/site.ts";
+import { Button } from "#brand/starwind/button/index.ts";
+import { GITHUB } from "#src/lib/constants";
+import { installCommands, requirements } from "#src/components/landing/install";
+import { templateRows } from "#src/lib/templates";
+
+const instances = ["glm", "deepseek"].flatMap((name): TerminalLineData[] => {
+  const label = templateRows.find((row) => row.name === name)?.displayName ?? name;
+  return [
+    ["note", `${label}, ~/.claude-${name}/`],
+    ["cmd", `claude-${name}`],
+  ];
+});
+const session: TerminalLineData[] = [
+  ["note", "Add an instance from the menu"],
+  ["cmd", "claude-multi"],
+  ["note", "Your setup, ~/.claude/"],
+  ["cmd", "claude"],
+  ...instances,
+];
+---
+
+<HeroShell class="py-12 lg:py-24">
+  <Rings slot="stage" placement="corner" seed={site.id} />
+  <h1 slot="heading" class={type.title}>A separate Claude Code for each provider.</h1>
+  <HeroLede slot="lede">
+    Run GLM, DeepSeek, Kimi, Qwen and other providers next to your normal <InlineCode>claude</InlineCode> command. Each
+    instance has its own command and config directory.
+  </HeroLede>
+  <HeroActions slot="actions">
+    <Button href="/docs/getting-started/" size="lg">Get started<ArrowRight data-icon="inline-end" /></Button>
+    <Button href={GITHUB} size="lg" variant="outline" target="_blank" rel="noopener noreferrer">
+      <BrandIcon icon={siGithub} data-icon="inline-start" />GitHub
+    </Button>
+  </HeroActions>
+  <div slot="note" class="flex min-w-0 flex-col gap-4 pt-4">
+    <CodeBlock files={installCommands.map(([label, code]) => ({ label, code, lang: "bash" }))} />
+    <HeroNotes>
+      {requirements.map((requirement) => <HeroNote>{requirement}</HeroNote>)}
+    </HeroNotes>
+  </div>
+  <TerminalWindow slot="aside" title="terminal">
+    <TerminalBody class="flex flex-col gap-1">
+      {session.map((line) => <TerminalLine line={line} />)}
+    </TerminalBody>
+  </TerminalWindow>
+</HeroShell>

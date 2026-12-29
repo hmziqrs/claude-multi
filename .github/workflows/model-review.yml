@@ -79,7 +79,7 @@ jobs:
 
           ## When a model changes
 
-          If a model changed, update `src/templates/`, the provider page in `web/src/content/providers/`, `README.md`, `web/src/content/docs/environment-variables.md` and the tests in the same PR.
+          If a model changed, update `src/templates/`, the provider page in `web/src/content/providers/`, `README.md`, `web/src/content/docs/docs/environment-variables.md` and the tests in the same PR.
           EOF
 
           gh issue create --title "$title" --body-file "$body_file"

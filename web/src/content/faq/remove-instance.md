@@ -29,7 +29,7 @@ It does not delete the config directory `~/.claude-deepseek/`. That is deliberat
 
 After removal, the CLI prints the exact command:
 
-```
+```text
 To remove config files, run: rm -rf ~/.claude-deepseek
 ```
 
@@ -45,4 +45,4 @@ claude-multi remove deepseek --force
 
 The flag does not delete the config directory either.
 
-The [troubleshooting guide](/docs/troubleshooting/) covers removal when it is part of a repair. The implementation is in [src/config.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/config.ts) and [src/wrapper.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/wrapper.ts).
+The [troubleshooting guide](/docs/troubleshooting/) covers removal when it is part of a repair. The implementation is in [src/config/](https://github.com/hmziqrs/claude-multi/tree/master/src/config) and [src/wrapper.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/wrapper.ts).

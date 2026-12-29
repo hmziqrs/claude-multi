@@ -1,243 +1,96 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '@/web/layouts/ContentLayout.astro';
+import CtaPanel from "#brand/blocks/content/cta-panel.astro";
+import RichBlocks from "#brand/blocks/content/rich-blocks.astro";
+import RichText from "#brand/blocks/content/rich-text.astro";
+import OutlineCard from "#brand/blocks/site/outline-card.astro";
+import PageIntro from "#brand/blocks/site/page-intro.astro";
+import Section from "#brand/blocks/site/section.astro";
+import DataTable from "#brand/components/data-table.astro";
+import { Button } from "#brand/starwind/button/index.ts";
+import { allProviders } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { howToChoose, planColumns, planIntro, planRows, providerNotes, templateIntro, templateNote } from "#src/lib/providers-copy";
+import { templateCount, templateRows } from "#src/lib/templates";
+import Site from "#src/layouts/Site.astro";
 
-const entries = (await getCollection('providers')).toSorted(
-  (a, b) => a.data.order - b.data.order
-);
+const providers = await allProviders();
+const rows = templateRows.map((row) => [
+  row.name,
+  row.displayName,
+  row.host,
+  row.opus,
+  row.sonnet,
+  row.fable,
+  row.haiku,
+]);
+const columns = ["Template", "Display name", "Endpoint", "Opus model", "Sonnet model", "Fable model", "Haiku model"];
 ---
 
-<Layout
-  title="Claude Code providers: 12 integrations, 20 templates"
-  description="Compare 12 AI providers and 20 templates for Claude Code, including GLM, MiniMax, DeepSeek, Kimi, Qwen, and OpenRouter. Setup, pricing, and models."
+<Site
+  head={{
+    title: `Claude Code providers: ${providers.length} integrations, ${templateCount} templates`,
+    description: `Compare ${providers.length} AI providers and ${templateCount} templates for Claude Code, including GLM, MiniMax, DeepSeek, Kimi, Qwen, and OpenRouter. Setup, pricing, and models.`,
+    structuredData: crumbsJsonLd([{ name: "Providers", path: "/providers/" }]),
+  }}
+  rhythm="flush"
 >
-  <section class="relative z-10 pt-36 pb-12 px-6">
-    <div class="max-w-4xl mx-auto">
-      <h1
-        class="reveal mt-5 text-4xl sm:text-5xl font-extrabold tracking-[-0.02em] leading-[1.05]"
-      >
-        Every provider claude-multi <span class="gradient-text">supports.</span>
-      </h1>
-      <p class="reveal mt-5 text-text-dim max-w-2xl text-lg leading-relaxed">
-        claude-multi routes Claude Code to the provider you pick. Each provider
-        exposes a native Anthropic-compatible endpoint, so setup is a single
-        command. Each page below lists setup steps, pricing, and use cases.
-      </p>
-      <p class="reveal mt-4 text-text-mute text-sm font-mono">
-        12 providers, 20 templates. Last verified 2026-12-18.
-      </p>
-    </div>
-  </section>
+  <div class="flex flex-col gap-24 py-16 md:py-24">
+    <Section>
+      <PageIntro
+        title="Every provider claude-multi supports."
+        lede="claude-multi routes Claude Code to the provider you pick. Each provider exposes a native Anthropic-compatible endpoint, so setup is a single command. Each page below lists setup steps, pricing, and use cases."
+        note={`${providers.length} providers, ${templateCount} templates. Last verified 2026-12-18.`}
+      />
+    </Section>
 
-  <section class="relative z-10 pb-12 px-6">
-    <div class="max-w-4xl mx-auto">
-      <h2 class="reveal text-2xl sm:text-3xl font-extrabold tracking-tight mb-4">
-        How to choose
-      </h2>
-      <p class="reveal text-text-dim max-w-3xl leading-relaxed">
-        Start with how you pay. GLM is subscription-only: the Anthropic endpoint
-        requires a Coding Plan, and there is no metered equivalent. DeepSeek,
-        OpenRouter, and LongCat sell API tokens only. StepFun, BytePlus, and
-        OpenCode Go are monthly plans. MiniMax sells both from the same URL, so the
-        key type decides which quota is billed. MiMo, Kimi, and Qwen have separate
-        subscription templates because those plans use different endpoints, and
-        Kimi, MiMo, and MiniMax also offer dedicated highspeed and ultraspeed
-        templates for latency-sensitive work, which is why 12 providers produce 20
-        templates.
-      </p>
-      <p class="reveal mt-4 text-text-dim max-w-3xl leading-relaxed">
-        Context is no longer the main filter. Kimi Code and BytePlus use a 256K
-        window. The rest map a 1M-context model, such as GLM-5.4 and GLM-5.3-Flash, MiniMax-M4,
-        DeepSeek Flash, MiMo V2.6, Kimi K3.1 Pro, and Qwen4-Max alongside the
-        Qwen 3.8 and 3.7 models, Step 5, and LongCat-2.5. Claude Code caps output at 128,000 tokens for
-        these unrecognized model IDs, so larger model maximums do not change
-        the practical ceiling.
-      </p>
-      <p class="reveal mt-4 text-text-dim max-w-3xl leading-relaxed">
-        Price, speed tiers, and plan coverage are the real differences. DeepSeek
-        puts a cheap Flash model in every slot, while MiniMax uses M4 in the main
-        slots and M3.1 Flash in haiku and subagents. MiMo's Flash is
-        cheaper still, while MiMo Ultraspeed (<code class="font-mono text-lime text-xs">mimo-ultraspeed</code>
-        and <code class="font-mono text-lime text-xs">mimo-token-ultraspeed</code>)
-        runs up to 20x faster at 10x the price or credit cost ($4.35/$8.70 per
-        1M vs $0.435/$0.87; Pro or Max only on Token Plan). Kimi charges
-        flagship rates and offers <code class="font-mono text-lime text-xs">kimi-highspeed</code>
-        (2-3x faster) at 2x the input/output price ($4/$20 vs $2/$10), so
-        standard speed stays the default. MiniMax does the same with
-        <code class="font-mono text-lime text-xs">minimax-highspeed</code>
-        ($1.60/$6.20 vs $0.80/$3.10), pay-as-you-go keys only. Qwen's pay-as-you-go route reaches
-        Qwen4-Max and Qwen3.8-Flash, as does the Token Plan from $6 a month, while the Coding Plan covers only
-        qwen3.7-plus among current Qwen models. GLM runs GLM-5.4 (1.5x quota vs
-        GLM-5.3) on a fixed credit plan. Pick the route that matches the models
-        and speed tier you need, not just the lowest headline rate.
-      </p>
-      <p class="reveal mt-4 text-text-dim max-w-3xl leading-relaxed">
-        Then check geography. The MiMo Token Plan has CN, SG, and EU endpoints,
-        and Qwen has separate international and China hosts. Pick the endpoint
-        that matches your account and latency, not the one in the example.
-      </p>
-    </div>
-  </section>
+    <Section title="How to choose" rule>
+      <RichBlocks blocks={howToChoose(providers.length)} class="max-w-[46rem]" />
+    </Section>
 
-  <section class="relative z-10 pb-32 px-6">
-    <div class="max-w-4xl mx-auto space-y-4">
-      {
-        entries.map((entry) => (
-          <a
-            href={`/providers/${entry.id}/`}
-            class="reveal block glass rounded-2xl p-7 no-underline transition-colors hover:border-edge-hover group"
-          >
-            <div class="flex items-start justify-between gap-4 mb-3">
-              <h2 class="text-xl font-bold tracking-tight group-hover:text-lime transition-colors">
-                {entry.data.title}
-              </h2>
-              <span class="text-xs font-mono text-text-mute whitespace-nowrap mt-1">
-                {entry.data.provider}
-              </span>
-            </div>
-            <p class="text-text-dim leading-relaxed text-[0.95rem] mb-5">
-              {entry.data.description}
-            </p>
-            <div class="flex items-center gap-3 flex-wrap">
-              <code class="text-xs text-lime font-mono px-2.5 py-1 rounded-md border border-edge bg-[rgba(217,119,87,0.08)]">
-                {entry.data.setupCommand}
-              </code>
-              <span class="text-xs font-mono text-text-mute">
-                {entry.data.pricing}
-              </span>
-            </div>
-          </a>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="relative z-10 pb-20 px-6">
-    <div class="max-w-4xl mx-auto">
-      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-6">
-        Template reference
-      </h2>
-      <p class="text-text-dim mb-6 max-w-2xl">
-        Each template pre-fills <code class="font-mono text-lime">ANTHROPIC_BASE_URL</code>,
-        model mappings, and related env vars into your instance's <code class="font-mono text-lime">settings.json</code>.
-        You only need to supply your API key.
-      </p>
-      <div class="overflow-x-auto glass rounded-2xl p-1 mb-10">
-        <table class="w-full text-sm border-collapse">
-          <thead>
-            <tr class="text-left text-xs uppercase tracking-wide text-text-mute">
-              <th class="p-3">Template</th>
-              <th class="p-3">Display name</th>
-              <th class="p-3">Endpoint</th>
-              <th class="p-3">Opus model</th>
-              <th class="p-3">Sonnet model</th>
-              <th class="p-3">Fable model</th>
-              <th class="p-3">Haiku model</th>
-            </tr>
-          </thead>
-          <tbody class="text-text-dim">
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">glm</td><td class="p-3">GLM Coding Plan</td><td class="p-3 font-mono text-xs">api.z.ai</td><td class="p-3 font-mono text-xs">glm-5.4[1m]</td><td class="p-3 font-mono text-xs">glm-5.4[1m]</td><td class="p-3 font-mono text-xs">glm-5.4[1m]</td><td class="p-3 font-mono text-xs">glm-5.3-flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">minimax</td><td class="p-3">MiniMax</td><td class="p-3 font-mono text-xs">api.minimax.io</td><td class="p-3 font-mono text-xs">MiniMax-M4[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M4[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M4[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M3.1-Flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">minimax-highspeed</td><td class="p-3">MiniMax (Highspeed)</td><td class="p-3 font-mono text-xs">api.minimax.io</td><td class="p-3 font-mono text-xs">MiniMax-M4-Highspeed[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M4-Highspeed[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M4-Highspeed[1m]</td><td class="p-3 font-mono text-xs">MiniMax-M3.1-Flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">deepseek</td><td class="p-3">DeepSeek</td><td class="p-3 font-mono text-xs">api.deepseek.com</td><td class="p-3 font-mono text-xs">deepseek-flash[1m]</td><td class="p-3 font-mono text-xs">deepseek-flash[1m]</td><td class="p-3 font-mono text-xs">deepseek-flash[1m]</td><td class="p-3 font-mono text-xs">deepseek-flash</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">mimo</td><td class="p-3">Xiaomi MiMo</td><td class="p-3 font-mono text-xs">api.xiaomimimo.com</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">mimo-ultraspeed</td><td class="p-3">Xiaomi MiMo (Ultraspeed)</td><td class="p-3 font-mono text-xs">api.xiaomimimo.com</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">mimo-token</td><td class="p-3">Xiaomi MiMo (Token Plan)</td><td class="p-3 font-mono text-xs">token-plan-cn.xiaomimimo.com</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">mimo-token-ultraspeed</td><td class="p-3">Xiaomi MiMo (Token Plan Ultraspeed)</td><td class="p-3 font-mono text-xs">token-plan-cn.xiaomimimo.com</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-pro-ultraspeed[1m]</td><td class="p-3 font-mono text-xs">mimo-v2.6-flash[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">kimi</td><td class="p-3">Moonshot Kimi</td><td class="p-3 font-mono text-xs">api.moonshot.ai</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro[1m]</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro[1m]</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro[1m]</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">kimi-highspeed</td><td class="p-3">Moonshot Kimi (Highspeed)</td><td class="p-3 font-mono text-xs">api.moonshot.ai</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro-highspeed[1m]</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro-highspeed[1m]</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro-highspeed[1m]</td><td class="p-3 font-mono text-xs">kimi-k3.1-pro[1m]</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">qwen</td><td class="p-3">Alibaba Qwen</td><td class="p-3 font-mono text-xs">dashscope-intl.aliyuncs.com</td><td class="p-3 font-mono text-xs">qwen4-max</td><td class="p-3 font-mono text-xs">qwen3.7-plus</td><td class="p-3 font-mono text-xs">qwen4-max</td><td class="p-3 font-mono text-xs">qwen3.8-flash</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">qwen-coding</td><td class="p-3">Alibaba Qwen Coding Plan</td><td class="p-3 font-mono text-xs">coding-intl.dashscope.aliyuncs.com</td><td class="p-3 font-mono text-xs">qwen3.7-plus</td><td class="p-3 font-mono text-xs">qwen3.7-plus</td><td class="p-3 font-mono text-xs">qwen3.7-plus</td><td class="p-3 font-mono text-xs">qwen3.7-plus</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">qwen-token</td><td class="p-3">Qwen Token Plan (Alibaba)</td><td class="p-3 font-mono text-xs">token-plan.ap-southeast-1.maas.aliyuncs.com</td><td class="p-3 font-mono text-xs">qwen4-max</td><td class="p-3 font-mono text-xs">qwen3.7-plus</td><td class="p-3 font-mono text-xs">qwen4-max</td><td class="p-3 font-mono text-xs">qwen3.8-flash</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">kimi-code</td><td class="p-3">Kimi Code (membership)</td><td class="p-3 font-mono text-xs">api.kimi.ai</td><td class="p-3 font-mono text-xs">k3.1-pro</td><td class="p-3 font-mono text-xs">k3.1-pro</td><td class="p-3 font-mono text-xs">k3.1-pro</td><td class="p-3 font-mono text-xs">k3.1-pro</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">stepfun</td><td class="p-3">StepFun Step Plan</td><td class="p-3 font-mono text-xs">api.stepfun.ai</td><td class="p-3 font-mono text-xs">step-5</td><td class="p-3 font-mono text-xs">step-5</td><td class="p-3 font-mono text-xs">step-5</td><td class="p-3 font-mono text-xs">step-5</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">byteplus</td><td class="p-3">BytePlus ModelArk Agent Plan</td><td class="p-3 font-mono text-xs">ark.ap-southeast.bytepluses.com</td><td class="p-3 font-mono text-xs">dola-seed-2.1-turbo</td><td class="p-3 font-mono text-xs">dola-seed-2.1-turbo</td><td class="p-3 font-mono text-xs">dola-seed-2.1-turbo</td><td class="p-3 font-mono text-xs">seed-2.0-mini</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">opencode-go</td><td class="p-3">OpenCode Go</td><td class="p-3 font-mono text-xs">opencode.ai</td><td class="p-3 font-mono text-xs">qwen4-max</td><td class="p-3 font-mono text-xs">minimax-m4</td><td class="p-3 font-mono text-xs">qwen4-max</td><td class="p-3 font-mono text-xs">qwen3.8-flash</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">openrouter</td><td class="p-3">OpenRouter</td><td class="p-3 font-mono text-xs">openrouter.ai</td><td class="p-3 font-mono text-xs">~anthropic/claude-opus-latest[1m]</td><td class="p-3 font-mono text-xs">~anthropic/claude-sonnet-latest[1m]</td><td class="p-3 font-mono text-xs">~anthropic/claude-fable-latest[1m]</td><td class="p-3 font-mono text-xs">~anthropic/claude-haiku-latest</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">ollama-cloud</td><td class="p-3">Ollama Cloud</td><td class="p-3 font-mono text-xs">ollama.com</td><td class="p-3 font-mono text-xs">glm-5.4</td><td class="p-3 font-mono text-xs">glm-5.4</td><td class="p-3 font-mono text-xs">glm-5.4</td><td class="p-3 font-mono text-xs">glm-5.3-flash</td></tr>
-            <tr class="border-t border-edge"><td class="p-3 font-mono text-lime">longcat</td><td class="p-3">Meituan LongCat</td><td class="p-3 font-mono text-xs">api.longcat.chat</td><td class="p-3 font-mono text-xs">LongCat-2.5</td><td class="p-3 font-mono text-xs">LongCat-2.5</td><td class="p-3 font-mono text-xs">LongCat-2.5</td><td class="p-3 font-mono text-xs">LongCat-2.5</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p class="text-text-dim text-sm max-w-3xl mb-10">
-        The table reflects the current templates. OpenRouter maps the Fable alias to
-        Claude Fable, every other template maps it to its primary model, and the effort-capable templates set
-        <code class="font-mono text-lime text-xs">CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1</code>.
-        Each provider page lists the live env vars and any manual options, such
-        as DeepSeek V4-Pro.
-      </p>
-
-      <h3 class="text-xl font-bold tracking-tight mb-4">Pay per token vs. subscription</h3>
-      <p class="text-text-dim mb-6 max-w-2xl">
-        Some providers offer two access models, a pay-per-token API and a
-        subscription/coding plan, each with a different base URL. Use the
-        right template for your account type:
-      </p>
-      <div class="overflow-x-auto glass rounded-2xl p-1 mb-10">
-        <table class="w-full text-sm border-collapse">
-          <thead>
-            <tr class="text-left text-xs uppercase tracking-wide text-text-mute">
-              <th class="p-3">Provider</th>
-              <th class="p-3">Pay-per-token template</th>
-              <th class="p-3">Subscription template</th>
-            </tr>
-          </thead>
-          <tbody class="text-text-dim">
-            <tr class="border-t border-edge"><td class="p-3">Xiaomi MiMo</td><td class="p-3 font-mono text-xs">mimo, mimo-ultraspeed</td><td class="p-3 font-mono text-xs">mimo-token, mimo-token-ultraspeed (regional URL; Pro/Max for Ultraspeed)</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">Alibaba Qwen</td><td class="p-3 font-mono text-xs">qwen</td><td class="p-3 font-mono text-xs">qwen-token, qwen-coding</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">GLM (Z.ai)</td><td class="p-3 font-mono text-xs">no pay-per-token template</td><td class="p-3 font-mono text-xs">glm (coding-plan-only)</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">MiniMax</td><td class="p-3 font-mono text-xs">minimax</td><td class="p-3 font-mono text-xs">same URL, different key type</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">Moonshot Kimi</td><td class="p-3 font-mono text-xs">kimi, kimi-highspeed</td><td class="p-3 font-mono text-xs">kimi-code</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">DeepSeek</td><td class="p-3 font-mono text-xs">deepseek</td><td class="p-3 font-mono text-xs">pay per token only</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">StepFun</td><td class="p-3 font-mono text-xs">no pay-per-token template</td><td class="p-3 font-mono text-xs">stepfun</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">BytePlus</td><td class="p-3 font-mono text-xs">no pay-per-token template</td><td class="p-3 font-mono text-xs">byteplus</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">OpenCode</td><td class="p-3 font-mono text-xs">no pay-per-token template</td><td class="p-3 font-mono text-xs">opencode-go</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">OpenRouter</td><td class="p-3 font-mono text-xs">openrouter</td><td class="p-3 font-mono text-xs">pay per token only</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">Ollama Cloud</td><td class="p-3 font-mono text-xs">ollama-cloud</td><td class="p-3 font-mono text-xs">same URL and key</td></tr>
-            <tr class="border-t border-edge"><td class="p-3">Meituan LongCat</td><td class="p-3 font-mono text-xs">longcat</td><td class="p-3 font-mono text-xs">pay per token only</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <ul class="text-text-dim text-sm space-y-2 max-w-2xl list-disc pl-5">
-        <li>GLM: the Anthropic-compatible endpoint (<code class="font-mono text-lime text-xs">api.z.ai/api/anthropic</code>) is exclusive to the Z.ai Coding Plan subscription. The metered API only exposes an OpenAI-compatible URL. GLM-5.4 (native vision, 1.5x quota vs GLM-5.3) fills primary, opus, sonnet, and fable; GLM-5.3-Flash fills haiku (no GLM-5.4-Flash exists). Sets 1M max context, 1M auto-compact window, and effort <code class="font-mono text-lime text-xs">max</code>.</li>
-        <li>DeepSeek: the template uses <code class="font-mono text-lime text-xs">deepseek-flash[1m]</code> in primary, opus, sonnet, and fable, and <code class="font-mono text-lime text-xs">deepseek-flash</code> in haiku and subagents. V4-Pro is the previous generation and remains a manual option. There is no released V4.1 Pro.</li>
-        <li>MiMo: <code class="font-mono text-lime text-xs">mimo</code> and <code class="font-mono text-lime text-xs">mimo-token</code> use V2.6-Pro and V2.6-Flash. <code class="font-mono text-lime text-xs">mimo-ultraspeed</code> and <code class="font-mono text-lime text-xs">mimo-token-ultraspeed</code> use <code class="font-mono text-lime text-xs">mimo-v2.6-pro-ultraspeed[1m]</code> (up to 20x output speed) for main slots and Flash for haiku/subagents — 10x price/credit cost ($4.35/$8.70 vs $0.435/$0.87 per 1M), real-time API only (no Batch API), and Token Plan Ultraspeed requires Pro or Max (not Lite or Standard). Token Plan defaults to the CN regional endpoint; update <code class="font-mono text-lime text-xs">ANTHROPIC_BASE_URL</code> for SG or EU.</li>
-        <li>MiniMax: both plans use the same <code class="font-mono text-lime text-xs">api.minimax.io</code> endpoint; the API key type determines which quota is consumed. <code class="font-mono text-lime text-xs">MiniMax-M4[1m]</code> fills primary, opus, sonnet, and fable, and <code class="font-mono text-lime text-xs">MiniMax-M3.1-Flash[1m]</code> fills haiku and subagents. M4 has a 1M token context window, a 262,144 output maximum, and always-on thinking. M3.1 Flash remains the cheaper fast model, with a 512K output maximum. M3 remains available as the previous generation. M4 costs $0.80/$3.10 per 1M tokens; M3.1 Flash costs $0.15/$0.60. The <code class="font-mono text-lime text-xs">minimax-highspeed</code> template fills the main slots with <code class="font-mono text-lime text-xs">MiniMax-M4-Highspeed[1m]</code> at 2x the M4 rate ($1.60/$6.20), pay-as-you-go keys only.</li>
-        <li>Kimi: K2.5 was retired on 2026-08-31 and returns an error. K2.6 and K2.7 closed to new users on 2026-10-31 and retire by the end of December. <code class="font-mono text-lime text-xs">kimi</code> uses K3.1 Pro in every slot ($2/$10 per 1M, $0.20 cache read). <code class="font-mono text-lime text-xs">kimi-highspeed</code> uses <code class="font-mono text-lime text-xs">kimi-k3.1-pro-highspeed[1m]</code> (2-3x faster, 2x input/output cost at $4/$20 per 1M; cache read stays $0.20) for primary/opus/sonnet/fable and standard <code class="font-mono text-lime text-xs">kimi-k3.1-pro[1m]</code> for haiku/subagents.</li>
-        <li>Qwen: pay-as-you-go uses <code class="font-mono text-lime text-xs">qwen4-max</code> (GA 2026-11-16; 1M context, 131K non-thinking / 262K combined max output), <code class="font-mono text-lime text-xs">qwen3.7-plus</code>, and <code class="font-mono text-lime text-xs">qwen3.8-flash</code> with a 983616 thinking-mode context setting and a 128000 output ceiling. The Coding Plan uses <code class="font-mono text-lime text-xs">qwen3.7-plus</code> in every slot and does not support <code class="font-mono text-lime text-xs">qwen4-max</code> or <code class="font-mono text-lime text-xs">qwen3.8-*</code>. Qwen3-Coder-Next and Qwen3-Coder-Plus are not on the Anthropic-compatible matrix.</li>
+    <Section>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          providers.map(({ id, data }) => (
+            <li class="flex">
+              <OutlineCard href={`/providers/${id}/`} class="w-full">
+                <h2 class="text-base font-medium">{data.title}</h2>
+                <p class="text-muted-foreground">{data.provider}</p>
+                <p>{data.description}</p>
+                <code class="font-mono text-xs [overflow-wrap:anywhere]">{data.setupCommand}</code>
+                <p class="mt-auto text-muted-foreground">{data.pricing}</p>
+              </OutlineCard>
+            </li>
+          ))
+        }
       </ul>
-    </div>
-  </section>
+    </Section>
 
-  <section class="relative z-10 px-6 pb-20">
-    <div class="max-w-2xl mx-auto reveal text-center">
-      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-        Set up your first instance
-      </h2>
-      <p class="mt-4 text-text-dim text-lg">
-        The getting started guide walks through installing claude-multi and
-        adding your first instance. It takes about two minutes.
-      </p>
-      <div class="mt-7 flex gap-3 justify-center flex-wrap">
-        <a href="/docs/getting-started/" class="btn-primary">
-          Get started
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-            ><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg
-          >
-        </a>
-        <a href="/faq/" class="btn-secondary">Read the FAQ</a>
+    <Section title="Template reference" rule>
+      <div class="flex min-w-0 flex-col gap-6">
+        <p class="max-w-[46rem] text-muted-foreground"><RichText text={templateIntro} /></p>
+        <DataTable variant="lines" columns={columns} rows={rows} />
+        <p class="max-w-[46rem] text-sm text-muted-foreground"><RichText text={templateNote} /></p>
       </div>
-    </div>
-  </section>
-</Layout>
+    </Section>
+
+    <Section title="Pay per token vs. subscription" rule>
+      <div class="flex min-w-0 flex-col gap-6">
+        <p class="max-w-[46rem] text-muted-foreground">{planIntro}</p>
+        <DataTable variant="lines" columns={planColumns} rows={planRows} />
+        <RichBlocks blocks={providerNotes} class="max-w-[46rem]" />
+      </div>
+    </Section>
+
+    <Section>
+      <CtaPanel
+        title="Set up your first instance"
+        line="The getting started guide walks through installing claude-multi and adding your first instance. It takes about two minutes."
+      >
+        <Fragment slot="actions">
+          <Button href="/docs/getting-started/" size="lg">Get started</Button>
+          <Button href="/faq/" size="lg" variant="outline">Read the FAQ</Button>
+        </Fragment>
+      </CtaPanel>
+    </Section>
+  </div>
+</Site>

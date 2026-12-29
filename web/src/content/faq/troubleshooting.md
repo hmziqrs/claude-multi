@@ -27,4 +27,4 @@ claude-multi fix-symlinks deepseek glm
 
 With no arguments, `fix-symlinks` opens a multiselect prompt. Full-manual instances have no symlinks to repair, so the command reports nothing to fix.
 
-The [troubleshooting guide](/docs/troubleshooting/) covers every check, the recovery steps, and how to restore a migration backup from `~/.claude-multi/backups/`. The checks are implemented in [src/health.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/health.ts).
+The [troubleshooting guide](/docs/troubleshooting/) covers every check, the recovery steps, and how to restore a migration backup from `~/.claude-multi/backups/`. The checks are implemented in [src/health/](https://github.com/hmziqrs/claude-multi/tree/master/src/health).

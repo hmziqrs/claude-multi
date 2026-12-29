@@ -117,7 +117,7 @@ For `mimo-token`, also check the region. `cn`, `sgp`, and `ams` use different ho
 
 ## Duplicate instance name
 
-```
+```text
 Error: Instance 'deepseek' already exists
 ```
 

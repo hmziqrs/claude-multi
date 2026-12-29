@@ -40,7 +40,7 @@ Replace the URL, token, and model names with what your server exposes:
 
 For LM Studio, also set `CLAUDE_CODE_ATTRIBUTION_HEADER` to `0`.
 
-Use the base URL for its Anthropic API. Claude Code appends `/v1/messages` to it. If the server supports effort levels, also set `CLAUDE_CODE_EFFORT_LEVEL` and `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Provider templates show how base URLs and model mappings are set in [src/templates.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/templates.ts).
+Use the base URL for its Anthropic API. Claude Code appends `/v1/messages` to it. If the server supports effort levels, also set `CLAUDE_CODE_EFFORT_LEVEL` and `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Provider templates show how base URLs and model mappings are set in [src/templates/](https://github.com/hmziqrs/claude-multi/tree/master/src/templates).
 
 #### What works
 

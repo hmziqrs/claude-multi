@@ -87,7 +87,7 @@ Choosing All files copies `~/.claude/settings.json` including its `env` block. I
 
 When the wizard finishes:
 
-```
+```text
 ✓ Instance 'deepseek' created successfully!
   Binary: /Users/you/.local/bin/claude-deepseek
   Config: /Users/you/.claude-deepseek
@@ -129,7 +129,7 @@ claude-multi list
 
 Expected output for one instance:
 
-```
+```text
 Found 1 instance(s):
 
 ● glm

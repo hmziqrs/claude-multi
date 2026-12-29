@@ -23,4 +23,4 @@ claude-multi writes settings files with a temp-file-rename pattern. It writes to
 
 The update check fetches version metadata from the npm registry. That is the only network request claude-multi makes itself, and it does not include your API key. `claude-multi info <name>` prints the instance's config path, binary path, sync mode, version, and provider. It does not print the key.
 
-The [configuration guide](/docs/configuration/) documents the settings format, and instance creation is in [src/config.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/config.ts).
+The [configuration guide](/docs/configuration/) documents the settings format, and instance creation is in [src/config/](https://github.com/hmziqrs/claude-multi/tree/master/src/config).

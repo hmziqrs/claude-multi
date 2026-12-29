@@ -121,4 +121,4 @@ The template sets `CLAUDE_CODE_EFFORT_LEVEL=max`, so `/effort` inside a session 
 
 ---
 
-Provider reference with model mappings, endpoints, and plan notes: [/providers/](/providers/). Environment variable reference: [/docs/environment-variables/](/docs/environment-variables/). Template source: [src/templates.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/templates.ts). For the previous MiniMax template, see the [M3.1 Flash post](/blog/minimax-m3-one-million-context-frontier-coding/). The [changelog](/changelog/) has the release history.
+Provider reference with model mappings, endpoints, and plan notes: [/providers/](/providers/). Environment variable reference: [/docs/environment-variables/](/docs/environment-variables/). Template source: [src/templates/](https://github.com/hmziqrs/claude-multi/tree/master/src/templates). For the previous MiniMax template, see the [M3.1 Flash post](/blog/minimax-m3-one-million-context-frontier-coding/). The [changelog](/changelog/) has the release history.

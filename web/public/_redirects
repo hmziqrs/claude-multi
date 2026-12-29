@@ -1,7 +1,6 @@
+/sitemap.xml /sitemap-index.xml 301
 /docs/changelog/ /changelog/ 301
 /docs/changelog /changelog/ 301
-
-# --- SEO cleanup: removed /use-cases/ (duplicated /guides/, which is itself now folded into /docs/) ---
 /use-cases/cost-optimization/ /docs/usage/#route-by-cost 301
 /use-cases/isolated-experiments/ /docs/usage/#separate-work-and-personal-instances 301
 /use-cases/multi-model-review/ /docs/usage/#benchmark-providers-on-your-codebase 301
@@ -9,8 +8,6 @@
 /use-cases/byo-api-key/ /docs/getting-started/ 301
 /use-cases/team-setup/ /docs/usage/#standardize-a-team-setup 301
 /use-cases/ /docs/usage/ 301
-
-# --- SEO cleanup: removed /guides/ (redundant with /docs/, folded the few genuinely new bits in) ---
 /guides/multi-provider-setup/ /docs/getting-started/ 301
 /guides/switch-providers/ /docs/usage/#switch-providers-on-the-fly 301
 /guides/mcp-server-setup/ /docs/plugins-mcp/ 301
@@ -19,10 +16,6 @@
 /guides/benchmark-providers/ /docs/usage/#benchmark-providers-on-your-codebase 301
 /guides/team-setup/ /docs/usage/#standardize-a-team-setup 301
 /guides/ /docs/usage/ 301
-
-# --- SEO cleanup: removed /alternatives/ and /compare/ entirely. No comparison
-# content survives (no real "X vs claude-multi" search demand at 1 indexed page),
-# so these route to the most relevant remaining page instead of a same-topic one. ---
 /alternatives/aider/ / 301
 /alternatives/claude-squad/ / 301
 /alternatives/continue/ / 301
@@ -39,16 +32,12 @@
 /compare/deepseek-vs-glm/ /providers/ 301
 /compare/minimax-vs-deepseek/ /providers/ 301
 /compare/ / 301
-
-# --- SEO cleanup: removed /for/ (personas, orphaned + no search intent) ---
 /for/freelancers/ /#why 301
 /for/indie-developers/ /#why 301
 /for/researchers/ /#why 301
 /for/students/ /#why 301
 /for/teams/ /#why 301
 /for/ / 301
-
-# --- SEO cleanup: removed /glossary/ entirely, terms already live in /docs/ prose ---
 /glossary/api-key/ /docs/getting-started/ 301
 /glossary/auto-compaction/ /docs/environment-variables/ 301
 /glossary/base-url/ /docs/environment-variables/ 301
@@ -62,8 +51,6 @@
 /glossary/provider-template/ /docs/how-it-works/ 301
 /glossary/wrapper-script/ /docs/how-it-works/ 301
 /glossary/ /docs/ 301
-
-# --- SEO cleanup: /faq/ collapsed from 17 pages into 1 with anchors ---
 /faq/api-key-safety/ /faq/#api-key-safety 301
 /faq/concurrent-instances/ /faq/#concurrent-instances 301
 /faq/create-instance/ /faq/#create-instance 301
@@ -80,12 +67,13 @@
 /faq/updating/ /faq/#updating 301
 /faq/what-is-claude-multi/ /faq/#what-is-claude-multi 301
 /faq/windows-support/ /faq/#windows-support 301
-
-# --- SEO cleanup: merged /docs/providers/ into /providers/ (single canonical providers page) ---
 /docs/providers/ /providers/ 301
-
-# --- SEO cleanup: removed empty internal planning stub from public docs ---
 /docs/development/subagent-model-plan/ https://github.com/hmziqrs/claude-multi/blob/master/CONTRIBUTING.md 301
-
-# --- SEO cleanup: contributing guide moved to repo root CONTRIBUTING.md, not a public docs page ---
 /docs/contributing/ https://github.com/hmziqrs/claude-multi/blob/master/CONTRIBUTING.md 301
+/og-image.jpg /og.png 301
+/logo.svg /favicon.svg 301
+/favicon-animated.svg /favicon.svg 301
+/favicon-16x16.png /favicon.ico 301
+/favicon-32x32.png /favicon.ico 301
+/android-chrome-192x192.png /icon-192.png 301
+/android-chrome-512x512.png /icon-512.png 301

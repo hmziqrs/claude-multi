@@ -25,4 +25,4 @@ It doesn't fork or patch Claude Code. It doesn't run a proxy or daemon, and it d
 - Health checks for broken symlinks, missing directories, and corrupted config.
 - A terminal UI built with Ink and React, plus a prompts fallback.
 
-The [docs](/docs/) cover setup and the full command reference. For the wrapper mechanism, see [how it works](/docs/how-it-works/). Template definitions are in [src/templates.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/templates.ts); instance management is in [src/config.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/config.ts).
+The [docs](/docs/) cover setup and the full command reference. For the wrapper mechanism, see [how it works](/docs/how-it-works/). Template definitions are in [src/templates/](https://github.com/hmziqrs/claude-multi/tree/master/src/templates); instance management is in [src/config/](https://github.com/hmziqrs/claude-multi/tree/master/src/config).

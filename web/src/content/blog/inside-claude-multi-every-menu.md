@@ -19,7 +19,7 @@ This post walks through every menu item. If you're trying to figure out whether 
 
 You type `claude-multi`. That's it.
 
-```
+```text
 🤖 Claude Multi  -  Interactive Mode
 
 2 instance(s): glm, deepseek
@@ -99,7 +99,7 @@ You can change this later, but only downward (auto → half-manual → full-manu
 
 ### Step 8: done
 
-```
+```text
 ✓ Instance 'glm' created successfully!
   ├─ Binary: /Users/you/.local/bin/claude-glm
   └─ Config: /Users/you/.claude-glm

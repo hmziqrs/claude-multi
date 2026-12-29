@@ -28,7 +28,7 @@ The wrapper records the resolved `claude` path at creation time. If you move or 
 
 ## File layout
 
-```
+```text
 ~/.claude-multi/
 ├── config.json              # instance registry
 ├── health-status.json       # persistent health issue tracking

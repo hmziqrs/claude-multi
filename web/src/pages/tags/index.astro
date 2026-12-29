@@ -1,0 +1,35 @@
+---
+import SitePage from "#brand/blocks/site/site-page.astro";
+import OutlineCard from "#brand/blocks/site/outline-card.astro";
+import { allPosts } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { tagCounts } from "#src/lib/posts";
+import Site from "#src/layouts/Site.astro";
+
+const tags = tagCounts(await allPosts());
+---
+
+<Site
+  head={{
+    title: "Blog tags | claude-multi",
+    description: `All ${tags.length} tags on the claude-multi blog.`,
+    structuredData: crumbsJsonLd([{ name: "Tags", path: "/tags/" }]),
+  }}
+>
+  <SitePage title="Tags" back={{ label: "Blog", href: "/blog/" }}>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        tags.map(([tag, posts]) => (
+          <li>
+            <OutlineCard href={`/tags/${tag}/`}>
+              <span class="flex justify-between gap-4">
+                <span>#{tag}</span>
+                <span class="text-muted-foreground tabular-nums">{posts.length}</span>
+              </span>
+            </OutlineCard>
+          </li>
+        ))
+      }
+    </ul>
+  </SitePage>
+</Site>

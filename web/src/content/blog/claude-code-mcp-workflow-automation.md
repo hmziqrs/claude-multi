@@ -44,7 +44,7 @@ For a server that should exist in every session, put the same `mcpServers` objec
 
 claude-multi can check the structure of the config. The output looks like this:
 
-```
+```text
 $ claude-multi mcp verify glm
 
 Verifying MCP configuration in 'glm'
@@ -58,7 +58,7 @@ Found 2 MCP server(s)
 
 That checks that every stdio server has a command and every HTTP or SSE server has a URL. It does not prove the process starts. Run the command by hand:
 
-```
+```text
 $ npx -y @modelcontextprotocol/server-github
 ```
 
@@ -66,14 +66,14 @@ If it exits with `MODULE_NOT_FOUND` or `command not found`, Claude Code will hit
 
 Then start the instance and look at what connected:
 
-```
+```text
 $ claude-glm
 > /mcp
 ```
 
 A trimmed view looks like this:
 
-```
+```text
 github      connected
 filesystem  connected
 ```
@@ -84,7 +84,7 @@ The layout depends on the client version. What matters is `connected`.
 
 An example prompt:
 
-```
+```text
 > Read issue #482, find the handler that parses the webhook payload,
   add a null check, run the auth tests, and open a PR.
 ```
@@ -109,7 +109,7 @@ Claude Code namespaces tools as `mcp__<server>__<tool>`, so two servers with dif
 
 claude-multi checks plugin collisions on install. The manual check takes an instance and one or more plugin IDs:
 
-```
+```text
 claude-multi plugins check-collisions glm <plugin-id>
 ```
 
@@ -119,7 +119,7 @@ Keep one source for each server. If you need both, rename the server key in the 
 
 In `.mcp.json`, `${GITHUB_TOKEN}` is expanded at load time. If the variable is empty, the server can still start and then fail every call with a 401. Check it in the same shell that launches Claude Code:
 
-```
+```text
 $ echo "${GITHUB_TOKEN:0:4}"
 ghp_
 ```
@@ -128,7 +128,7 @@ Token scopes matter more than the token itself. A read-only token will list issu
 
 Values in `settings.json` are stored in the file, so a token there is only as safe as the file. Keep the directory private and set the file mode:
 
-```
+```text
 chmod 600 ~/.claude-glm/settings.json
 ```
 

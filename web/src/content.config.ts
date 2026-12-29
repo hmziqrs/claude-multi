@@ -1,16 +1,16 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
-import { z } from "zod";
-import { docsLoader } from "@astrojs/starlight/loaders";
-import { docsSchema } from "@astrojs/starlight/schema";
+import { z } from "astro/zod";
+
+const markdown = (base: string) => glob({ pattern: "**/*.md", base });
 
 export const collections = {
   docs: defineCollection({
-    loader: docsLoader(),
-    schema: docsSchema(),
+    loader: markdown("./src/content/docs/docs"),
+    schema: z.object({ title: z.string(), description: z.string() }),
   }),
   blog: defineCollection({
-    loader: glob({ pattern: "**/*.md", base: "./web/content/blog" }),
+    loader: markdown("./src/content/blog"),
     schema: z.object({
       title: z.string(),
       description: z.string(),
@@ -22,7 +22,7 @@ export const collections = {
     }),
   }),
   faq: defineCollection({
-    loader: glob({ pattern: "**/*.md", base: "./web/content/faq" }),
+    loader: markdown("./src/content/faq"),
     schema: z.object({
       question: z.string(),
       description: z.string(),
@@ -31,7 +31,7 @@ export const collections = {
     }),
   }),
   providers: defineCollection({
-    loader: glob({ pattern: "**/*.md", base: "./web/content/providers" }),
+    loader: markdown("./src/content/providers"),
     schema: z.object({
       title: z.string(),
       description: z.string(),

@@ -95,7 +95,7 @@ The templates set this window at or below the model's context limit. Values belo
 
 ## Per-provider defaults
 
-Each template writes its own base URL, model slots, timeout, and tuning values. This table matches `src/templates.ts`.
+Each template writes its own base URL, model slots, timeout, and tuning values. This table matches `src/templates/`.
 
 | Template                | Provider page                                        | Base URL                                                             | Primary slot                        | Fable slot                           | Fast slot                        | Timeout   |
 | ----------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------- | ------------------------------------ | -------------------------------- | --------- |

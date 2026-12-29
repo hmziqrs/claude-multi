@@ -1,11 +1,8 @@
 import type { APIRoute } from "astro";
+import { robotsText } from "@hmziqrs/brand-core/i18n/routing";
+import { SITE_URL } from "#src/lib/constants";
 
-export const GET: APIRoute = ({ site }) => {
-  const sitemapURL = new URL("sitemap-index.xml", site ?? "https://claude-multi.hmziq.xyz");
-  return new Response("User-agent: *\nAllow: /\nDisallow: /audio/\n\nSitemap: " + sitemapURL.href + "\n", {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=14400",
-    },
+export const GET: APIRoute = () =>
+  new Response(robotsText({ sitemapUrl: `${SITE_URL}/sitemap-index.xml`, ai: "allow" }), {
+    headers: { "content-type": "text/plain; charset=utf-8" },
   });
-};

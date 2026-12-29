@@ -1,0 +1,73 @@
+---
+import { render } from "astro:content";
+import PostArticle from "#brand/blocks/content/post-article.astro";
+import { blogPosting } from "@hmziqrs/brand-core/structured-data";
+import { tocFrom } from "@hmziqrs/brand-core/scroll-spy";
+import { ogPathFor } from "@hmziqrs/brand-core/og";
+import { author } from "#src/lib/author";
+import { SITE_NAME, SITE_URL } from "#src/lib/constants";
+import { allPosts, type Post } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { postItem, postPath, relatedPosts } from "#src/lib/posts";
+import Site from "#src/layouts/Site.astro";
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[index - 1], older: posts[index + 1], related: relatedPosts(post, posts) },
+  }));
+}
+
+type Props = { post: Post; newer?: Post; older?: Post; related: Post[] };
+
+const { post, newer, older, related } = Astro.props;
+const { Content, headings } = await render(post);
+const path = postPath(post.id);
+const url = `${SITE_URL}${path}`;
+const link = (other?: Post) => (other ? { title: other.data.title, href: postPath(other.id) } : undefined);
+const jsonLd = blogPosting({
+  headline: post.data.title,
+  description: post.data.description,
+  url,
+  image: `${SITE_URL}${ogPathFor(path)}`,
+  datePublished: post.data.date,
+  dateModified: post.data.updated ?? post.data.date,
+  author: { name: author.name, url: author.url, sameAs: author.sameAs },
+  publisher: { name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon-512.png` },
+  publisherType: "organization",
+  keywords: post.data.tags,
+});
+---
+
+<Site
+  head={{
+    title: post.data.title,
+    description: post.data.description,
+    type: "article",
+    published: post.data.date.toISOString(),
+    modified: (post.data.updated ?? post.data.date).toISOString(),
+    tags: post.data.tags,
+    structuredData: [jsonLd, crumbsJsonLd([{ name: "Blog", path: "/blog/" }, { name: post.data.title, path }])],
+  }}
+  rhythm="flush"
+>
+  <PostArticle
+    post={postItem(post)}
+    url={url}
+    toc={tocFrom(headings)}
+    related={related.map(postItem)}
+    prev={link(older)}
+    next={link(newer)}
+    pagerLabels={{ previous: "Older", next: "Newer" }}
+  >
+    {
+      post.data.audio && (
+        <audio slot="before" controls preload="metadata" src={post.data.audio} class="mb-12 w-full">
+          <a href={post.data.audio}>Download audio</a>
+        </audio>
+      )
+    }
+    <Content />
+  </PostArticle>
+</Site>

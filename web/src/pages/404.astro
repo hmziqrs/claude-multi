@@ -1,20 +1,20 @@
 ---
-import Layout from '../layouts/ContentLayout.astro';
+import NotFoundPage from "#brand/blocks/content/not-found-page.astro";
+import Site from "#src/layouts/Site.astro";
 ---
-<Layout title="Page not found | claude-multi" description="The page you requested does not exist." noindex={true}>
-  <section class="relative z-10 pt-40 pb-20 px-6">
-    <div class="max-w-xl mx-auto text-center reveal">
-      <p class="text-7xl sm:text-8xl font-extrabold text-lime/30 leading-none select-none">404</p>
-      <h1 class="mt-6 text-3xl sm:text-4xl font-extrabold tracking-tight">Page not found</h1>
-      <p class="mt-4 text-text-dim leading-relaxed">
-        This URL doesn't point to anything. The page probably moved, or the link was wrong.
-      </p>
-      <div class="mt-8">
-        <a href="/" class="btn-primary inline-flex items-center gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          Back to home
-        </a>
-      </div>
-    </div>
-  </section>
-</Layout>
+
+<Site
+  head={{
+    title: "Page not found | claude-multi",
+    description: "The page you requested does not exist.",
+    robots: "noindex,nofollow",
+  }}
+>
+  <NotFoundPage
+    data={{
+      title: "Page not found",
+      lede: "This URL doesn't point to anything. The page probably moved, or the link was wrong.",
+      home: { label: "Back to home", href: "/" },
+    }}
+  />
+</Site>

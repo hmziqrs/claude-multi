@@ -1,0 +1,32 @@
+---
+import RichText from "#brand/blocks/content/rich-text.astro";
+import Section from "#brand/blocks/site/section.astro";
+import DataTable from "#brand/components/data-table.astro";
+
+const separate = [
+  ["settings.json", "Provider env vars with your API key, enabled plugins and MCP servers"],
+  [".claude.json", "Onboarding state, user ID and migration version"],
+  ["projects/", "Conversation history"],
+];
+const shared = [
+  ["auto", "Both directories are symlinked to ~/.claude/, so a change there shows up in the instance"],
+  ["half-manual", "Each plugin and skill is symlinked on its own. New installs stay out until you re-sync"],
+  ["full-manual", "Independent copies, no symlinks"],
+];
+---
+
+<Section id="features" title="One config directory per instance." rule>
+  <div class="grid gap-12 lg:grid-cols-2">
+    <div class="flex min-w-0 flex-col gap-4">
+      <h3 class="text-lg font-medium">Separate in every instance</h3>
+      <DataTable variant="lines" columns={["In ~/.claude-<name>/", "Holds"]} rows={separate} />
+    </div>
+    <div class="flex min-w-0 flex-col gap-4">
+      <h3 class="text-lg font-medium">Plugins and skills can be shared</h3>
+      <DataTable variant="lines" columns={["Sync mode", "plugins/ and skills/"]} rows={shared} />
+      <p class="text-sm text-muted-foreground">
+        <RichText text="MCP servers stay in each instance's `settings.json`. See [sync modes](/docs/usage/#sync-modes)." />
+      </p>
+    </div>
+  </div>
+</Section>

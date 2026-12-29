@@ -17,4 +17,4 @@ When you create an instance through the TUI, the Copy Options step can bring MCP
 
 MCP configs live in each instance's `settings.json` at `~/.claude-<name>/settings.json`, in the same format as Claude Code's native MCP config. If the instance has no `settings.json`, claude-multi writes a separate `mcp.json`.
 
-The [plugins and MCP guide](/docs/plugins-mcp/) covers setup details and edge cases. The implementation is in [src/config.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/config.ts).
+The [plugins and MCP guide](/docs/plugins-mcp/) covers setup details and edge cases. The implementation is in [src/config/](https://github.com/hmziqrs/claude-multi/tree/master/src/config).

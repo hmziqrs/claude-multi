@@ -1,0 +1,52 @@
+---
+import Section from "#brand/blocks/site/section.astro";
+import RichBlocks from "#brand/blocks/content/rich-blocks.astro";
+import CodeBlock from "#brand/components/code-block.astro";
+import { buildWrapperScript } from "@/wrapper";
+import { templateCount } from "#src/lib/templates";
+import { allProviders } from "#src/lib/content";
+
+const providers = await allProviders();
+const home = "/Users/you";
+const wrapper = buildWrapperScript(
+  { name: "glm", configDir: `${home}/.claude-glm`, binaryPath: `${home}/.local/bin/claude-glm` },
+  `${home}/.local/bin/claude`,
+).trim();
+const directories = [
+  "~/.claude/          claude",
+  "~/.claude-glm/      claude-glm",
+  "~/.claude-deepseek/ claude-deepseek",
+  "~/.claude-multi/    registry",
+].join("\n");
+---
+
+<Section id="why" title="Why a second provider breaks your setup." more={{ label: "How it works", href: "/docs/how-it-works/" }}>
+  <div class="grid gap-12 lg:grid-cols-2">
+    <RichBlocks
+      class="max-w-[46rem]"
+      blocks={[
+        [
+          "p",
+          "Claude Code keeps one config directory, `~/.claude`, for settings, MCP servers, plugins, skills and conversation history. Change the base URL for GLM and your Anthropic sessions follow it. Swap in a DeepSeek key and the old key is gone. Copy the directory by hand and you are maintaining two setups that drift.",
+        ],
+        [
+          "p",
+          "`claude-multi add glm` creates `~/.claude-glm/` with its own settings, API key and history. The `claude-glm` wrapper sets `CLAUDE_CONFIG_DIR` to that directory, then runs the official `claude` binary. Your `~/.claude` setup is left as it is.",
+        ],
+        [
+          "p",
+          `claude-multi is a free, MIT-licensed CLI with ${templateCount} templates for ${providers.length} providers. You might keep Claude on your main account, use GLM for a long refactor and send cheap batch work to DeepSeek.`,
+        ],
+      ]}
+    />
+    <div class="flex min-w-0 flex-col gap-4">
+      <CodeBlock
+        code={wrapper}
+        lang="bash"
+        label="~/.local/bin/claude-glm"
+        class="[&_pre]:whitespace-pre-wrap [&_pre]:[overflow-wrap:anywhere] max-sm:[&_pre]:text-xs"
+      />
+      <CodeBlock code={directories} lang="text" label="One directory per command" copy={false} />
+    </div>
+  </div>
+</Section>

@@ -169,4 +169,4 @@ The 0.14.1 template was current at the time. You did not need to add the `[1m]` 
 
 ---
 
-Provider reference with model mappings, endpoints, and plan notes: [/providers/](/providers/). Environment variable reference: [/docs/environment-variables/](/docs/environment-variables/). Template source: [src/templates.ts](https://github.com/hmziqrs/claude-multi/blob/master/src/templates.ts). For background on how the minimax template was originally added, see the [changelog](/changelog/).
+Provider reference with model mappings, endpoints, and plan notes: [/providers/](/providers/). Environment variable reference: [/docs/environment-variables/](/docs/environment-variables/). Template source: [src/templates/](https://github.com/hmziqrs/claude-multi/tree/master/src/templates). For background on how the minimax template was originally added, see the [changelog](/changelog/).

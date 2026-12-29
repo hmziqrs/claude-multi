@@ -17,7 +17,7 @@ A plugin can carry its own MCP server in a `.mcp.json` file. That server arrives
 
 Internal plugins live under `plugins/marketplaces/claude-plugins-official/plugins/`. External plugins live under `external_plugins/` in the same marketplace directory.
 
-```
+```text
 ~/.claude-deepseek/plugins/
 ├── installed_plugins.json
 └── marketplaces/
