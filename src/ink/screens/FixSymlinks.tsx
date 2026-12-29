@@ -48,12 +48,9 @@ const SymlinkResults: React.FC<{
 };
 
 export const FixSymlinks: React.FC<{ onBack: () => void }> = ({ onBack }) => {
-  const { instances, detectBrokenSymlinks, syncPluginsAndSkills, halfSyncPluginsAndSkills } =
-    useConfig();
+  const { instances, detectBrokenSymlinks, syncPluginsAndSkills, halfSyncPluginsAndSkills } = useConfig();
   const [step, setStep] = useState<Step>("select");
-  const [results, setResults] = useState<
-    { name: string; broken: string[]; all: string[]; fixed: boolean }[]
-  >([]);
+  const [results, setResults] = useState<{ name: string; broken: string[]; all: string[]; fixed: boolean }[]>([]);
   const { error, setError } = useMessage();
 
   useNavigation(() => {
@@ -123,11 +120,7 @@ export const FixSymlinks: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       {step === "select" && (
         <Box flexDirection="column" gap={1}>
           <Text>Select instances to fix:</Text>
-          <MultiSelect
-            options={instanceOptions}
-            visibleOptionCount={instanceOptions.length}
-            onSubmit={handleSelect}
-          />
+          <MultiSelect options={instanceOptions} visibleOptionCount={instanceOptions.length} onSubmit={handleSelect} />
         </Box>
       )}
 

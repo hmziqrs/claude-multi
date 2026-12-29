@@ -61,10 +61,7 @@ const DoctorResultScreen: React.FC<{
         <>
           {fixedCount > 0 && (
             <>
-              <StatusBar
-                message={`Fixed ${fixedCount} wrapper(s) to use global Claude binary`}
-                type="success"
-              />
+              <StatusBar message={`Fixed ${fixedCount} wrapper(s) to use global Claude binary`} type="success" />
               <Box marginTop={1}>
                 <Text dimColor>All instances now use the globally installed Claude binary.</Text>
               </Box>
@@ -103,8 +100,7 @@ const InstanceLine: React.FC<{ instances: { name: string }[] }> = ({ instances }
 
 export const App: React.FC = () => {
   const { exit } = useApp();
-  const { config, instances, loading, migrationStatus, instanceMigrationsPending, reload } =
-    useConfig();
+  const { config, instances, loading, migrationStatus, instanceMigrationsPending, reload } = useConfig();
   const { issues, dismiss, dismissAll, retry } = useHealthCheck(
     instances,
     migrationStatus,
@@ -244,12 +240,8 @@ export const App: React.FC = () => {
         ]
       : []),
     { label: "🩺 Doctor check", value: "doctor-check" },
-    ...(hasVersionIssues
-      ? [{ label: "🔧 Fix wrappers (3rd-party API)", value: "doctor-fix" }]
-      : []),
-    ...(instanceMigrationsPending
-      ? [{ label: "⬆️  Run instance migrations", value: "doctor-migrate" }]
-      : []),
+    ...(hasVersionIssues ? [{ label: "🔧 Fix wrappers (3rd-party API)", value: "doctor-fix" }] : []),
+    ...(instanceMigrationsPending ? [{ label: "⬆️  Run instance migrations", value: "doctor-migrate" }] : []),
     { label: "📦 Check for updates", value: "update" },
     { label: "🚪 Exit", value: "exit" },
   ];

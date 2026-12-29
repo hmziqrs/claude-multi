@@ -1,0 +1,38 @@
+{
+  "name": "claude-multi-web",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "imports": {
+    "#brand/*": "@hmziqrs/brand-astro/*",
+    "#src/*": "./src/*",
+    "#root/*": "./*"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4420",
+    "build": "astro build",
+    "preview": "astro preview --port 4420",
+    "typecheck": "astro sync && bun check --no-script --runExternalCode",
+    "brand:check": "bunx --bun hmziq-brand check",
+    "brand:check:source": "bunx --bun hmziq-brand check --no-html",
+    "doctor": "bunx --bun hmziq-brand doctor",
+    "indexnow": "bun indexnow.ts"
+  },
+  "dependencies": {
+    "@hmziqrs/brand-astro": "0.7.0",
+    "@hmziqrs/brand-core": "0.7.0",
+    "@lucide/astro": "^1.48.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@hmziqrs/brand-check": "0.7.0",
+    "@inlang/paraglide-js": "3.5.1",
+    "@resvg/resvg-js": "2.6.2",
+    "pagefind": "^1.6.0",
+    "playwright": "^1.66.1",
+    "typescript": "npm:tsrs@7.1.0"
+  }
+}

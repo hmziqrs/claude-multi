@@ -70,11 +70,7 @@ const SyncModeAction: React.FC<{
       {showOptions && actionOptions.length > 1 && (
         <>
           <Text>What would you like to do?</Text>
-          <Select
-            options={actionOptions}
-            visibleOptionCount={actionOptions.length}
-            onChange={onAction}
-          />
+          <Select options={actionOptions} visibleOptionCount={actionOptions.length} onChange={onAction} />
         </>
       )}
     </Box>
@@ -211,11 +207,7 @@ export const ToggleAutoSync: React.FC<{ onBack: () => void }> = ({ onBack }) => 
       {step === "select" && (
         <Box flexDirection="column" gap={1}>
           <Text>Select an instance:</Text>
-          <Select
-            options={instanceOptions}
-            visibleOptionCount={instanceOptions.length}
-            onChange={handleSelect}
-          />
+          <Select options={instanceOptions} visibleOptionCount={instanceOptions.length} onChange={handleSelect} />
         </Box>
       )}
 

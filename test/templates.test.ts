@@ -169,16 +169,12 @@ describe("Provider detection", () => {
 
       const base = getProviderTemplate("mimo-token-ultraspeed")!;
       const sgp = resolveRegionTemplate(base, "sgp");
-      expect(sgp.settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(sgp.settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(sgp.settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro-ultraspeed[1m]");
       expect(sgp.warning).toBe(base.warning);
 
       const ams = resolveRegionTemplate(base, "ams");
-      expect(ams.settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-ams.xiaomimimo.com/anthropic",
-      );
+      expect(ams.settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-ams.xiaomimimo.com/anthropic");
 
       expect(() => resolveRegionTemplate(base, "unknown")).toThrow(
         "Unknown region 'unknown' for mimo-token-ultraspeed",
@@ -277,9 +273,7 @@ describe("Provider detection", () => {
       for (const template of getAvailableProviders()) {
         const env = template.settings.env;
         expect(env.ANTHROPIC_DEFAULT_FABLE_MODEL, template.name).toBe(
-          template.name === "openrouter"
-            ? "~anthropic/claude-fable-latest[1m]"
-            : env.ANTHROPIC_MODEL,
+          template.name === "openrouter" ? "~anthropic/claude-fable-latest[1m]" : env.ANTHROPIC_MODEL,
         );
         expect(env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT, template.name).toBe(
           effortProviders.has(template.name) ? "1" : undefined,
@@ -319,10 +313,7 @@ describe("Provider detection", () => {
       expect(applied.env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
 
       const settingsFile = join(testDir, "settings.json");
-      writeFileSync(
-        settingsFile,
-        JSON.stringify({ ...applied, env: { ...applied.env, ANTHROPIC_MODEL: "k3" } }),
-      );
+      writeFileSync(settingsFile, JSON.stringify({ ...applied, env: { ...applied.env, ANTHROPIC_MODEL: "k3" } }));
       expect(needsProviderTemplateSync(testDir)).toBe(true);
       syncProviderEnvToSettings(testDir);
 
@@ -394,21 +385,15 @@ describe("Provider detection", () => {
     });
 
     test("detects MiMo Token Plan CN region", () => {
-      expect(getProviderByBaseUrl("https://token-plan-cn.xiaomimimo.com/anthropic")).toBe(
-        "mimo-token",
-      );
+      expect(getProviderByBaseUrl("https://token-plan-cn.xiaomimimo.com/anthropic")).toBe("mimo-token");
     });
 
     test("detects MiMo Token Plan SGP region", () => {
-      expect(getProviderByBaseUrl("https://token-plan-sgp.xiaomimimo.com/anthropic")).toBe(
-        "mimo-token",
-      );
+      expect(getProviderByBaseUrl("https://token-plan-sgp.xiaomimimo.com/anthropic")).toBe("mimo-token");
     });
 
     test("detects MiMo Token Plan AMS region", () => {
-      expect(getProviderByBaseUrl("https://token-plan-ams.xiaomimimo.com/anthropic")).toBe(
-        "mimo-token",
-      );
+      expect(getProviderByBaseUrl("https://token-plan-ams.xiaomimimo.com/anthropic")).toBe("mimo-token");
     });
 
     test("detects Kimi by base URL", () => {
@@ -416,15 +401,11 @@ describe("Provider detection", () => {
     });
 
     test("detects Qwen by base URL", () => {
-      expect(getProviderByBaseUrl("https://dashscope-intl.aliyuncs.com/apps/anthropic")).toBe(
-        "qwen",
-      );
+      expect(getProviderByBaseUrl("https://dashscope-intl.aliyuncs.com/apps/anthropic")).toBe("qwen");
     });
 
     test("detects Qwen Coding Plan by base URL", () => {
-      expect(
-        getProviderByBaseUrl("https://coding-intl.dashscope.aliyuncs.com/apps/anthropic"),
-      ).toBe("qwen-coding");
+      expect(getProviderByBaseUrl("https://coding-intl.dashscope.aliyuncs.com/apps/anthropic")).toBe("qwen-coding");
     });
 
     test("returns null for unrecognized URL", () => {
@@ -628,27 +609,19 @@ describe("Provider detection", () => {
     });
 
     test("detects sgp region", () => {
-      expect(detectRegionFromBaseUrl("https://token-plan-sgp.xiaomimimo.com/anthropic")).toBe(
-        "sgp",
-      );
+      expect(detectRegionFromBaseUrl("https://token-plan-sgp.xiaomimimo.com/anthropic")).toBe("sgp");
     });
 
     test("detects ams region", () => {
-      expect(detectRegionFromBaseUrl("https://token-plan-ams.xiaomimimo.com/anthropic")).toBe(
-        "ams",
-      );
+      expect(detectRegionFromBaseUrl("https://token-plan-ams.xiaomimimo.com/anthropic")).toBe("ams");
     });
 
     test("handles trailing slash", () => {
-      expect(detectRegionFromBaseUrl("https://token-plan-sgp.xiaomimimo.com/anthropic/")).toBe(
-        "sgp",
-      );
+      expect(detectRegionFromBaseUrl("https://token-plan-sgp.xiaomimimo.com/anthropic/")).toBe("sgp");
     });
 
     test("returns null for unknown region code", () => {
-      expect(
-        detectRegionFromBaseUrl("https://token-plan-evil.xiaomimimo.com/anthropic"),
-      ).toBeNull();
+      expect(detectRegionFromBaseUrl("https://token-plan-evil.xiaomimimo.com/anthropic")).toBeNull();
     });
 
     test("returns null for non-mimo-token URL", () => {

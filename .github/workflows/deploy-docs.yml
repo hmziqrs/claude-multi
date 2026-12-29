@@ -4,13 +4,13 @@ on:
   push:
     branches: [master]
     paths:
-      - 'web/**'
-      - 'public/**'
-      - 'scripts/indexnow.ts'
-      - 'astro.config.mjs'
-      - 'package.json'
-      - 'CHANGELOG.md'
-      - '.github/workflows/deploy-docs.yml'
+      - "web/**"
+      - "public/**"
+      - "scripts/indexnow.ts"
+      - "astro.config.mjs"
+      - "package.json"
+      - "CHANGELOG.md"
+      - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
 
 jobs:

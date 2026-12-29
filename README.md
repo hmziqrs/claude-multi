@@ -15,6 +15,7 @@
 </p>
 
 ---
+
 </div>
 
 ## Demo
@@ -75,28 +76,28 @@ Full documentation: **https://claude-multi.hmziq.xyz**
 
 ## Providers
 
-| Provider | Endpoint | Template name |
-|---|---|---|
-| GLM Coding Plan | `api.z.ai` | `glm` |
-| MiniMax | `api.minimax.io` | `minimax` |
-| MiniMax (Highspeed) | `api.minimax.io` | `minimax-highspeed` |
-| DeepSeek | `api.deepseek.com` | `deepseek` |
-| Xiaomi MiMo | `api.xiaomimimo.com` | `mimo` |
-| Xiaomi MiMo (Ultraspeed) | `api.xiaomimimo.com` | `mimo-ultraspeed` |
-| Xiaomi MiMo (Token Plan) | `token-plan-cn.xiaomimimo.com` | `mimo-token` |
-| Xiaomi MiMo (Token Plan Ultraspeed) | `token-plan-cn.xiaomimimo.com` | `mimo-token-ultraspeed` |
-| Moonshot Kimi | `api.moonshot.ai` | `kimi` |
-| Moonshot Kimi (Highspeed) | `api.moonshot.ai` | `kimi-highspeed` |
-| Alibaba Qwen | `dashscope-intl.aliyuncs.com` | `qwen` |
-| Alibaba Qwen Coding Plan | `coding-intl.dashscope.aliyuncs.com` | `qwen-coding` |
-| Qwen Token Plan (Alibaba) | `token-plan.ap-southeast-1.maas.aliyuncs.com` | `qwen-token` |
-| Kimi Code (membership) | `api.kimi.ai` | `kimi-code` |
-| StepFun Step Plan | `api.stepfun.ai` | `stepfun` |
-| BytePlus ModelArk Agent Plan | `ark.ap-southeast.bytepluses.com` | `byteplus` |
-| OpenCode Go | `opencode.ai` | `opencode-go` |
-| OpenRouter | `openrouter.ai` | `openrouter` |
-| Ollama Cloud | `ollama.com` | `ollama-cloud` |
-| Meituan LongCat | `api.longcat.chat` | `longcat` |
+| Provider                            | Endpoint                                      | Template name           |
+| ----------------------------------- | --------------------------------------------- | ----------------------- |
+| GLM Coding Plan                     | `api.z.ai`                                    | `glm`                   |
+| MiniMax                             | `api.minimax.io`                              | `minimax`               |
+| MiniMax (Highspeed)                 | `api.minimax.io`                              | `minimax-highspeed`     |
+| DeepSeek                            | `api.deepseek.com`                            | `deepseek`              |
+| Xiaomi MiMo                         | `api.xiaomimimo.com`                          | `mimo`                  |
+| Xiaomi MiMo (Ultraspeed)            | `api.xiaomimimo.com`                          | `mimo-ultraspeed`       |
+| Xiaomi MiMo (Token Plan)            | `token-plan-cn.xiaomimimo.com`                | `mimo-token`            |
+| Xiaomi MiMo (Token Plan Ultraspeed) | `token-plan-cn.xiaomimimo.com`                | `mimo-token-ultraspeed` |
+| Moonshot Kimi                       | `api.moonshot.ai`                             | `kimi`                  |
+| Moonshot Kimi (Highspeed)           | `api.moonshot.ai`                             | `kimi-highspeed`        |
+| Alibaba Qwen                        | `dashscope-intl.aliyuncs.com`                 | `qwen`                  |
+| Alibaba Qwen Coding Plan            | `coding-intl.dashscope.aliyuncs.com`          | `qwen-coding`           |
+| Qwen Token Plan (Alibaba)           | `token-plan.ap-southeast-1.maas.aliyuncs.com` | `qwen-token`            |
+| Kimi Code (membership)              | `api.kimi.ai`                                 | `kimi-code`             |
+| StepFun Step Plan                   | `api.stepfun.ai`                              | `stepfun`               |
+| BytePlus ModelArk Agent Plan        | `ark.ap-southeast.bytepluses.com`             | `byteplus`              |
+| OpenCode Go                         | `opencode.ai`                                 | `opencode-go`           |
+| OpenRouter                          | `openrouter.ai`                               | `openrouter`            |
+| Ollama Cloud                        | `ollama.com`                                  | `ollama-cloud`          |
+| Meituan LongCat                     | `api.longcat.chat`                            | `longcat`               |
 
 Templates write `ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL`, and related env vars into `~/.claude-<name>/settings.json`. Every template except `openrouter` maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model, and the templates that set an effort level also set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Provider sync keeps values you changed yourself and restores model slots to the current template.
 

@@ -20,11 +20,7 @@ export function getClaudeMultiVersion(): string {
   if (cachedVersion) return cachedVersion;
   const pkgPath = join(dirname(fileURLToPath(import.meta.url)), "..", "package.json");
   const pkg = JSON.parse(readFileSync(pkgPath, "utf-8")) as unknown;
-  if (
-    typeof pkg !== "object" ||
-    pkg === null ||
-    typeof (pkg as { version?: unknown }).version !== "string"
-  ) {
+  if (typeof pkg !== "object" || pkg === null || typeof (pkg as { version?: unknown }).version !== "string") {
     throw new ClaudeMultiError(ErrorCode.CONFIG_CORRUPTED, "Could not read package version");
   }
   cachedVersion = (pkg as { version: string }).version;
@@ -50,9 +46,7 @@ export async function checkForClaudeMultiUpdates(): Promise<ClaudeMultiUpdateInf
     const current = getClaudeMultiVersion();
     const latest = await getLatestClaudeMultiVersion();
     const updateAvailable =
-      semver.valid(latest) !== null && semver.valid(current) !== null
-        ? semver.gt(latest, current)
-        : current !== latest;
+      semver.valid(latest) !== null && semver.valid(current) !== null ? semver.gt(latest, current) : current !== latest;
     return {
       current,
       latest,
@@ -81,11 +75,7 @@ export function upgradeClaudeMulti(): void {
   }
 }
 
-function runClaude(
-  claudePath: string,
-  args: string[],
-  stdio: "pipe" | "inherit",
-): SpawnSyncReturns<string> {
+function runClaude(claudePath: string, args: string[], stdio: "pipe" | "inherit"): SpawnSyncReturns<string> {
   if (process.platform === "win32") {
     // why: Windows cannot spawn .cmd shims directly without a shell.
     return spawnSync(`"${claudePath}"`, args, { shell: true, stdio, encoding: "utf-8" });

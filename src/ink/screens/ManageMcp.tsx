@@ -52,16 +52,11 @@ const McpSourceDetails: React.FC<{
             <Text bold color="cyan">
               {src.name}
             </Text>
-            {src.source === "plugin" ? (
-              <Text dimColor>[{src.pluginName}]</Text>
-            ) : (
-              <Text dimColor>[custom]</Text>
-            )}
+            {src.source === "plugin" ? <Text dimColor>[{src.pluginName}]</Text> : <Text dimColor>[custom]</Text>}
             {action === McpAction.Verify &&
               (src.config.type === McpServerType.Stdio && !src.config.command ? (
                 <Text color="yellow">⚠</Text>
-              ) : (src.config.type === McpServerType.Http ||
-                  src.config.type === McpServerType.Sse) &&
+              ) : (src.config.type === McpServerType.Http || src.config.type === McpServerType.Sse) &&
                 !src.config.url ? (
                 <Text color="yellow">⚠</Text>
               ) : (
@@ -368,27 +363,19 @@ export const ManageMcp: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         </Box>
       )}
 
-      {step === "select" && (
-        <InstanceSelectMenu instances={instances} onSelect={handleInstanceSelect} />
-      )}
+      {step === "select" && <InstanceSelectMenu instances={instances} onSelect={handleInstanceSelect} />}
 
       {step === "details" && <McpSourceDetails sources={mcpSources} action={action} />}
 
       {step === "select-source" && (
-        <InstanceSelectMenu
-          instances={instances}
-          label="Source instance:"
-          onSelect={handleSourceSelect}
-        />
+        <InstanceSelectMenu instances={instances} label="Source instance:" onSelect={handleSourceSelect} />
       )}
 
       {step === "select-target" && sourceInstance && (
         <Box flexDirection="column" gap={1}>
           <Text>Target instance:</Text>
           <Select
-            options={instances.flatMap((i) =>
-              i.name !== sourceInstance ? [{ label: i.name, value: i.name }] : [],
-            )}
+            options={instances.flatMap((i) => (i.name !== sourceInstance ? [{ label: i.name, value: i.name }] : []))}
             visibleOptionCount={instances.length - 1}
             onChange={handleTargetSelect}
           />
@@ -405,9 +392,7 @@ export const ManageMcp: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       {step === "add-config" && (
         <Box flexDirection="column" gap={1}>
           <Text>Enter JSON config for '{customName}':</Text>
-          <Text dimColor>
-            Example: {'{ "type": "stdio", "command": "npx", "args": ["-y", "my-server"] }'}
-          </Text>
+          <Text dimColor>Example: {'{ "type": "stdio", "command": "npx", "args": ["-y", "my-server"] }'}</Text>
           <TextInput
             placeholder='{"type":"stdio","command":"npx","args":["-y","pkg"]}'
             onSubmit={handleAddConfigSubmit}

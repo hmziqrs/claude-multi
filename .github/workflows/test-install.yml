@@ -5,10 +5,10 @@ on:
   pull_request:
     branches: [master]
     paths:
-      - 'bin/**'
-      - 'src/**'
-      - 'package.json'
-      - '.github/workflows/test-install.yml'
+      - "bin/**"
+      - "src/**"
+      - "package.json"
+      - ".github/workflows/test-install.yml"
 
 jobs:
   # ─────────────────────────────────────────────
@@ -93,7 +93,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -125,7 +125,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -201,7 +201,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -232,7 +232,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -288,7 +288,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:

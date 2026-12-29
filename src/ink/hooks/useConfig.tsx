@@ -95,8 +95,7 @@ export function useConfig() {
   const removeInstance = useCallback(
     async (name: string) => {
       const instance = await getInstanceFromConfig(name);
-      if (!instance)
-        throw new ClaudeMultiError(ErrorCode.INSTANCE_NOT_FOUND, `Instance '${name}' not found`);
+      if (!instance) throw new ClaudeMultiError(ErrorCode.INSTANCE_NOT_FOUND, `Instance '${name}' not found`);
       await removeInstanceFromConfig(name);
       removeWrapper(instance.binaryPath);
       await reload();

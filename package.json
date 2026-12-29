@@ -11,29 +11,6 @@
     "build/cli.js",
     "CHANGELOG.md"
   ],
-  "scripts": {
-    "build": "bun build src/cli.ts --outdir build --target node --format esm",
-    "dev": "bun run src/cli.ts",
-    "test": "bun test",
-    "prepack": "bun run build",
-    "test:binary": "./bin/claude-multi.js",
-    "install:global": "bun link",
-    "docs:dev": "astro dev",
-    "docs:build": "astro build",
-    "docs:preview": "astro preview",
-    "docs:typecheck": "astro check",
-    "indexnow": "bun run scripts/indexnow.ts",
-    "ci:docs:deploy": "gh workflow run deploy-docs.yml",
-    "ci:publish": "gh workflow run publish.yml -f version=$(node -p \"require('./package.json').version\")",
-    "ci:test-install": "gh workflow run test-install.yml",
-    "tts-server": "bash scripts/start-tts-server.sh",
-    "generate-audio": "bun run scripts/generate-audio.ts",
-    "typecheck": "tsc --noEmit",
-    "lint": "vp lint",
-    "lint:fix": "vp lint --fix",
-    "format": "vp fmt src web scripts test '!web/content/**'",
-    "format:check": "vp fmt src web scripts test '!web/content/**' --check"
-  },
   "keywords": [
     "claude",
     "claude-code",
@@ -59,34 +36,50 @@
   "bugs": {
     "url": "https://github.com/hmziqrs/claude-multi/issues"
   },
+  "packageManager": "bun@1.5.0",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "build": "bun build src/cli.ts --outdir build --target node --format esm",
+    "dev": "bun run src/cli.ts",
+    "dev:web": "bun run --filter claude-multi-web dev",
+    "build:web": "bun run --filter claude-multi-web build",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "lint": "bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
+    "typecheck": "bun run --parallel typecheck:cli typecheck:web",
+    "typecheck:cli": "bun check --no-script -p tsconfig.json",
+    "typecheck:web": "bun run --filter claude-multi-web typecheck",
+    "test": "bun test --parallel",
+    "brand:check": "bunx --bun hmziq-brand check && bun run --filter claude-multi-web brand:check",
+    "brand:check:source": "bunx --bun hmziq-brand check --no-html && bun run --filter claude-multi-web brand:check:source",
+    "doctor": "bun run --filter claude-multi-web doctor",
+    "prepack": "bun run build"
+  },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.7",
-    "@astrojs/starlight": "^0.43.2",
-    "@iconify-json/lucide": "^1.2.165",
-    "@iconify-json/simple-icons": "^1.2.106",
+    "@hmziqrs/brand-check": "0.7.0",
     "@inkjs/ui": "^2.0.0",
-    "@tailwindcss/vite": "^4.3.5",
+    "@types/bun": "^1.5.0",
     "@types/node": "^22.0.0",
     "@types/prompts": "^2.4.9",
     "@types/react": "^19.3.3",
     "@types/semver": "^7.8.0",
-    "astro": "^7.5.0",
-    "astro-icon": "^1.2.0",
-    "bun-types": "^1.4.5",
     "chalk": "^6.0.1",
     "commander": "^15.1.0",
     "ink": "^8.0.0",
     "ink-testing-library": "^4.0.0",
-    "playwright": "^1.66.0",
     "prompts": "^2.4.2",
     "react": "^19.3.1",
     "semver": "^7.8.6",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "vite-plus": "1.10.0"
+    "typescript": "npm:tsrs@7.1.0"
   },
+  "overrides": {
+    "typescript": "npm:tsrs@7.1.0"
+  },
+  "trustedDependencies": [
+    "sharp"
+  ],
   "engines": {
     "node": ">=22.0.0",
     "bun": ">=1.0.0"

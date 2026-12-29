@@ -14,12 +14,7 @@ import { formatPluginLabel } from "@/ink/util/format";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { CopyOption, PluginCategory, SyncMode, type SyncMode as SyncModeType } from "@/constants";
-import {
-  providerHasRegions,
-  resolveRegionTemplate,
-  getProviderRegions,
-  getApiKeyPlaceholder,
-} from "@/templates";
+import { providerHasRegions, resolveRegionTemplate, getProviderRegions, getApiKeyPlaceholder } from "@/templates";
 
 const AddResult: React.FC<{ name: string; binaryPath: string; configDir: string }> = ({
   name,
@@ -30,9 +25,7 @@ const AddResult: React.FC<{ name: string; binaryPath: string; configDir: string 
   const showPaths = useFadeIn(200);
   return (
     <Box flexDirection="column" gap={1}>
-      {showStatus && (
-        <StatusBar message={`Instance '${name}' created successfully!`} type="success" />
-      )}
+      {showStatus && <StatusBar message={`Instance '${name}' created successfully!`} type="success" />}
       {showPaths && (
         <Box marginLeft={2} flexDirection="column">
           <Box gap={1}>
@@ -241,14 +234,8 @@ const ProviderSelectStep: React.FC<{
 }> = ({ providerOptions, onSelect }) => (
   <Box flexDirection="column" gap={1}>
     <Text>Select a provider:</Text>
-    {providerOptions.length > 6 && (
-      <Text dimColor>Use ↑↓ to scroll ({providerOptions.length} options)</Text>
-    )}
-    <Select
-      options={providerOptions}
-      visibleOptionCount={Math.min(providerOptions.length, 6)}
-      onChange={onSelect}
-    />
+    {providerOptions.length > 6 && <Text dimColor>Use ↑↓ to scroll ({providerOptions.length} options)</Text>}
+    <Select options={providerOptions} visibleOptionCount={Math.min(providerOptions.length, 6)} onChange={onSelect} />
   </Box>
 );
 
@@ -371,10 +358,7 @@ const SyncModeStep: React.FC<{
   );
 };
 
-export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }> = ({
-  onBack,
-  initialName,
-}) => {
+export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }> = ({ onBack, initialName }) => {
   const { exit } = useApp();
   const cfg = useConfig();
 
@@ -513,9 +497,7 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
           autoSync: sync === SyncMode.Auto,
           syncMode: sync,
           createdWithVersion: getClaudeMultiVersion(),
-          ...(state.useProvider && state.selectedProvider
-            ? { providerTemplate: state.selectedProvider }
-            : {}),
+          ...(state.useProvider && state.selectedProvider ? { providerTemplate: state.selectedProvider } : {}),
           ...(state.selectedRegion &&
           state.useProvider &&
           state.selectedProvider &&
@@ -657,9 +639,7 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
 
       {state.error && <StatusBar message={state.error} type="error" />}
 
-      {state.step === Step.Name && (
-        <NameStep state={state} dispatch={dispatch} onSubmit={handleNameSubmit} />
-      )}
+      {state.step === Step.Name && <NameStep state={state} dispatch={dispatch} onSubmit={handleNameSubmit} />}
 
       {state.step === Step.ProviderSelect && (
         <ProviderSelectStep
@@ -695,10 +675,7 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
       {state.step === Step.CopyOptions && !hasDefaultConfig && (
         <Box flexDirection="column" gap={1}>
           <Text dimColor>No default Claude config found. Starting fresh.</Text>
-          <ConfirmInput
-            onConfirm={() => doCreate(CopyOption.None, SyncMode.FullManual)}
-            onCancel={onBack}
-          />
+          <ConfirmInput onConfirm={() => doCreate(CopyOption.None, SyncMode.FullManual)} onCancel={onBack} />
         </Box>
       )}
 
@@ -706,11 +683,7 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
         <Box flexDirection="column" gap={1}>
           <Text>Found existing Claude config at ~/.claude</Text>
           <Text>What to copy?</Text>
-          <Select
-            options={copyOptions}
-            visibleOptionCount={copyOptions.length}
-            onChange={handleCopyOption}
-          />
+          <Select options={copyOptions} visibleOptionCount={copyOptions.length} onChange={handleCopyOption} />
         </Box>
       )}
 
@@ -727,11 +700,7 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
       {state.step === Step.Creating && <Text dimColor>Creating instance…</Text>}
 
       {state.step === Step.Done && state.result && (
-        <AddResult
-          name={state.name}
-          binaryPath={state.result.binaryPath}
-          configDir={state.result.configDir}
-        />
+        <AddResult name={state.name} binaryPath={state.result.binaryPath} configDir={state.result.configDir} />
       )}
 
       <Box marginTop={1}>

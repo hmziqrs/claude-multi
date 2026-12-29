@@ -99,14 +99,8 @@ function wrapperStatusLabel(status: WrapperMismatchStatus): string {
 
 export const ShowInstanceInfo: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { exit } = useApp();
-  const {
-    instances,
-    listInstancePlugins,
-    getInstanceMcpServers,
-    syncTemplateEnv,
-    regenerateWrapper,
-    toggleSyncMode,
-  } = useConfig();
+  const { instances, listInstancePlugins, getInstanceMcpServers, syncTemplateEnv, regenerateWrapper, toggleSyncMode } =
+    useConfig();
   const [step, setStep] = useState<Step>("select");
   const [selected, setSelected] = useState<(typeof instances)[0] | null>(null);
   const [infoData, setInfoData] = useState<InfoData>(EMPTY_INFO);
@@ -119,9 +113,7 @@ export const ShowInstanceInfo: React.FC<{ onBack: () => void }> = ({ onBack }) =
   } | null>(null);
   const [executing, setExecuting] = useState(false);
 
-  const liveSelected = selected
-    ? (instances.find((i) => i.name === selected.name) ?? selected)
-    : null;
+  const liveSelected = selected ? (instances.find((i) => i.name === selected.name) ?? selected) : null;
 
   const runDiagnostics = useCallback((inst: (typeof instances)[0]) => {
     const tmpl = detectTemplateMismatch(inst);
@@ -324,9 +316,7 @@ export const ShowInstanceInfo: React.FC<{ onBack: () => void }> = ({ onBack }) =
     <Box flexDirection="column" width="100" paddingX={2} paddingY={1}>
       <Header title="ℹ️ Instance Details" />
 
-      {step === "select" && (
-        <InstanceSelectMenu instances={instances} onSelect={handleInstanceSelect} />
-      )}
+      {step === "select" && <InstanceSelectMenu instances={instances} onSelect={handleInstanceSelect} />}
 
       {step === "info" && displayInstance && (
         <Box flexDirection="column" gap={0}>
@@ -339,11 +329,7 @@ export const ShowInstanceInfo: React.FC<{ onBack: () => void }> = ({ onBack }) =
           <Box marginLeft={2} flexDirection="column">
             <DetailRow label="Binary" value={displayInstance.binaryPath} delay={50} />
             <DetailRow label="Config" value={displayInstance.configDir} delay={100} />
-            <DetailRow
-              label="Created"
-              value={new Date(displayInstance.createdAt).toLocaleString()}
-              delay={150}
-            />
+            <DetailRow label="Created" value={new Date(displayInstance.createdAt).toLocaleString()} delay={150} />
             <DetailRow
               label="Sync mode"
               value={syncModeLabel(getSyncMode(displayInstance))}
@@ -357,11 +343,7 @@ export const ShowInstanceInfo: React.FC<{ onBack: () => void }> = ({ onBack }) =
                   ? "before version tracking"
                   : displayInstance.createdWithVersion
               }
-              color={
-                displayInstance.createdWithVersion === LEGACY_INSTANCE_VERSION
-                  ? "yellow"
-                  : undefined
-              }
+              color={displayInstance.createdWithVersion === LEGACY_INSTANCE_VERSION ? "yellow" : undefined}
               last={lastRow === "version"}
               delay={250}
             />
@@ -369,13 +351,7 @@ export const ShowInstanceInfo: React.FC<{ onBack: () => void }> = ({ onBack }) =
               <DetailRow
                 label="Provider"
                 value={providerName!}
-                color={
-                  templateStatus === "match"
-                    ? undefined
-                    : templateStatus === "mismatch"
-                      ? "yellow"
-                      : undefined
-                }
+                color={templateStatus === "match" ? undefined : templateStatus === "mismatch" ? "yellow" : undefined}
                 last={lastRow === "provider"}
                 delay={275}
               />
@@ -413,13 +389,7 @@ export const ShowInstanceInfo: React.FC<{ onBack: () => void }> = ({ onBack }) =
           </Box>
           {(() => {
             const actionOptions = buildActionOptions();
-            return (
-              <Select
-                options={actionOptions}
-                visibleOptionCount={actionOptions.length}
-                onChange={handleAction}
-              />
-            );
+            return <Select options={actionOptions} visibleOptionCount={actionOptions.length} onChange={handleAction} />;
           })()}
         </Box>
       )}

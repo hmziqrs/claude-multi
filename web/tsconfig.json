@@ -1,0 +1,18 @@
+{
+  "extends": ["astro/tsconfigs/strict", "@hmziqrs/brand-check/tsconfig.strict.json"],
+  "include": [".astro/types.d.ts", "src/**/*", "test/**/*", "*.ts"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "types": ["bun"],
+    "paths": {
+      "#src/*": ["./src/*"],
+      "#root/*": ["./*"]
+    }
+  },
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ]
+}

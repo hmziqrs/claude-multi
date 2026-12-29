@@ -2,12 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import {
-  getAuthEnvVar,
-  getAvailableProviders,
-  getProviderTemplate,
-  resolveRegionTemplate,
-} from "@/templates";
+import { getAuthEnvVar, getAvailableProviders, getProviderTemplate, resolveRegionTemplate } from "@/templates";
 
 const root = mkdtempSync(join(tmpdir(), "claude-multi-templates-"));
 const home = join(root, "home");
@@ -44,11 +39,9 @@ const cases = [
 beforeAll(() => {
   mkdirSync(home, { recursive: true });
   mkdirSync(join(root, "bin"), { recursive: true });
-  writeFileSync(
-    fakeClaude,
-    process.platform === "win32" ? "@echo off\r\nexit /b 0\r\n" : "#!/bin/sh\nexit 0\n",
-    { mode: 0o755 },
-  );
+  writeFileSync(fakeClaude, process.platform === "win32" ? "@echo off\r\nexit /b 0\r\n" : "#!/bin/sh\nexit 0\n", {
+    mode: 0o755,
+  });
 });
 
 afterAll(() => {
@@ -110,10 +103,7 @@ describe("provider template CLI smoke test", () => {
         new Response(proc.stderr).text(),
       ]);
 
-      expect(
-        exitCode,
-        `CLI failed for ${testCase.name}\nstdout:\n${stdout}\nstderr:\n${stderr}`,
-      ).toBe(0);
+      expect(exitCode, `CLI failed for ${testCase.name}\nstdout:\n${stdout}\nstderr:\n${stderr}`).toBe(0);
       expect(existsSync(join(configDir, "settings.json"))).toBe(true);
       expect(existsSync(binaryPath)).toBe(true);
 
@@ -127,8 +117,7 @@ describe("provider template CLI smoke test", () => {
         expect(stderr).not.toContain("High cost");
       }
 
-      const resolved =
-        "region" in testCase ? resolveRegionTemplate(template, testCase.region) : template;
+      const resolved = "region" in testCase ? resolveRegionTemplate(template, testCase.region) : template;
       const expected = resolved.settings.env;
 
       for (const [key, value] of Object.entries(expected)) {
@@ -150,9 +139,7 @@ describe("provider template CLI smoke test", () => {
       const wrapper = readFileSync(binaryPath, "utf-8");
       expect(wrapper).toContain(configDir);
 
-      const registry = JSON.parse(
-        readFileSync(join(home, ".claude-multi", "config.json"), "utf-8"),
-      ) as {
+      const registry = JSON.parse(readFileSync(join(home, ".claude-multi", "config.json"), "utf-8")) as {
         instances: Array<{ name: string; providerTemplate?: string; providerRegion?: string }>;
       };
       const instance = registry.instances.find((entry) => entry.name === testCase.name);

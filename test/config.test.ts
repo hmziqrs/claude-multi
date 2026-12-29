@@ -220,9 +220,7 @@ describe("unsyncPluginsAndSkills", () => {
 
       helper.assertExists(`${instanceConfigDir}/plugins/nested/nested-plugin.json`);
 
-      const content = await helper.readFile(
-        `${instanceConfigDir}/plugins/nested/nested-plugin.json`,
-      );
+      const content = await helper.readFile(`${instanceConfigDir}/plugins/nested/nested-plugin.json`);
       expect(JSON.parse(content)).toEqual({ name: "nested" });
     });
 
@@ -392,10 +390,7 @@ describe("copySettingsFromDefault", () => {
     it("should overwrite existing settings.json", async () => {
       await helper.createDirectory(instanceConfigDir);
 
-      await helper.createFile(
-        `${instanceConfigDir}/settings.json`,
-        JSON.stringify({ different: "content" }),
-      );
+      await helper.createFile(`${instanceConfigDir}/settings.json`, JSON.stringify({ different: "content" }));
 
       await copySettingsFromDefault(instanceConfigDir);
 
@@ -478,9 +473,7 @@ describe("copyAllFromDefault", () => {
 
       helper.assertExists(`${instanceConfigDir}/plugins/nested/nested-plugin.json`);
 
-      const content = await helper.readFile(
-        `${instanceConfigDir}/plugins/nested/nested-plugin.json`,
-      );
+      const content = await helper.readFile(`${instanceConfigDir}/plugins/nested/nested-plugin.json`);
       expect(JSON.parse(content)).toEqual({ name: "nested" });
     });
 
@@ -527,9 +520,7 @@ describe("copyAllFromDefault", () => {
 
       helper.assertExists(`${instanceConfigDir}/plugins/nested/nested-plugin.json`);
 
-      const content = await helper.readFile(
-        `${instanceConfigDir}/plugins/nested/nested-plugin.json`,
-      );
+      const content = await helper.readFile(`${instanceConfigDir}/plugins/nested/nested-plugin.json`);
       expect(JSON.parse(content)).toEqual({ name: "nested" });
     });
 

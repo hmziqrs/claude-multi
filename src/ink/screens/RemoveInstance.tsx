@@ -115,10 +115,7 @@ export const RemoveInstance: React.FC<{ onBack: () => void }> = ({ onBack }) => 
 
     try {
       setRemovedConfig(selected.configDir);
-      const [{ removeInstance }, { removeWrapper }] = await Promise.all([
-        import("@/config"),
-        import("@/wrapper"),
-      ]);
+      const [{ removeInstance }, { removeWrapper }] = await Promise.all([import("@/config"), import("@/wrapper")]);
       const instance = await removeInstance(selected.name);
       if (instance) removeWrapper(instance.binaryPath);
       await reload();
@@ -138,11 +135,7 @@ export const RemoveInstance: React.FC<{ onBack: () => void }> = ({ onBack }) => 
       {step === "select" && (
         <Box flexDirection="column" gap={1}>
           <Text>Select an instance to remove:</Text>
-          <Select
-            options={instanceOptions}
-            visibleOptionCount={instanceOptions.length}
-            onChange={handleSelect}
-          />
+          <Select options={instanceOptions} visibleOptionCount={instanceOptions.length} onChange={handleSelect} />
         </Box>
       )}
 

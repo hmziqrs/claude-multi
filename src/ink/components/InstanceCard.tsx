@@ -28,27 +28,18 @@ function syncModeColor(mode: SyncModeType): string {
   }
 }
 
-export const InstanceCard: React.FC<{ instance: Instance; index?: number }> = ({
-  instance,
-  index = 0,
-}) => {
+export const InstanceCard: React.FC<{ instance: Instance; index?: number }> = ({ instance, index = 0 }) => {
   const mode = getSyncMode(instance);
   const visible = useFadeIn(index * 60 + 50);
   const pulse = usePulse(
-    mode === SyncMode.Auto
-      ? ["●", "◉", "●"]
-      : mode === SyncMode.HalfManual
-        ? ["◐", "◑", "◐"]
-        : ["○", "◌", "○"],
+    mode === SyncMode.Auto ? ["●", "◉", "●"] : mode === SyncMode.HalfManual ? ["◐", "◑", "◐"] : ["○", "◌", "○"],
     800,
   );
 
   if (!visible) return null;
 
   const verLabel =
-    instance.createdWithVersion === LEGACY_INSTANCE_VERSION
-      ? "before version tracking"
-      : instance.createdWithVersion;
+    instance.createdWithVersion === LEGACY_INSTANCE_VERSION ? "before version tracking" : instance.createdWithVersion;
 
   return (
     <Box flexDirection="column" marginTop={0} marginBottom={0}>

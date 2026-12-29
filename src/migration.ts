@@ -30,8 +30,7 @@ export interface InstanceMigration {
 const INSTANCE_MIGRATIONS: InstanceMigration[] = [
   {
     version: "0.6.2",
-    description:
-      "Regenerate wrappers and update stale .claude.json for current claude-multi behavior",
+    description: "Regenerate wrappers and update stale .claude.json for current claude-multi behavior",
     // eslint-disable-next-line @react-doctor/require-await
     migrate: (instance) => {
       const currentVersion = getClaudeMultiVersion();
@@ -254,9 +253,7 @@ export function needsInstanceMigration(config: Config): boolean {
   if (!storedCoerced) return INSTANCE_MIGRATIONS.length > 0 || providerTemplateDrift;
   return (
     providerTemplateDrift ||
-    INSTANCE_MIGRATIONS.some(
-      (m) => semver.gt(m.version, storedCoerced) && semver.lte(m.version, current),
-    )
+    INSTANCE_MIGRATIONS.some((m) => semver.gt(m.version, storedCoerced) && semver.lte(m.version, current))
   );
 }
 
@@ -307,8 +304,7 @@ export async function runInstanceMigrations(config: Config): Promise<Config> {
           tunablePolicy: "overwrite-legacy-defaults",
         });
         if (result.region) instance.providerRegion = result.region;
-        if (!instance.providerTemplate && result.providerName)
-          instance.providerTemplate = result.providerName;
+        if (!instance.providerTemplate && result.providerName) instance.providerTemplate = result.providerName;
       } catch (err: unknown) {
         console.warn(
           `[migration] Failed to refresh provider env for '${instance.name}': ${err instanceof Error ? err.message : String(err)}`,

@@ -104,8 +104,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   deepseek: {
     name: "deepseek",
     displayName: "DeepSeek",
-    description:
-      "DeepSeek-V4.1-Flash for main work and subagents, with V4-Pro available as a custom model option",
+    description: "DeepSeek-V4.1-Flash for main work and subagents, with V4-Pro available as a custom model option",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -175,8 +174,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   "mimo-token": {
     name: "mimo-token",
     displayName: "Xiaomi MiMo (Token Plan)",
-    description:
-      "MiMo-V2.6-Pro and MiMo-V2.6-Flash via the Xiaomi Token Plan, with CN, SG, and EU regional endpoints",
+    description: "MiMo-V2.6-Pro and MiMo-V2.6-Flash via the Xiaomi Token Plan, with CN, SG, and EU regional endpoints",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -221,8 +219,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   kimi: {
     name: "kimi",
     displayName: "Moonshot Kimi",
-    description:
-      "Kimi K3.1 Pro via moonshot.ai, pay-per-token with a 1M context window and standard-speed inference",
+    description: "Kimi K3.1 Pro via moonshot.ai, pay-per-token with a 1M context window and standard-speed inference",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -275,8 +272,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   qwen: {
     name: "qwen",
     displayName: "Qwen (Alibaba)",
-    description:
-      "Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash via Alibaba DashScope, pay-per-token API",
+    description: "Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash via Alibaba DashScope, pay-per-token API",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -324,8 +320,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   "qwen-token": {
     name: "qwen-token",
     displayName: "Qwen Token Plan (Alibaba)",
-    description:
-      "Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash via the Alibaba Token Plan, a monthly credit subscription",
+    description: "Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash via the Alibaba Token Plan, a monthly credit subscription",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -375,8 +370,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   stepfun: {
     name: "stepfun",
     displayName: "StepFun Step Plan",
-    description:
-      "Step 5 via the StepFun Step Plan, a monthly credit subscription with a 1M context window",
+    description: "Step 5 via the StepFun Step Plan, a monthly credit subscription with a 1M context window",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -446,8 +440,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   openrouter: {
     name: "openrouter",
     displayName: "OpenRouter",
-    description:
-      "The latest Claude Fable, Opus, Sonnet, and Haiku models via OpenRouter, pay-per-token with one key",
+    description: "The latest Claude Fable, Opus, Sonnet, and Haiku models via OpenRouter, pay-per-token with one key",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -468,8 +461,7 @@ const PROVIDER_TEMPLATES: Record<string, ProviderTemplate> = {
   "ollama-cloud": {
     name: "ollama-cloud",
     displayName: "Ollama Cloud",
-    description:
-      "GLM-5.4 and GLM-5.3-Flash via Ollama Cloud, pay-per-token or with monthly usage credits",
+    description: "GLM-5.4 and GLM-5.3-Flash via Ollama Cloud, pay-per-token or with monthly usage credits",
     settings: {
       env: {
         ANTHROPIC_AUTH_TOKEN: "",
@@ -571,10 +563,7 @@ export function detectRegionFromBaseUrl(baseUrl: string): string | null {
   return null;
 }
 
-export function resolveRegionTemplate(
-  template: ProviderTemplate,
-  region: string,
-): ProviderTemplate {
+export function resolveRegionTemplate(template: ProviderTemplate, region: string): ProviderTemplate {
   if (!providerHasRegions(template.name)) {
     return template;
   }
@@ -608,10 +597,7 @@ function withoutTrailingSlash(url: string): string {
   return url.endsWith("/") ? url.slice(0, -1) : url;
 }
 
-export function applyProviderTemplate(
-  template: ProviderTemplate,
-  apiKey: string,
-): Record<string, unknown> {
+export function applyProviderTemplate(template: ProviderTemplate, apiKey: string): Record<string, unknown> {
   const settings = structuredClone(template.settings);
   settings.env = { ...PROVIDER_COMMON_ENV, ...settings.env };
   settings.env[getAuthEnvVar(template)] = apiKey;
@@ -668,9 +654,7 @@ export function detectProvider(configDir: string): string | null {
   }
 }
 
-export const LEGACY_ENV_DEFAULTS: Readonly<
-  Record<string, Partial<Record<string, readonly string[]>>>
-> = {
+export const LEGACY_ENV_DEFAULTS: Readonly<Record<string, Partial<Record<string, readonly string[]>>>> = {
   glm: {
     MAX_OUTPUT_TOKENS: ["64000", "128000"],
     CLAUDE_CODE_AUTO_COMPACT_WINDOW: ["131072"],
@@ -805,8 +789,7 @@ export function syncProviderEnvToSettings(
     if (!(key in existingEnv)) continue;
     const value = existingEnv[key]!;
     if (value === templateEnv[key]) continue;
-    if (policy === "overwrite-legacy-defaults" && isLegacyDefault(providerName, key, value))
-      continue;
+    if (policy === "overwrite-legacy-defaults" && isLegacyDefault(providerName, key, value)) continue;
     newEnv[key] = value;
   }
 
@@ -849,9 +832,7 @@ export function needsProviderTemplateSync(
     });
     return (
       result.status === "synced" ||
-      (result.region !== null &&
-        result.providerName !== null &&
-        result.region !== options.providerRegion)
+      (result.region !== null && result.providerName !== null && result.region !== options.providerRegion)
     );
   } catch {
     return false;

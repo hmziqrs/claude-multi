@@ -1,12 +1,4 @@
-import {
-  mkdtempSync,
-  rmSync,
-  readlinkSync,
-  existsSync,
-  readdirSync,
-  statSync,
-  mkdirSync,
-} from "node:fs";
+import { mkdtempSync, rmSync, readlinkSync, existsSync, readdirSync, statSync, mkdirSync } from "node:fs";
 import { writeFile, mkdir, copyFile as cpFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,10 +12,7 @@ export function restoreEnv(key: string, original: string | undefined): void {
   }
 }
 
-export async function withPlatform<T>(
-  platform: NodeJS.Platform,
-  run: () => T | Promise<T>,
-): Promise<T> {
+export async function withPlatform<T>(platform: NodeJS.Platform, run: () => T | Promise<T>): Promise<T> {
   const original = process.platform;
   Object.defineProperty(process, "platform", { value: platform, writable: true });
   try {
@@ -55,10 +44,7 @@ export class AutoSyncTestHelper {
 
     const nestedPluginDir = join(pluginsDir, "nested");
     await mkdir(nestedPluginDir, { recursive: true });
-    await writeFile(
-      join(nestedPluginDir, "nested-plugin.json"),
-      JSON.stringify({ name: "nested" }),
-    );
+    await writeFile(join(nestedPluginDir, "nested-plugin.json"), JSON.stringify({ name: "nested" }));
 
     const skillsDir = join(defaultDir, "skills");
     await mkdir(skillsDir, { recursive: true });

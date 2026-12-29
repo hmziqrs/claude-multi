@@ -33,10 +33,7 @@ function createMockPlugin(
   if (opts.hasPluginJson !== false) {
     const metaDir = join(dir, ".claude-plugin");
     mkdirSync(metaDir, { recursive: true });
-    writeFileSync(
-      join(metaDir, "plugin.json"),
-      JSON.stringify({ name, description: `Test ${name} plugin` }),
-    );
+    writeFileSync(join(metaDir, "plugin.json"), JSON.stringify({ name, description: `Test ${name} plugin` }));
   }
 
   if (opts.hasMcp) {

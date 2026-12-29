@@ -11,13 +11,7 @@ import { formatPluginLabel } from "@/ink/util/format";
 import { useFadeIn } from "@/ink/hooks/useAnimations";
 import { PluginAction, PluginCategory } from "@/constants";
 
-type Step =
-  | "action"
-  | "select-instance"
-  | "select-plugins"
-  | "symlink-warning"
-  | "plugin-list"
-  | "done";
+type Step = "action" | "select-instance" | "select-plugins" | "symlink-warning" | "plugin-list" | "done";
 
 const PluginSuccess: React.FC<{ message: string }> = ({ message }) => {
   const visible = useFadeIn(100);
@@ -143,11 +137,7 @@ export const ManagePlugins: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         const available = defaults.filter((p) => !installedIds.has(p.id));
         setInstancePlugins(available);
         setStep("select-plugins");
-      } else if (
-        action === PluginAction.Remove ||
-        action === PluginAction.Enable ||
-        action === PluginAction.Disable
-      ) {
+      } else if (action === PluginAction.Remove || action === PluginAction.Enable || action === PluginAction.Disable) {
         const plugins = listInstancePlugins(configDir);
         setInstancePlugins(plugins);
         setStep("select-plugins");
@@ -237,16 +227,11 @@ export const ManagePlugins: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         </Box>
       )}
 
-      {step === "select-instance" && (
-        <InstanceSelectMenu instances={instances} onSelect={handleInstanceSelect} />
-      )}
+      {step === "select-instance" && <InstanceSelectMenu instances={instances} onSelect={handleInstanceSelect} />}
 
       {step === "symlink-warning" && (
         <Box flexDirection="column" gap={1}>
-          <StatusBar
-            message={`Instance '${selectedInstance}' has symlinked plugins (sync mode).`}
-            type="error"
-          />
+          <StatusBar message={`Instance '${selectedInstance}' has symlinked plugins (sync mode).`} type="error" />
           <Text dimColor>Switch to full-manual mode first to manage plugins individually.</Text>
           <Text dimColor>Use "🔄 Sync mode" from the main menu.</Text>
           <Box marginTop={1}>

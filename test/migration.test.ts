@@ -880,9 +880,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
       expect(settings.env.ANTHROPIC_AUTH_TOKEN).toBe("tp_test-sgp-key");
     });
@@ -923,9 +921,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-ams.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-ams.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
       expect(settings.env.ANTHROPIC_AUTH_TOKEN).toBe("tp_test-ams-key");
     });
@@ -966,9 +962,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-cn.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-cn.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
     });
 
@@ -1048,9 +1042,7 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(result.instances[0]!.providerRegion).toBe("sgp");
     });
 
@@ -1092,9 +1084,7 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-ams.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-ams.xiaomimimo.com/anthropic");
       expect(result.instances[0]!.providerRegion).toBe("ams");
     });
 
@@ -1179,9 +1169,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
     });
 
     test("preserves base URL when region is unrecognizable (V02/V04)", async () => {
@@ -1221,9 +1209,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-custom.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-custom.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
     });
 
@@ -1265,9 +1251,7 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(result.instances[0]!.providerRegion).toBe("sgp");
     });
 
@@ -1623,10 +1607,7 @@ describe("Migration", () => {
       const entries = readdirSync(backupsRoot);
       expect(entries.length).toBeGreaterThan(0);
       const backupSettings = JSON.parse(
-        readFileSync(
-          join(backupsRoot, entries[0]!, "instances", "glm-old", "settings.json"),
-          "utf-8",
-        ),
+        readFileSync(join(backupsRoot, entries[0]!, "instances", "glm-old", "settings.json"), "utf-8"),
       );
       expect(backupSettings.env.ANTHROPIC_MODEL).toBe("glm-5.2[1m]");
       expect(backupSettings.env.MAX_OUTPUT_TOKENS).toBe("64000");
@@ -1666,9 +1647,7 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
       expect(settings.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("32000");
       expect(settings.env.MAX_OUTPUT_TOKENS).toBeUndefined();
@@ -1934,12 +1913,8 @@ describe("Migration", () => {
 
       expect(result.instances[1]!.providerTemplate).toBe("mimo-token-ultraspeed");
       expect(result.instances[1]!.providerRegion).toBe("sgp");
-      const mimoSettings = JSON.parse(
-        readFileSync(join(mimoTokenUltraDir, "settings.json"), "utf-8"),
-      );
-      expect(mimoSettings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      const mimoSettings = JSON.parse(readFileSync(join(mimoTokenUltraDir, "settings.json"), "utf-8"));
+      expect(mimoSettings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(mimoSettings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro-ultraspeed[1m]");
       expect(mimoSettings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("mimo-v2.6-flash[1m]");
     });

@@ -164,9 +164,7 @@ export function getDefaultBinaryPath(name: string): string {
     const home = process.env.USERPROFILE || process.env.HOME || homedir();
     const appData = process.env.APPDATA || "";
     const localAppData = process.env.LOCALAPPDATA || "";
-    const pnpmDir =
-      process.env.PNPM_HOME ||
-      (localAppData ? resolve(localAppData, "pnpm") : resolve(appData, "npm"));
+    const pnpmDir = process.env.PNPM_HOME || (localAppData ? resolve(localAppData, "pnpm") : resolve(appData, "npm"));
     const windowsBinDirs: Record<typeof pm, string> = {
       bun: resolve(home, ".bun", "bin"),
       npm: resolve(appData, "npm"),

@@ -204,9 +204,7 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       <Box flexDirection="column" width="100" paddingX={2} paddingY={1}>
         <Header title="📦 Updates" />
         <Box marginTop={1}>
-          <Spinner
-            label={`Updating ${updatingTarget === "multi" ? "claude-multi" : "Claude Code"}...`}
-          />
+          <Spinner label={`Updating ${updatingTarget === "multi" ? "claude-multi" : "Claude Code"}...`} />
         </Box>
         <Box marginTop={1}>
           <Text dimColor>Do not press ESC: update in progress</Text>

@@ -209,11 +209,7 @@ export async function loadConfig(): Promise<Config> {
   try {
     const raw = JSON.parse(content);
     if (!isConfig(raw)) {
-      throw new ClaudeMultiError(
-        ErrorCode.CONFIG_CORRUPTED,
-        "Config file has an unexpected shape",
-        { cause: raw },
-      );
+      throw new ClaudeMultiError(ErrorCode.CONFIG_CORRUPTED, "Config file has an unexpected shape", { cause: raw });
     }
     config = raw;
   } catch (err: unknown) {
@@ -266,10 +262,7 @@ export async function addInstance(instance: Instance): Promise<void> {
 
   const existing = config.instances.find((i) => i.name === instance.name);
   if (existing) {
-    throw new ClaudeMultiError(
-      ErrorCode.INSTANCE_ALREADY_EXISTS,
-      `Instance '${instance.name}' already exists`,
-    );
+    throw new ClaudeMultiError(ErrorCode.INSTANCE_ALREADY_EXISTS, `Instance '${instance.name}' already exists`);
   }
 
   config.instances.push(instance);
@@ -300,10 +293,7 @@ export async function listInstances(): Promise<Instance[]> {
   return config.instances;
 }
 
-export async function updateInstanceAutoSync(
-  name: string,
-  autoSync: boolean,
-): Promise<Instance | null> {
+export async function updateInstanceAutoSync(name: string, autoSync: boolean): Promise<Instance | null> {
   const config = await loadConfig();
   const index = config.instances.findIndex((i) => i.name === name);
 
@@ -319,10 +309,7 @@ export async function updateInstanceAutoSync(
 }
 
 /** Applies filesystem changes; downgrades only (auto → half-manual → full-manual). */
-export async function updateInstanceSyncMode(
-  name: string,
-  newMode: SyncModeType,
-): Promise<Instance | null> {
+export async function updateInstanceSyncMode(name: string, newMode: SyncModeType): Promise<Instance | null> {
   const config = await loadConfig();
   const index = config.instances.findIndex((i) => i.name === name);
 
@@ -446,10 +433,7 @@ export async function copySettingsFromDefault(targetConfigDir: string): Promise<
   const sourceSettings = join(defaultDir, "settings.json");
 
   if (!existsSync(sourceSettings)) {
-    throw new ClaudeMultiError(
-      ErrorCode.DEFAULT_SETTINGS_NOT_FOUND,
-      "Default Claude settings.json not found",
-    );
+    throw new ClaudeMultiError(ErrorCode.DEFAULT_SETTINGS_NOT_FOUND, "Default Claude settings.json not found");
   }
 
   const content = await readFile(sourceSettings, "utf-8");
@@ -480,10 +464,7 @@ export async function copyAllFromDefault(
   const defaultDir = getDefaultClaudeDir();
 
   if (!existsSync(defaultDir)) {
-    throw new ClaudeMultiError(
-      ErrorCode.DEFAULT_DIR_NOT_FOUND,
-      "Default Claude directory not found",
-    );
+    throw new ClaudeMultiError(ErrorCode.DEFAULT_DIR_NOT_FOUND, "Default Claude directory not found");
   }
 
   if (!existsSync(targetConfigDir)) {
@@ -569,9 +550,7 @@ export async function copyAllFromDefault(
               if (lstatSafe(subTarget)) continue;
               const isDir = sub.isDirectory();
               const linkTarget =
-                isDir && process.platform === "win32"
-                  ? subSource
-                  : relative(dirname(subTarget), subSource);
+                isDir && process.platform === "win32" ? subSource : relative(dirname(subTarget), subSource);
               await symlink(linkTarget, subTarget, isDir ? dirSymlinkType : "file");
               linked++;
             }
@@ -672,10 +651,7 @@ export async function copyMcpServersFromDefault(targetConfigDir: string): Promis
   }
 }
 
-async function writeMcpConfiguration(
-  targetConfigDir: string,
-  mcpConfig: McpConfiguration,
-): Promise<void> {
+async function writeMcpConfiguration(targetConfigDir: string, mcpConfig: McpConfiguration): Promise<void> {
   const settingsFile = join(targetConfigDir, "settings.json");
 
   if (existsSync(settingsFile)) {
@@ -702,17 +678,11 @@ export async function copyMcpServersBetweenInstances(
   ]);
 
   if (!sourceInstance) {
-    throw new ClaudeMultiError(
-      ErrorCode.INSTANCE_NOT_FOUND,
-      `Source instance '${sourceInstanceName}' not found`,
-    );
+    throw new ClaudeMultiError(ErrorCode.INSTANCE_NOT_FOUND, `Source instance '${sourceInstanceName}' not found`);
   }
 
   if (!targetInstance) {
-    throw new ClaudeMultiError(
-      ErrorCode.INSTANCE_NOT_FOUND,
-      `Target instance '${targetInstanceName}' not found`,
-    );
+    throw new ClaudeMultiError(ErrorCode.INSTANCE_NOT_FOUND, `Target instance '${targetInstanceName}' not found`);
   }
 
   const sourceMcpConfig = await detectMcpConfigurations(sourceInstance.configDir);
@@ -727,16 +697,11 @@ export async function copyMcpServersBetweenInstances(
   await writeMcpConfiguration(targetInstance.configDir, sourceMcpConfig);
 }
 
-export async function listMcpServers(
-  instanceName: string,
-): Promise<Record<string, McpServer> | null> {
+export async function listMcpServers(instanceName: string): Promise<Record<string, McpServer> | null> {
   const instance = await getInstance(instanceName);
 
   if (!instance) {
-    throw new ClaudeMultiError(
-      ErrorCode.INSTANCE_NOT_FOUND,
-      `Instance '${instanceName}' not found`,
-    );
+    throw new ClaudeMultiError(ErrorCode.INSTANCE_NOT_FOUND, `Instance '${instanceName}' not found`);
   }
 
   const mcpConfig = await detectMcpConfigurations(instance.configDir);
@@ -788,11 +753,7 @@ export async function initializeInstanceState(configDir: string): Promise<void> 
   await writeFile(stateFile, JSON.stringify(state, null, 2), "utf-8");
 }
 
-export async function mergeProviderEnv(
-  configDir: string,
-  template: ProviderTemplate,
-  apiKey: string,
-): Promise<void> {
+export async function mergeProviderEnv(configDir: string, template: ProviderTemplate, apiKey: string): Promise<void> {
   const settingsFile = join(configDir, "settings.json");
 
   let existing: Record<string, unknown> = {};
@@ -830,10 +791,7 @@ export async function syncProviderTemplateForInstance(instance: Instance): Promi
 
   if (result.status === "skipped") {
     if (result.reason === "no-settings") {
-      throw new ClaudeMultiError(
-        ErrorCode.INSTANCE_DIR_NOT_FOUND,
-        `No settings.json found for '${instance.name}'`,
-      );
+      throw new ClaudeMultiError(ErrorCode.INSTANCE_DIR_NOT_FOUND, `No settings.json found for '${instance.name}'`);
     }
     throw new ClaudeMultiError(
       ErrorCode.INSTANCE_NOT_FOUND,
@@ -865,10 +823,7 @@ export async function syncPluginsAndSkills(configDir: string): Promise<void> {
   const defaultDir = getDefaultClaudeDir();
 
   if (!existsSync(configDir)) {
-    throw new ClaudeMultiError(
-      ErrorCode.INSTANCE_DIR_NOT_FOUND,
-      "Instance config directory does not exist",
-    );
+    throw new ClaudeMultiError(ErrorCode.INSTANCE_DIR_NOT_FOUND, "Instance config directory does not exist");
   }
 
   await Promise.all(
@@ -884,9 +839,7 @@ export async function syncPluginsAndSkills(configDir: string): Promise<void> {
       if (lstatSafe(targetPath)) {
         try {
           const linkTarget = readlinkSync(targetPath);
-          const resolvedTarget = isAbsolute(linkTarget)
-            ? linkTarget
-            : resolve(dirname(targetPath), linkTarget);
+          const resolvedTarget = isAbsolute(linkTarget) ? linkTarget : resolve(dirname(targetPath), linkTarget);
           if (resolvedTarget === resolve(sourcePath) && existsSync(targetPath)) {
             console.log(chalk.gray(`  ✓ ${dir} already synced`));
             return;
@@ -898,8 +851,7 @@ export async function syncPluginsAndSkills(configDir: string): Promise<void> {
       }
 
       const dirSymlinkType = process.platform === "win32" ? "junction" : "dir";
-      const linkTarget =
-        process.platform === "win32" ? sourcePath : relative(dirname(targetPath), sourcePath);
+      const linkTarget = process.platform === "win32" ? sourcePath : relative(dirname(targetPath), sourcePath);
       await symlink(linkTarget, targetPath, dirSymlinkType);
       console.log(chalk.green(`  ✓ Symlinked: ${dir} -> ${sourcePath}`));
     }),
@@ -914,10 +866,7 @@ export async function halfSyncPluginsAndSkills(configDir: string): Promise<void>
   const defaultDir = getDefaultClaudeDir();
 
   if (!existsSync(configDir)) {
-    throw new ClaudeMultiError(
-      ErrorCode.INSTANCE_DIR_NOT_FOUND,
-      "Instance config directory does not exist",
-    );
+    throw new ClaudeMultiError(ErrorCode.INSTANCE_DIR_NOT_FOUND, "Instance config directory does not exist");
   }
 
   await Promise.all(
@@ -982,10 +931,7 @@ export async function unsyncPluginsAndSkills(configDir: string): Promise<void> {
   const defaultDir = getDefaultClaudeDir();
 
   if (!existsSync(configDir)) {
-    throw new ClaudeMultiError(
-      ErrorCode.INSTANCE_DIR_NOT_FOUND,
-      "Instance config directory does not exist",
-    );
+    throw new ClaudeMultiError(ErrorCode.INSTANCE_DIR_NOT_FOUND, "Instance config directory does not exist");
   }
 
   await Promise.all(
@@ -1022,9 +968,7 @@ export async function unsyncPluginsAndSkills(configDir: string): Promise<void> {
           const entryStat = lstatSafe(entryPath);
           if (entryStat?.isSymbolicLink()) {
             const linkTarget = readlinkSync(entryPath);
-            const resolvedTarget = isAbsolute(linkTarget)
-              ? linkTarget
-              : resolve(dirname(entryPath), linkTarget);
+            const resolvedTarget = isAbsolute(linkTarget) ? linkTarget : resolve(dirname(entryPath), linkTarget);
 
             rmSync(entryPath, { force: true });
             if (existsSync(resolvedTarget)) {
@@ -1081,27 +1025,19 @@ export async function readClaudeSettings(configDir: string): Promise<ClaudeSetti
   }
 }
 
-export async function writeClaudeSettings(
-  configDir: string,
-  settings: ClaudeSettings,
-): Promise<void> {
+export async function writeClaudeSettings(configDir: string, settings: ClaudeSettings): Promise<void> {
   if (!existsSync(configDir)) {
     await mkdir(configDir, { recursive: true });
   }
   await writeJsonFileAtomic(join(configDir, "settings.json"), settings);
 }
 
-export async function getEnabledPlugins(
-  configDir: string,
-): Promise<Record<string, boolean> | null> {
+export async function getEnabledPlugins(configDir: string): Promise<Record<string, boolean> | null> {
   const settings = await readClaudeSettings(configDir);
   return settings?.enabledPlugins || null;
 }
 
-export async function setEnabledPlugins(
-  configDir: string,
-  enabledPlugins: Record<string, boolean>,
-): Promise<void> {
+export async function setEnabledPlugins(configDir: string, enabledPlugins: Record<string, boolean>): Promise<void> {
   const settings = (await readClaudeSettings(configDir)) || {};
   settings.enabledPlugins = enabledPlugins;
   await writeClaudeSettings(configDir, settings);
@@ -1297,10 +1233,7 @@ function readInstalledPlugins(pluginsDir: string): InstalledPluginsFile {
   }
 }
 
-async function writeInstalledPlugins(
-  pluginsDir: string,
-  data: InstalledPluginsFile,
-): Promise<void> {
+async function writeInstalledPlugins(pluginsDir: string, data: InstalledPluginsFile): Promise<void> {
   await writeJsonFileAtomic(join(pluginsDir, "installed_plugins.json"), data);
 }
 
@@ -1326,10 +1259,7 @@ async function addPluginToInstalledPlugins(configDir: string, pluginId: string):
   await writeInstalledPlugins(pluginsDir, data);
 }
 
-async function removePluginFromInstalledPlugins(
-  configDir: string,
-  pluginId: string,
-): Promise<void> {
+async function removePluginFromInstalledPlugins(configDir: string, pluginId: string): Promise<void> {
   const pluginsDir = join(configDir, "plugins");
   const data = readInstalledPlugins(pluginsDir);
   const key = `${pluginId}@claude-plugins-official`;
@@ -1394,10 +1324,7 @@ export async function copySinglePlugin(
   const targetPlugin = join(targetConfigDir, MARKETPLACE_REL, subDir, pluginId);
 
   if (!existsSync(sourcePlugin)) {
-    throw new ClaudeMultiError(
-      ErrorCode.PLUGIN_NOT_FOUND,
-      `Plugin '${pluginId}' not found in default Claude`,
-    );
+    throw new ClaudeMultiError(ErrorCode.PLUGIN_NOT_FOUND, `Plugin '${pluginId}' not found in default Claude`);
   }
 
   const scaffoldDir = join(targetConfigDir, MARKETPLACE_REL, subDir);
@@ -1431,10 +1358,7 @@ export async function copySelectedPlugins(
   selections: Array<{ id: string; category: PluginCategory }>,
 ): Promise<void> {
   if (selections.length === 0) {
-    throw new ClaudeMultiError(
-      ErrorCode.NO_PLUGINS_SELECTED,
-      "No plugins selected. Select at least one plugin.",
-    );
+    throw new ClaudeMultiError(ErrorCode.NO_PLUGINS_SELECTED, "No plugins selected. Select at least one plugin.");
   }
 
   if (isPluginsSymlinked(targetConfigDir)) {
@@ -1456,10 +1380,7 @@ export async function copySelectedPlugins(
     const subDir = sel.category === PluginCategory.Internal ? "plugins" : "external_plugins";
     const source = join(defaultDir, MARKETPLACE_REL, subDir, sel.id);
     if (!existsSync(source)) {
-      throw new ClaudeMultiError(
-        ErrorCode.PLUGIN_NOT_FOUND,
-        `Plugin '${sel.id}' not found in default Claude`,
-      );
+      throw new ClaudeMultiError(ErrorCode.PLUGIN_NOT_FOUND, `Plugin '${sel.id}' not found in default Claude`);
     }
   }
 
@@ -1505,11 +1426,7 @@ export async function copySelectedPlugins(
   }
 }
 
-export async function removeSinglePlugin(
-  configDir: string,
-  pluginId: string,
-  category: PluginCategory,
-): Promise<void> {
+export async function removeSinglePlugin(configDir: string, pluginId: string, category: PluginCategory): Promise<void> {
   validatePluginId(pluginId);
   if (isPluginsSymlinked(configDir)) {
     throw new ClaudeMultiError(
@@ -1522,10 +1439,7 @@ export async function removeSinglePlugin(
   const pluginPath = join(configDir, MARKETPLACE_REL, subDir, pluginId);
 
   if (!existsSync(pluginPath)) {
-    throw new ClaudeMultiError(
-      ErrorCode.PLUGIN_NOT_FOUND,
-      `Plugin '${pluginId}' not found in this instance`,
-    );
+    throw new ClaudeMultiError(ErrorCode.PLUGIN_NOT_FOUND, `Plugin '${pluginId}' not found in this instance`);
   }
 
   const backupPath = pluginPath + ".removing";
@@ -1589,11 +1503,7 @@ export async function getInstanceMcpServers(configDir: string): Promise<{
   return { fromPlugins, fromSettings, all };
 }
 
-export async function setCustomMcpServer(
-  configDir: string,
-  name: string,
-  config: McpServer,
-): Promise<void> {
+export async function setCustomMcpServer(configDir: string, name: string, config: McpServer): Promise<void> {
   const settings = (await readClaudeSettings(configDir)) || {};
   if (!settings.mcpServers) settings.mcpServers = {};
   settings.mcpServers[name] = config;

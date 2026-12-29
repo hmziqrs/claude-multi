@@ -156,12 +156,9 @@ program
         let apiKey = "";
 
         let effectiveSyncMode: SyncModeType;
-        const flagCount = [
-          options.syncMode,
-          options.autoSync,
-          options.halfManual,
-          options.manual,
-        ].filter(Boolean).length;
+        const flagCount = [options.syncMode, options.autoSync, options.halfManual, options.manual].filter(
+          Boolean,
+        ).length;
         if (flagCount > 1) {
           console.error(
             chalk.red(
@@ -173,9 +170,7 @@ program
         if (options.syncMode) {
           const valid = [SyncMode.Auto, SyncMode.HalfManual, SyncMode.FullManual];
           if (!valid.includes(options.syncMode as SyncModeType)) {
-            console.error(
-              chalk.red(`✗ Invalid sync mode '${options.syncMode}'. Use: ${valid.join(", ")}`),
-            );
+            console.error(chalk.red(`✗ Invalid sync mode '${options.syncMode}'. Use: ${valid.join(", ")}`));
             exitWithCode(1);
           }
           effectiveSyncMode = options.syncMode as SyncModeType;
@@ -231,21 +226,11 @@ program
               exitWithCode(1);
             }
           } else if (options.region) {
-            console.log(
-              chalk.yellow(
-                `⚠ --region is ignored for non-regional provider '${providerTemplate.name}'`,
-              ),
-            );
+            console.log(chalk.yellow(`⚠ --region is ignored for non-regional provider '${providerTemplate.name}'`));
           }
         }
 
-        if (
-          options.copySettings ||
-          options.copyAll ||
-          options.copyMcp ||
-          options.skipPrompts ||
-          options.provider
-        ) {
+        if (options.copySettings || options.copyAll || options.copyMcp || options.skipPrompts || options.provider) {
           if (options.copyAll) {
             copyAllFiles = true;
             copySettings = true;
@@ -274,9 +259,7 @@ program
               await waitUntilExit();
               return;
             } catch (inkError: unknown) {
-              console.error(
-                chalk.yellow(`Ink UI unavailable, falling back to prompts: ${toMessage(inkError)}`),
-              );
+              console.error(chalk.yellow(`Ink UI unavailable, falling back to prompts: ${toMessage(inkError)}`));
             }
           }
 
@@ -286,8 +269,7 @@ program
             const choices: { title: string; value: CopyOption }[] = [
               { title: "Nothing - start fresh", value: CopyOption.None },
             ];
-            if (hasDefaultConfig)
-              choices.push({ title: "Only settings.json", value: CopyOption.Settings });
+            if (hasDefaultConfig) choices.push({ title: "Only settings.json", value: CopyOption.Settings });
             if (hasDefaultMcp) choices.push({ title: "Only MCP servers", value: CopyOption.Mcp });
             if (hasDefaultConfig && hasDefaultMcp)
               choices.push({ title: "Settings + MCP servers", value: CopyOption.SettingsAndMcp });
@@ -332,9 +314,7 @@ program
           autoSync,
           syncMode: effectiveSyncMode,
           createdWithVersion: getClaudeMultiVersion(),
-          ...(useProviderTemplate && providerTemplate
-            ? { providerTemplate: providerTemplate.name }
-            : {}),
+          ...(useProviderTemplate && providerTemplate ? { providerTemplate: providerTemplate.name } : {}),
           ...(providerRegion ? { providerRegion } : {}),
         };
 
@@ -360,14 +340,10 @@ program
           if (copyAllFiles) {
             await copyAllFromDefault(configDir, effectiveSyncMode);
             if (effectiveSyncMode === SyncMode.Auto) {
-              console.log(
-                chalk.green("✓ Copied all files with auto-sync (plugins/skills symlinked)"),
-              );
+              console.log(chalk.green("✓ Copied all files with auto-sync (plugins/skills symlinked)"));
             } else if (effectiveSyncMode === SyncMode.HalfManual) {
               console.log(
-                chalk.green(
-                  "✓ Copied all files with half-manual sync (individual plugins/skills symlinked)",
-                ),
+                chalk.green("✓ Copied all files with half-manual sync (individual plugins/skills symlinked)"),
               );
             } else {
               console.log(chalk.green("✓ Copied all files from default Claude (full-manual mode)"));
@@ -484,11 +460,7 @@ program
         const mode = getSyncMode(instance);
         const label = syncModeLabel(mode);
         const modeColor =
-          mode === SyncMode.Auto
-            ? chalk.green
-            : mode === SyncMode.HalfManual
-              ? chalk.cyan
-              : chalk.yellow;
+          mode === SyncMode.Auto ? chalk.green : mode === SyncMode.HalfManual ? chalk.cyan : chalk.yellow;
         console.log(chalk.gray(`  Sync mode: ${modeColor(label)}`));
         console.log(chalk.gray(`  Version:  ${formatVersionLabel(instance.createdWithVersion)}`));
         console.log();
@@ -511,12 +483,7 @@ program
       console.log(`${chalk.gray("Config:")}  ${instance.configDir}`);
       console.log(`${chalk.gray("Created:")} ${new Date(instance.createdAt).toLocaleString()}`);
       const mode = getSyncMode(instance);
-      const modeColor =
-        mode === SyncMode.Auto
-          ? chalk.green
-          : mode === SyncMode.HalfManual
-            ? chalk.cyan
-            : chalk.yellow;
+      const modeColor = mode === SyncMode.Auto ? chalk.green : mode === SyncMode.HalfManual ? chalk.cyan : chalk.yellow;
       console.log(`${chalk.gray("Sync mode:")} ${modeColor(syncModeLabel(mode))}`);
       console.log(`${chalk.gray("Version:")}  ${formatVersionLabel(instance.createdWithVersion)}`);
       if (instance.providerTemplate) {
@@ -538,11 +505,7 @@ program
 
       if (current) {
         console.log(`${chalk.gray("Installed:")} ${chalk.cyan(current)}`);
-        console.log(
-          chalk.gray(
-            "Run 'claude-multi update' to check for and install updates (runs claude update)",
-          ),
-        );
+        console.log(chalk.gray("Run 'claude-multi update' to check for and install updates (runs claude update)"));
       } else {
         console.log(chalk.yellow("Claude Code is not installed or not on PATH"));
         console.log(chalk.gray("Install it from https://code.claude.com/docs/en/setup"));
@@ -586,11 +549,7 @@ program
       ) {
         newMode = normalized as SyncModeType;
       } else {
-        console.error(
-          chalk.red(
-            `✗ Unknown sync mode '${status}'. Use: auto, half-manual, full-manual, on, off`,
-          ),
-        );
+        console.error(chalk.red(`✗ Unknown sync mode '${status}'. Use: auto, half-manual, full-manual, on, off`));
         exitWithCode(1);
       }
 
@@ -609,9 +568,7 @@ program
       }
 
       console.log(
-        chalk.bold(
-          `\n🔄 Converting '${name}' from ${syncModeLabel(currentMode)} → ${syncModeLabel(newMode)}...\n`,
-        ),
+        chalk.bold(`\n🔄 Converting '${name}' from ${syncModeLabel(currentMode)} → ${syncModeLabel(newMode)}...\n`),
       );
 
       await updateInstanceSyncMode(name, newMode);
@@ -663,9 +620,7 @@ program
 
         const fixed = fixWrapperVersions(instances);
         if (fixed.length > 0) {
-          console.log(
-            chalk.green(`✓ Fixed ${fixed.length} wrapper(s) to use resolved Claude version:`),
-          );
+          console.log(chalk.green(`✓ Fixed ${fixed.length} wrapper(s) to use resolved Claude version:`));
           for (const name of fixed) {
             console.log(chalk.gray(`  • ${name}`));
           }
@@ -690,11 +645,7 @@ program
           if (response.confirm) {
             const migrated = await runInstanceMigrations(fullConfig);
             await saveConfigAtomic(migrated);
-            console.log(
-              chalk.green(
-                `✓ Migrated ${fullConfig.instances.length} instance(s) to v${currentVersion}`,
-              ),
-            );
+            console.log(chalk.green(`✓ Migrated ${fullConfig.instances.length} instance(s) to v${currentVersion}`));
           }
         }
 
@@ -847,11 +798,7 @@ async function handlePluginsList(instanceName: string): Promise<void> {
   }
 }
 
-async function handlePluginsSetEnabled(
-  instanceName: string,
-  plugins: string[],
-  enable: boolean,
-): Promise<void> {
+async function handlePluginsSetEnabled(instanceName: string, plugins: string[], enable: boolean): Promise<void> {
   const instance = await requireInstance(instanceName);
   const verb = enable ? "enable" : "disable";
   requireNonEmptyArgs(
@@ -866,9 +813,7 @@ async function handlePluginsSetEnabled(
   // eslint-disable-next-line @react-doctor/async-await-in-loop
   for (const pluginId of plugins) {
     if (currentPlugins[pluginId] === enable) {
-      console.log(
-        chalk.yellow(`⚠ Plugin '${pluginId}' is already ${enable ? "enabled" : "disabled"}`),
-      );
+      console.log(chalk.yellow(`⚠ Plugin '${pluginId}' is already ${enable ? "enabled" : "disabled"}`));
     } else {
       currentPlugins[pluginId] = enable;
       if (enable) {
@@ -895,10 +840,7 @@ function handlePluginsDisable(instanceName: string, plugins: string[]): Promise<
 }
 
 async function handlePluginsCopy(instanceName: string): Promise<void> {
-  const [instance, defaultPlugins] = await Promise.all([
-    requireInstance(instanceName),
-    listAvailablePlugins(),
-  ]);
+  const [instance, defaultPlugins] = await Promise.all([requireInstance(instanceName), listAvailablePlugins()]);
   if (!defaultPlugins) {
     console.log(chalk.yellow("No plugins found in default Claude settings"));
     return;
@@ -922,17 +864,13 @@ async function handlePluginsInstall(instanceName: string, pluginIds: string[]): 
   const instance = await requireInstance(instanceName);
 
   if (isPluginsSymlinked(instance.configDir)) {
-    console.error(
-      chalk.red("✗ Instance has auto-sync enabled (symlinked plugins). Disable auto-sync first."),
-    );
+    console.error(chalk.red("✗ Instance has auto-sync enabled (symlinked plugins). Disable auto-sync first."));
     exitWithCode(1);
   }
 
   if (isHalfManualSync(instance.configDir)) {
     console.error(
-      chalk.red(
-        "✗ Instance has half-manual sync (individually symlinked plugins). Switch to full-manual first.",
-      ),
+      chalk.red("✗ Instance has half-manual sync (individually symlinked plugins). Switch to full-manual first."),
     );
     exitWithCode(1);
   }
@@ -952,8 +890,7 @@ async function handlePluginsInstall(instanceName: string, pluginIds: string[]): 
     }
     return {
       id,
-      category:
-        p.category === PluginCategory.Internal ? PluginCategory.Internal : PluginCategory.External,
+      category: p.category === PluginCategory.Internal ? PluginCategory.Internal : PluginCategory.External,
     };
   });
 
@@ -979,17 +916,13 @@ async function handlePluginsRemove(instanceName: string, pluginIds: string[]): P
   const instance = await requireInstance(instanceName);
 
   if (isPluginsSymlinked(instance.configDir)) {
-    console.error(
-      chalk.red("✗ Instance has auto-sync enabled (symlinked plugins). Disable auto-sync first."),
-    );
+    console.error(chalk.red("✗ Instance has auto-sync enabled (symlinked plugins). Disable auto-sync first."));
     exitWithCode(1);
   }
 
   if (isHalfManualSync(instance.configDir)) {
     console.error(
-      chalk.red(
-        "✗ Instance has half-manual sync (individually symlinked plugins). Switch to full-manual first.",
-      ),
+      chalk.red("✗ Instance has half-manual sync (individually symlinked plugins). Switch to full-manual first."),
     );
     exitWithCode(1);
   }
@@ -1085,15 +1018,10 @@ async function handlePluginsListInstalled(instanceName: string): Promise<void> {
   }
 }
 
-async function handlePluginsCheckCollisions(
-  instanceName: string,
-  pluginIds: string[],
-): Promise<void> {
+async function handlePluginsCheckCollisions(instanceName: string, pluginIds: string[]): Promise<void> {
   if (!instanceName) {
     console.error(chalk.red("✗ Instance name required"));
-    console.log(
-      chalk.gray("Usage: claude-multi plugins check-collisions <instance> <plugin-id>..."),
-    );
+    console.log(chalk.gray("Usage: claude-multi plugins check-collisions <instance> <plugin-id>..."));
     exitWithCode(1);
   }
 
@@ -1193,9 +1121,7 @@ async function handleFixSymlinks(names: string[], fixAll: boolean): Promise<void
       } else if (mode === SyncMode.FullManual) {
         console.log(chalk.yellow("  ⚠ Full-manual mode: no symlinks to repair."));
       } else {
-        console.log(
-          chalk.yellow("  ⚠ Could not auto-repair. Try re-syncing via 'claude-multi auto-sync'."),
-        );
+        console.log(chalk.yellow("  ⚠ Could not auto-repair. Try re-syncing via 'claude-multi auto-sync'."));
       }
     } else {
       console.log(chalk.green(`  ✅ All symlinks OK: ${diagnosis.all.join(", ")}`));
@@ -1257,9 +1183,7 @@ async function handleMcpList(instanceName: string): Promise<void> {
       const hasMcp = mcpServers && Object.keys(mcpServers).length > 0;
 
       console.log(chalk.cyan(`● ${instance.name}`));
-      console.log(
-        chalk.gray(`  MCP Servers: ${hasMcp ? Object.keys(mcpServers!).length : "None"}`),
-      );
+      console.log(chalk.gray(`  MCP Servers: ${hasMcp ? Object.keys(mcpServers!).length : "None"}`));
 
       if (hasMcp) {
         for (const [serverName, serverConfig] of Object.entries(mcpServers!)) {
@@ -1302,10 +1226,7 @@ async function handleMcpList(instanceName: string): Promise<void> {
   }
 }
 
-async function handleMcpCopy(
-  sourceInstanceName: string,
-  targetInstanceName: string,
-): Promise<void> {
+async function handleMcpCopy(sourceInstanceName: string, targetInstanceName: string): Promise<void> {
   const instances = await listInstances();
 
   if (instances.length < 2) {
@@ -1423,11 +1344,7 @@ program.action(async () => {
   }
 
   try {
-    const [{ render }, React, { App }] = await Promise.all([
-      import("ink"),
-      import("react"),
-      import("./ink/App.js"),
-    ]);
+    const [{ render }, React, { App }] = await Promise.all([import("ink"), import("react"), import("./ink/App.js")]);
     const { waitUntilExit } = render(React.createElement(App));
     await waitUntilExit();
   } catch (error: unknown) {

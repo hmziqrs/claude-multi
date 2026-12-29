@@ -39,11 +39,7 @@ export const SyncMode = {
 export type SyncMode = (typeof SyncMode)[keyof typeof SyncMode];
 
 /** Ordered from most shared to most isolated. Used for downgrade-only enforcement. */
-export const SYNC_MODE_ORDER: readonly SyncMode[] = [
-  SyncMode.Auto,
-  SyncMode.HalfManual,
-  SyncMode.FullManual,
-];
+export const SYNC_MODE_ORDER: readonly SyncMode[] = [SyncMode.Auto, SyncMode.HalfManual, SyncMode.FullManual];
 
 export function canConvertSyncMode(from: SyncMode, to: SyncMode): boolean {
   return SYNC_MODE_ORDER.indexOf(to) > SYNC_MODE_ORDER.indexOf(from);

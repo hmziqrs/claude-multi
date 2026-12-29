@@ -95,11 +95,7 @@ export const HealthScreen: React.FC<HealthScreenProps> = ({
       {step === "list" && (
         <Box flexDirection="column" gap={1}>
           <Text bold>{issues.length} issue(s) found: select one to view:</Text>
-          <Select
-            options={issueOptions}
-            visibleOptionCount={issueOptions.length}
-            onChange={handleIssueSelect}
-          />
+          <Select options={issueOptions} visibleOptionCount={issueOptions.length} onChange={handleIssueSelect} />
           <Box marginTop={1} flexDirection="column">
             {hasVersionIssues && (
               <Box marginBottom={1}>
@@ -124,9 +120,7 @@ export const HealthScreen: React.FC<HealthScreenProps> = ({
               <Text dimColor bold>
                 Severity:
               </Text>
-              <Text color={selectedIssue.severity === "error" ? "red" : "yellow"}>
-                {selectedIssue.severity}
-              </Text>
+              <Text color={selectedIssue.severity === "error" ? "red" : "yellow"}>{selectedIssue.severity}</Text>
             </Box>
             {selectedIssue.instanceName && (
               <Box gap={1}>
