@@ -7,6 +7,10 @@ on:
         description: "Version to publish"
         required: true
         type: string
+      commit:
+        description: "Commit that passed CI. The run is skipped when master has moved past it."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && (inputs.commit == '' || inputs.commit == github.sha)
     runs-on: ubuntu-latest
 
     permissions:
@@ -29,6 +33,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -88,6 +94,8 @@ jobs:
           echo "name=$PACKAGE_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Create Git tag
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git ls-remote --tags origin "refs/tags/v$VERSION" | grep -q .; then
             echo "Tag v$VERSION already exists, skipping"
@@ -95,7 +103,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git tag -a "v$VERSION" -m "Release v$VERSION"
-            git push origin "v$VERSION"
+            git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "v$VERSION"
           fi
 
       - name: Create GitHub Release

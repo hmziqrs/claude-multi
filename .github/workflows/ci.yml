@@ -184,4 +184,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_VERSION: ${{ needs.check-version.outputs.package_version }}
-        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref master --field "version=$PACKAGE_VERSION"
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref master --field "version=$PACKAGE_VERSION" --field "commit=$GITHUB_SHA"
