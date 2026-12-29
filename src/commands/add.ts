@@ -38,8 +38,7 @@ function resolveConfigDir(name: string, override: string | undefined): string {
 }
 
 function resolveBinaryPath(name: string, override: string | undefined): string {
-  if (override) return override;
-  return getDefaultBinaryPath(name);
+  return override ? resolve(override) : getDefaultBinaryPath(name);
 }
 
 function buildInstance({ name, configDir, binaryPath, syncMode, provider }: InstanceDraft): Instance {

@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { canConvertSyncMode, SyncMode } from "@/constants";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { loadConfig, saveConfigAtomic } from "./store";
@@ -16,6 +17,18 @@ function validateInstanceName(name: string): void {
   }
 }
 
+function findPathConflict(instances: Instance[], { configDir, binaryPath }: Instance): string | null {
+  for (const other of instances) {
+    if (resolve(other.configDir) === resolve(configDir)) {
+      return `Instance '${other.name}' already uses the config directory ${configDir}`;
+    }
+    if (resolve(other.binaryPath) === resolve(binaryPath)) {
+      return `Instance '${other.name}' already uses the binary path ${binaryPath}`;
+    }
+  }
+  return null;
+}
+
 export async function addInstance(instance: Instance): Promise<void> {
   validateInstanceName(instance.name);
   const config = await loadConfig();
@@ -23,6 +36,9 @@ export async function addInstance(instance: Instance): Promise<void> {
   if (config.instances.some((i) => i.name === instance.name)) {
     throw new ClaudeMultiError(ErrorCode.INSTANCE_ALREADY_EXISTS, `Instance '${instance.name}' already exists`);
   }
+
+  const conflict = findPathConflict(config.instances, instance);
+  if (conflict) throw new ClaudeMultiError(ErrorCode.INSTANCE_ALREADY_EXISTS, conflict);
 
   config.instances.push(instance);
   await saveConfigAtomic(config);

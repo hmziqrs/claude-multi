@@ -26,7 +26,7 @@ interface CopyChoice {
 }
 
 const SETTINGS_CHOICES = new Set<CopyOption>([CopyOption.Settings, CopyOption.SettingsAndMcp, CopyOption.All]);
-const MCP_CHOICES = new Set<CopyOption>([CopyOption.Mcp, CopyOption.SettingsAndMcp, CopyOption.All]);
+const MCP_CHOICES = new Set<CopyOption>([CopyOption.Mcp, CopyOption.SettingsAndMcp]);
 const NOTHING: CopySelection = { settings: false, mcpServers: false, allFiles: false };
 
 function selectionFromFlags(flags: CopyFlags): CopySelection {

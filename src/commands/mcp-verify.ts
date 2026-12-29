@@ -4,7 +4,7 @@ import { findMcpProblem, listInstances, listMcpServers, type McpServer } from "@
 import { print } from "@/output";
 
 function printVerdict(serverName: string, server: McpServer): void {
-  print(chalk.gray(`  • ${serverName}: ${server.type ?? "stdio"}`));
+  print(chalk.gray(`  • ${serverName}: ${server.type ?? "no type"}`));
   const problem = findMcpProblem(server);
   if (problem) {
     print(chalk.yellow(`    ⚠ ${problem}`));

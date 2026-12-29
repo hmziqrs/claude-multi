@@ -7,9 +7,11 @@ import {
   copyAllFromDefault,
   copyMcpServersFromDefault,
   copySettingsFromDefault,
+  halfSyncPluginsAndSkills,
   initializeInstanceState,
   mergeProviderEnv,
   removeInstance,
+  syncPluginsAndSkills,
   type Instance,
 } from "@/config";
 import { SyncMode } from "@/constants";
@@ -29,8 +31,14 @@ const COPIED_ALL_MESSAGES: Record<SyncMode, string> = {
   [SyncMode.FullManual]: "✓ Copied all files from default Claude (full-manual mode)",
 };
 
-async function copyDefaultMcpServers(configDir: string): Promise<void> {
+async function linkDefaultPlugins(configDir: string, syncMode: SyncMode): Promise<void> {
+  if (syncMode === SyncMode.Auto) await syncPluginsAndSkills(configDir);
+  if (syncMode === SyncMode.HalfManual) await halfSyncPluginsAndSkills(configDir);
+}
+
+async function copyDefaultMcpServers(configDir: string, syncMode: SyncMode): Promise<void> {
   try {
+    await linkDefaultPlugins(configDir, syncMode);
     const copied = await copyMcpServersFromDefault(configDir);
     print(
       copied
@@ -46,13 +54,11 @@ async function copyFromDefault(configDir: string, copy: CopySelection, syncMode:
   if (copy.allFiles) {
     await copyAllFromDefault(configDir, syncMode);
     print(chalk.green(COPIED_ALL_MESSAGES[syncMode]));
-    return;
-  }
-  if (copy.settings) {
+  } else if (copy.settings) {
     await copySettingsFromDefault(configDir);
     print(chalk.green("✓ Copied settings.json"));
   }
-  if (copy.mcpServers) await copyDefaultMcpServers(configDir);
+  if (copy.mcpServers) await copyDefaultMcpServers(configDir, syncMode);
 }
 
 async function applyProvider(configDir: string, { template, apiKey }: ProviderSelection): Promise<void> {

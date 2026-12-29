@@ -1,5 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -149,6 +158,42 @@ describe("cli", () => {
       expect(run("add", "keyed", "--provider", "deepseek", "--api-key", "test-key", "--skip-prompts").exitCode).toBe(0);
       expect(statSync(join(home, ".claude-keyed", "settings.json")).mode & 0o777).toBe(0o600);
       expect(run("remove", "keyed", "--force").exitCode).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS * 2,
+  );
+
+  test(
+    "add keeps a file that is not a wrapper and refuses paths of another instance",
+    () => {
+      const file = join(home, "precious.txt");
+      writeFileSync(file, "user data");
+      expect(run("add", "clobber", "--binary", file, "--skip-prompts").stderr).toContain(
+        "is not a claude-multi wrapper",
+      );
+      expect(readFileSync(file, "utf-8")).toBe("user data");
+
+      expect(run("add", "first", "--skip-prompts").exitCode).toBe(0);
+      const shared = run("add", "second", "--config", join(home, ".claude-first"), "--skip-prompts");
+      expect(shared.stderr).toContain("Instance 'first' already uses the config directory");
+      expect(run("remove", "first", "--force").exitCode).toBe(0);
+      expect(run("list").stdout).toContain("No instances found.");
+    },
+    SPAWN_TIMEOUT_MS * 5,
+  );
+
+  test(
+    "add --copy-mcp links plugins in auto mode",
+    () => {
+      const claudeDir = join(home, ".claude");
+      mkdirSync(join(claudeDir, "plugins"), { recursive: true });
+      writeFileSync(join(claudeDir, "settings.json"), JSON.stringify({ mcpServers: { a: { command: "a" } } }));
+      expect(run("add", "linked", "--copy-mcp", "--auto-sync").exitCode).toBe(0);
+
+      const instanceDir = join(home, ".claude-linked");
+      expect(realpathSync(join(instanceDir, "plugins"))).toBe(realpathSync(join(claudeDir, "plugins")));
+      expect(readFileSync(join(instanceDir, "mcp.json"), "utf-8")).toContain('"a"');
+      expect(run("remove", "linked", "--force").exitCode).toBe(0);
+      rmSync(claudeDir, { recursive: true, force: true });
     },
     SPAWN_TIMEOUT_MS * 2,
   );

@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Auto-sync and `add --copy-all` no longer delete a real `plugins` or `skills` directory. They move it to `<name>.backup-<timestamp>` next to the link.
 - `add --copy-all` and `--copy-settings` no longer overwrite files left in the instance directory. A file that differs is renamed to `<file>.backup-<timestamp>` first.
 - `claude-multi add --config` refuses `~/.claude`, its parent directories, and anything inside it.
+- `claude-multi add` refuses a binary path that holds something other than a wrapper, and a config directory or binary path that another instance uses. `remove` deletes the binary path only when it is a wrapper.
+- `claude-multi add --copy-mcp` links plugins and skills in auto and half-manual mode, and works together with `--copy-all`.
 - New `settings.json` files are readable only by their owner, because they can hold an API key.
 - `claude-multi mcp verify` reports a server with an unknown type, or with no command or URL.
 - `claude-multi fix-symlinks` checks the links again after a repair and prints the reason when a repair fails.

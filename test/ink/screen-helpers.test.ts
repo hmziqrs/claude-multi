@@ -125,6 +125,7 @@ describe("mcp sources", () => {
     expect(findMcpProblem(http)).toContain("Missing URL");
     expect(findMcpProblem({ command: "npx" })).toBeNull();
     expect(findMcpProblem({})).toContain("Missing command");
+    expect(findMcpProblem({ url: "https://example.com/mcp" })).toContain("Missing type");
     expect(findMcpProblem({ ...stdio, type: "stdo" as McpServerType })).toContain("Unknown server type");
   });
 

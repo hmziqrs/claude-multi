@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, chmodSync, unlinkSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { resolve, dirname } from "node:path";
@@ -132,8 +132,22 @@ export function extractClaudePathFromWrapper(content: string): string | null {
   return nodeMatch?.[1] ?? null;
 }
 
+function isWrapper(path: string): boolean {
+  try {
+    return readFileSync(path, "utf-8").includes("CLAUDE_CONFIG_DIR");
+  } catch {
+    return false;
+  }
+}
+
 export async function createWrapper(options: WrapperOptions): Promise<void> {
   const { binaryPath, configDir } = options;
+  if (existsSync(binaryPath) && !isWrapper(binaryPath)) {
+    throw new ClaudeMultiError(
+      ErrorCode.INVALID_INPUT,
+      `'${binaryPath}' exists and is not a claude-multi wrapper. Move it or choose another --binary path.`,
+    );
+  }
 
   const binDir = dirname(binaryPath);
   if (!existsSync(binDir)) {
@@ -155,9 +169,7 @@ export async function createWrapper(options: WrapperOptions): Promise<void> {
 }
 
 export function removeWrapper(binaryPath: string): void {
-  if (existsSync(binaryPath)) {
-    unlinkSync(binaryPath);
-  }
+  if (isWrapper(binaryPath)) unlinkSync(binaryPath);
 }
 
 function firstNonEmpty(...values: (string | undefined)[]): string | undefined {
