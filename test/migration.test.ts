@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import type { Config } from "@/config";
 import { getClaudeMultiVersion } from "@/version";
 import { tryGetClaudePath, buildWrapperScript } from "@/wrapper";
+import { defined, restoreEnv } from "./test-utils";
 
 const originalEnv = process.env.CLAUDE_MULTI_HOME;
 let testDir: string;
@@ -24,7 +25,7 @@ function makeConfig(overrides: Partial<Config> = {}): Config {
     version: "1.0.0",
     instances: [],
     ...overrides,
-  } as Config;
+  };
 }
 
 function writeGlmSettings(instDir: string, env: Record<string, string> = {}) {
@@ -56,7 +57,7 @@ describe("Migration", () => {
   });
 
   afterEach(() => {
-    process.env.CLAUDE_MULTI_HOME = originalEnv;
+    restoreEnv("CLAUDE_MULTI_HOME", originalEnv);
     try {
       rmSync(testDir, { recursive: true, force: true });
     } catch {}
@@ -111,8 +112,8 @@ describe("Migration", () => {
         },
       });
       const cleared = clearMigrationFailure(config);
-      expect(cleared.migrationMeta!.migrationStatus).toBe("pending");
-      expect(cleared.migrationMeta!.failureInfo).toBeUndefined();
+      expect(cleared.migrationMeta?.migrationStatus).toBe("pending");
+      expect(defined(cleared.migrationMeta).failureInfo).toBeUndefined();
     });
 
     test("no-ops when no migrationMeta", async () => {
@@ -127,7 +128,7 @@ describe("Migration", () => {
     test("upgrades v1 config to v2", async () => {
       const { runMigration, CONFIG_VERSION } = await import("@/migration");
       const config = makeConfig();
-      const result = await runMigration(config);
+      const result = runMigration(config);
       expect(result.version).toBe(CONFIG_VERSION);
       expect(result.migrationMeta?.migrationStatus).toBe("completed");
       expect(result.migrationMeta?.migratedFromVersion).toBe("1.0.0");
@@ -136,7 +137,7 @@ describe("Migration", () => {
     test("skips when already at latest version", async () => {
       const { runMigration, CONFIG_VERSION } = await import("@/migration");
       const config = makeConfig({ version: CONFIG_VERSION });
-      const result = await runMigration(config);
+      const result = runMigration(config);
       expect(result.version).toBe(CONFIG_VERSION);
     });
 
@@ -148,7 +149,7 @@ describe("Migration", () => {
       writeFileSync(join(cmDir, "config.json"), JSON.stringify(makeConfig()));
 
       const config = makeConfig();
-      await runMigration(config);
+      runMigration(config);
 
       const backupDir = join(testDir, ".claude-multi", "backups");
       expect(existsSync(backupDir)).toBe(true);
@@ -175,16 +176,17 @@ describe("Migration", () => {
             binaryPath: join(testDir, "bin", "testinst"),
             createdAt: new Date().toISOString(),
             autoSync: false,
+            createdWithVersion: "0.5",
           },
         ],
       });
       writeFileSync(join(cmDir, "config.json"), JSON.stringify(config));
 
-      await runMigration(config);
+      runMigration(config);
 
       const backupDir = join(cmDir, "backups");
       const backups = readdirSync(backupDir);
-      const instBackup = join(backupDir, backups[0]!, "instances", "testinst", "settings.json");
+      const instBackup = join(backupDir, defined(backups[0]), "instances", "testinst", "settings.json");
       expect(existsSync(instBackup)).toBe(true);
     });
 
@@ -199,6 +201,7 @@ describe("Migration", () => {
             binaryPath: join(testDir, "bin", "ghost"),
             createdAt: new Date().toISOString(),
             autoSync: false,
+            createdWithVersion: "0.5",
           },
         ],
       });
@@ -206,7 +209,7 @@ describe("Migration", () => {
       const cmDir = join(testDir, ".claude-multi");
       mkdirSync(cmDir, { recursive: true });
 
-      const result = await runMigration(config);
+      const result = runMigration(config);
       expect(result.migrationMeta?.migrationStatus).toBe("completed");
     });
 
@@ -220,12 +223,12 @@ describe("Migration", () => {
       const config = makeConfig();
 
       try {
-        await runMigration(config);
+        runMigration(config);
         expect.unreachable("Should have thrown");
       } catch {
         expect(config.migrationMeta?.migrationStatus).toBe("failed");
         expect(config.migrationMeta?.failureInfo).toBeDefined();
-        expect(config.migrationMeta?.failureInfo!.error).toBeDefined();
+        expect(config.migrationMeta?.failureInfo?.error).toBeDefined();
       }
     });
   });
@@ -261,8 +264,8 @@ describe("Migration", () => {
       const cmDir = join(testDir, ".claude-multi");
       mkdirSync(cmDir, { recursive: true });
 
-      await createBackup(makeConfig());
-      await createBackup(makeConfig());
+      createBackup(makeConfig());
+      createBackup(makeConfig());
 
       const backups = listBackups();
       expect(backups.length).toBe(2);
@@ -275,7 +278,7 @@ describe("Migration", () => {
       mkdirSync(cmDir, { recursive: true });
 
       for (let i = 0; i < 5; i++) {
-        await createBackup(makeConfig());
+        createBackup(makeConfig());
       }
 
       const backups = listBackups();
@@ -300,7 +303,7 @@ describe("Migration", () => {
       );
 
       const config = makeConfig();
-      const result = await runMigration(config);
+      const result = runMigration(config);
       expect(result.version).toBe("1.0.0");
     });
   });
@@ -624,7 +627,7 @@ describe("Migration", () => {
       setTestConfigDir(testDir);
       try {
         const loaded = await loadConfig();
-        expect(loaded.instances[0]!.createdWithVersion).toBe(LEGACY_INSTANCE_VERSION);
+        expect(loaded.instances[0]?.createdWithVersion).toBe(LEGACY_INSTANCE_VERSION);
       } finally {
         clearTestConfigDir();
       }
@@ -652,7 +655,7 @@ describe("Migration", () => {
       setTestConfigDir(testDir);
       try {
         const loaded = await loadConfig();
-        expect(loaded.instances[0]!.createdWithVersion).toBe("0.6.1");
+        expect(loaded.instances[0]?.createdWithVersion).toBe("0.6.1");
       } finally {
         clearTestConfigDir();
       }
@@ -815,7 +818,7 @@ describe("Migration", () => {
       });
 
       const result = await runInstanceMigrations(config);
-      expect(result.instances[0]!.providerTemplate).toBe("kimi");
+      expect(result.instances[0]?.providerTemplate).toBe("kimi");
     });
 
     test("skips instance without settings.json", async () => {
@@ -841,7 +844,7 @@ describe("Migration", () => {
       });
 
       const result = await runInstanceMigrations(config);
-      expect(result.instances[0]!.providerTemplate).toBeUndefined();
+      expect(defined(result.instances[0]).providerTemplate).toBeUndefined();
     });
 
     test("preserves mimo-token SGP base URL during migration", async () => {
@@ -880,9 +883,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
       expect(settings.env.ANTHROPIC_AUTH_TOKEN).toBe("tp_test-sgp-key");
     });
@@ -923,9 +924,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-ams.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-ams.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
       expect(settings.env.ANTHROPIC_AUTH_TOKEN).toBe("tp_test-ams-key");
     });
@@ -966,9 +965,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-cn.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-cn.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
     });
 
@@ -1006,8 +1003,8 @@ describe("Migration", () => {
       });
 
       const result = await runInstanceMigrations(config);
-      expect(result.instances[0]!.providerRegion).toBe("sgp");
-      expect(result.instances[0]!.providerTemplate).toBe("mimo-token");
+      expect(result.instances[0]?.providerRegion).toBe("sgp");
+      expect(result.instances[0]?.providerTemplate).toBe("mimo-token");
     });
 
     test("uses stored providerRegion instead of detecting from URL", async () => {
@@ -1048,10 +1045,8 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
-      expect(result.instances[0]!.providerRegion).toBe("sgp");
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
+      expect(result.instances[0]?.providerRegion).toBe("sgp");
     });
 
     test("detects region from URL over stale stored providerRegion (V03)", async () => {
@@ -1092,10 +1087,8 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-ams.xiaomimimo.com/anthropic",
-      );
-      expect(result.instances[0]!.providerRegion).toBe("ams");
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-ams.xiaomimimo.com/anthropic");
+      expect(result.instances[0]?.providerRegion).toBe("ams");
     });
 
     test("repairs a stale providerRegion when the env already matches the URL", async () => {
@@ -1108,7 +1101,7 @@ describe("Migration", () => {
       const instDir = join(testDir, ".claude-stale-region-only");
       mkdirSync(instDir, { recursive: true });
 
-      const template = resolveRegionTemplate(getProviderTemplate("mimo-token")!, "ams");
+      const template = resolveRegionTemplate(defined(getProviderTemplate("mimo-token")), "ams");
       writeFileSync(
         join(instDir, "settings.json"),
         JSON.stringify({
@@ -1140,7 +1133,7 @@ describe("Migration", () => {
 
       const result = await runInstanceMigrations(config);
 
-      expect(result.instances[0]!.providerRegion).toBe("ams");
+      expect(result.instances[0]?.providerRegion).toBe("ams");
     });
 
     test("handles trailing slash in base URL (V01)", async () => {
@@ -1179,9 +1172,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
     });
 
     test("preserves base URL when region is unrecognizable (V02/V04)", async () => {
@@ -1221,9 +1212,7 @@ describe("Migration", () => {
       await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-custom.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-custom.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
     });
 
@@ -1265,10 +1254,8 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
-      expect(result.instances[0]!.providerRegion).toBe("sgp");
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
+      expect(result.instances[0]?.providerRegion).toBe("sgp");
     });
 
     test("preserves user-customized tunable env vars (V05)", async () => {
@@ -1412,7 +1399,7 @@ describe("Migration", () => {
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
       expect(settings.env.ANTHROPIC_MODEL).toBe("glm-5.4[1m]");
-      expect(result.instances[0]!.providerTemplate).toBe("glm");
+      expect(result.instances[0]?.providerTemplate).toBe("glm");
     });
 
     test("always overwrites hand-edited model slots", async () => {
@@ -1623,10 +1610,7 @@ describe("Migration", () => {
       const entries = readdirSync(backupsRoot);
       expect(entries.length).toBeGreaterThan(0);
       const backupSettings = JSON.parse(
-        readFileSync(
-          join(backupsRoot, entries[0]!, "instances", "glm-old", "settings.json"),
-          "utf-8",
-        ),
+        readFileSync(join(backupsRoot, defined(entries[0]), "instances", "glm-old", "settings.json"), "utf-8"),
       );
       expect(backupSettings.env.ANTHROPIC_MODEL).toBe("glm-5.2[1m]");
       expect(backupSettings.env.MAX_OUTPUT_TOKENS).toBe("64000");
@@ -1666,14 +1650,12 @@ describe("Migration", () => {
       const result = await runInstanceMigrations(config);
 
       const settings = JSON.parse(readFileSync(join(instDir, "settings.json"), "utf-8"));
-      expect(settings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
       expect(settings.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("32000");
       expect(settings.env.MAX_OUTPUT_TOKENS).toBeUndefined();
-      expect(result.instances[0]!.providerRegion).toBe("sgp");
-      expect(result.instances[0]!.providerTemplate).toBe("mimo-token");
+      expect(result.instances[0]?.providerRegion).toBe("sgp");
+      expect(result.instances[0]?.providerTemplate).toBe("mimo-token");
     });
 
     test("does not touch other providers' tunables", async () => {
@@ -1927,19 +1909,15 @@ describe("Migration", () => {
 
       const result = await runInstanceMigrations(config);
 
-      expect(result.instances[0]!.providerTemplate).toBe("kimi-highspeed");
+      expect(result.instances[0]?.providerTemplate).toBe("kimi-highspeed");
       const kimiSettings = JSON.parse(readFileSync(join(kimiFastDir, "settings.json"), "utf-8"));
       expect(kimiSettings.env.ANTHROPIC_MODEL).toBe("kimi-k3.1-pro-highspeed[1m]");
       expect(kimiSettings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("kimi-k3.1-pro[1m]");
 
-      expect(result.instances[1]!.providerTemplate).toBe("mimo-token-ultraspeed");
-      expect(result.instances[1]!.providerRegion).toBe("sgp");
-      const mimoSettings = JSON.parse(
-        readFileSync(join(mimoTokenUltraDir, "settings.json"), "utf-8"),
-      );
-      expect(mimoSettings.env.ANTHROPIC_BASE_URL).toBe(
-        "https://token-plan-sgp.xiaomimimo.com/anthropic",
-      );
+      expect(result.instances[1]?.providerTemplate).toBe("mimo-token-ultraspeed");
+      expect(result.instances[1]?.providerRegion).toBe("sgp");
+      const mimoSettings = JSON.parse(readFileSync(join(mimoTokenUltraDir, "settings.json"), "utf-8"));
+      expect(mimoSettings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(mimoSettings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro-ultraspeed[1m]");
       expect(mimoSettings.env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("mimo-v2.6-flash[1m]");
     });

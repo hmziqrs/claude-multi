@@ -1,19 +1,27 @@
-import React, { useState } from "react";
+import { useState, type FC } from "react";
 import { Box, Text } from "ink";
 import { Select, ConfirmInput } from "@inkjs/ui";
-import { Header } from "@/ink/components/Header";
+import { NoInstances, QuitHint, ScreenFrame } from "@/ink/components/ScreenFrame";
 import { StatusBar } from "@/ink/components/StatusBar";
+import { TreeRow } from "@/ink/components/TreeRow";
 import { useNavigation } from "@/ink/hooks/useNavigation";
 import { useConfig } from "@/ink/hooks/useConfig";
 import { useFadeIn } from "@/ink/hooks/useAnimations";
+import { removeInstance, type Instance } from "@/config";
+import { toMessage } from "@/errors";
+import { removeWrapper } from "@/wrapper";
+
+const TITLE = "🗑️ Remove Instance";
 
 type Step = "select" | "confirm" | "removing" | "done";
 
-const RemoveConfirm: React.FC<{
-  selected: { name: string; binaryPath: string; configDir: string };
+interface RemoveConfirmProps {
+  selected: Instance;
   onConfirm: () => void;
   onCancel: () => void;
-}> = ({ selected, onConfirm, onCancel }) => {
+}
+
+const RemoveConfirm: FC<RemoveConfirmProps> = ({ selected, onConfirm, onCancel }) => {
   const showWarning = useFadeIn(50);
   const showDetails = useFadeIn(120);
   const showConfirm = useFadeIn(250);
@@ -33,20 +41,12 @@ const RemoveConfirm: React.FC<{
       {showDetails && (
         <>
           <Box marginLeft={2} flexDirection="column">
-            <Box gap={1}>
-              <Text dimColor>├─</Text>
-              <Text dimColor bold>
-                Binary:
-              </Text>
+            <TreeRow label="Binary:">
               <Text dimColor>{selected.binaryPath}</Text>
-            </Box>
-            <Box gap={1}>
-              <Text dimColor>└─</Text>
-              <Text dimColor bold>
-                Config:
-              </Text>
+            </TreeRow>
+            <TreeRow label="Config:" last>
               <Text dimColor>{selected.configDir}</Text>
-            </Box>
+            </TreeRow>
           </Box>
           <Text dimColor>Config directory will NOT be deleted automatically.</Text>
         </>
@@ -61,111 +61,71 @@ const RemoveConfirm: React.FC<{
   );
 };
 
-export const RemoveInstance: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+function useRemoveFlow(onBack: () => void) {
   const { instances, reload } = useConfig();
   const [step, setStep] = useState<Step>("select");
-  const [selected, setSelected] = useState<(typeof instances)[0] | null>(null);
+  const [selected, setSelected] = useState<Instance | null>(null);
   const [error, setError] = useState("");
-  const [removedConfig, setRemovedConfig] = useState("");
 
-  useNavigation(() => {
-    if (step === "confirm") {
-      setStep("select");
-      setSelected(null);
-    } else if (step === "done") {
-      onBack();
-    } else {
-      onBack();
-    }
-  });
-
-  if (instances.length === 0) {
-    return (
-      <Box flexDirection="column" width="100" paddingX={2} paddingY={1}>
-        <Header title="🗑️ Remove Instance" />
-        <Text color="yellow">No instances found.</Text>
-        <Box marginTop={1}>
-          <Text dimColor>ESC to go back</Text>
-        </Box>
-      </Box>
-    );
-  }
-
-  const instanceOptions = instances.map((i) => ({
-    label: `${i.name} (${i.configDir})`,
-    value: i.name,
-  }));
-
-  const handleSelect = (value: string) => {
-    const inst = instances.find((i) => i.name === value);
-    if (inst) {
-      setSelected(inst);
-      setStep("confirm");
-    }
+  const cancel = () => {
+    setStep("select");
+    setSelected(null);
   };
 
-  const handleConfirm = async (confirmed: boolean) => {
-    if (!confirmed) {
-      setStep("select");
-      setSelected(null);
-      return;
-    }
+  useNavigation(() => {
+    if (step === "confirm") cancel();
+    else onBack();
+  });
+
+  const select = (name: string) => {
+    const instance = instances.find((i) => i.name === name);
+    if (!instance) return;
+    setSelected(instance);
+    setStep("confirm");
+  };
+
+  const remove = async () => {
     if (!selected) return;
     setStep("removing");
-
     try {
-      setRemovedConfig(selected.configDir);
-      const [{ removeInstance }, { removeWrapper }] = await Promise.all([
-        import("@/config"),
-        import("@/wrapper"),
-      ]);
-      const instance = await removeInstance(selected.name);
-      if (instance) removeWrapper(instance.binaryPath);
+      const removed = await removeInstance(selected.name);
+      if (removed) removeWrapper(removed.binaryPath);
       await reload();
       setStep("done");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(toMessage(err));
       setStep("select");
     }
   };
 
+  return { instances, step, selected, error, select, cancel, remove: () => void remove() };
+}
+
+export const RemoveInstance: FC<{ onBack: () => void }> = ({ onBack }) => {
+  const { instances, step, selected, error, select, cancel, remove } = useRemoveFlow(onBack);
+
+  if (instances.length === 0 && step !== "done") return <NoInstances title={TITLE} />;
+
+  const options = instances.map((i) => ({ label: `${i.name} (${i.configDir})`, value: i.name }));
+
   return (
-    <Box flexDirection="column" width="100" paddingX={2} paddingY={1}>
-      <Header title="🗑️ Remove Instance" />
-
+    <ScreenFrame title={TITLE}>
       {error && <StatusBar message={error} type="error" />}
-
       {step === "select" && (
         <Box flexDirection="column" gap={1}>
           <Text>Select an instance to remove:</Text>
-          <Select
-            options={instanceOptions}
-            visibleOptionCount={instanceOptions.length}
-            onChange={handleSelect}
-          />
+          <Select options={options} visibleOptionCount={options.length} onChange={select} />
         </Box>
       )}
-
-      {step === "confirm" && selected && (
-        <RemoveConfirm
-          selected={selected}
-          onConfirm={() => handleConfirm(true)}
-          onCancel={() => handleConfirm(false)}
-        />
-      )}
-
+      {step === "confirm" && selected && <RemoveConfirm selected={selected} onConfirm={remove} onCancel={cancel} />}
       {step === "removing" && <Text dimColor>Removing…</Text>}
-
       {step === "done" && selected && (
         <Box flexDirection="column" gap={1}>
           <StatusBar message={`'${selected.name}' removed successfully!`} type="success" />
-          <Text dimColor>To delete config: rm -rf {removedConfig}</Text>
+          <Text dimColor>To delete config: rm -rf {selected.configDir}</Text>
         </Box>
       )}
-
-      <Box marginTop={1}>
-        <Text dimColor>ESC back │ q quit</Text>
-      </Box>
-    </Box>
+      <QuitHint />
+    </ScreenFrame>
   );
 };

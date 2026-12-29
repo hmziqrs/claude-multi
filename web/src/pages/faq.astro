@@ -1,0 +1,117 @@
+---
+import { render } from "astro:content";
+import CtaPanel from "#brand/blocks/content/cta-panel.astro";
+import ReadingShell from "#brand/blocks/content/reading-shell.astro";
+import PageIntro from "#brand/blocks/site/page-intro.astro";
+import Prose from "#brand/blocks/site/prose.astro";
+import Section from "#brand/blocks/site/section.astro";
+import Question from "#brand/components/question.astro";
+import Questions from "#brand/components/questions.astro";
+import Rail from "#brand/components/rail.astro";
+import { Button } from "#brand/starwind/button/index.ts";
+import { faqPage } from "@hmziqrs/brand-core/structured-data";
+import { slug as slugOf } from "@hmziqrs/brand-core/scroll-spy";
+import { GITHUB, SITE_URL } from "#src/lib/constants";
+import { allQuestions } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { plainText } from "#src/lib/plain-text";
+import Site from "#src/layouts/Site.astro";
+
+const reviewed = "2026-10-31";
+const questions = await allQuestions();
+const rendered = await Promise.all(
+  questions.map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+const topics = [...new Set(questions.map((entry) => entry.data.category))].map((name) => ({
+  name,
+  id: `faq-${slugOf(name)}`,
+  items: rendered.filter(({ entry }) => entry.data.category === name),
+}));
+const jsonLd = {
+  ...faqPage({
+    url: `${SITE_URL}/faq/`,
+    faqs: questions.map((entry) => ({
+      question: entry.data.question,
+      answer: plainText(entry.body ?? entry.data.description),
+    })),
+  }),
+  dateModified: reviewed,
+};
+---
+
+<Site
+  head={{
+    title: "claude-multi FAQ: Claude Code providers and setup",
+    description:
+      "Common questions about claude-multi: installation, providers, plugin syncing, MCP servers, troubleshooting, and more.",
+    structuredData: [jsonLd, crumbsJsonLd([{ name: "FAQ", path: "/faq/" }])],
+  }}
+  rhythm="flush"
+>
+  <div class="flex flex-col gap-16 py-16 md:py-24">
+    <Section>
+      <PageIntro title="Frequently asked questions." note={`Reviewed ${reviewed}`}>
+        <p class="text-muted-foreground">
+          Answers with links to the docs, source code, and the relevant TUI screens. New here? Start with the
+          {" "}<a href="/docs/" class="underline underline-offset-4">docs</a>, compare{" "}
+          <a href="/providers/" class="underline underline-offset-4">providers</a>, or read the{" "}
+          <a href="/blog/" class="underline underline-offset-4">blog</a>.
+        </p>
+      </PageIntro>
+    </Section>
+
+    <Section>
+      <ReadingShell railAt="lg" measure={false} class="pt-0 pb-0">
+        <nav slot="start" aria-label="Questions" class="text-sm">
+          <Rail
+            groups={topics.map((topic) => ({
+              title: topic.name,
+              items: topic.items.map(({ entry }) => ({ id: entry.id, label: entry.data.question })),
+            }))}
+            driver="scrollspy"
+            label="Questions"
+          />
+        </nav>
+        <div class="flex min-w-0 flex-col gap-16">
+          {
+            topics.map((topic) => (
+              <section aria-labelledby={topic.id}>
+                <h2 id={topic.id} class="border-b pb-3 text-lg font-medium">
+                  {topic.name}
+                </h2>
+                <Questions class="max-w-none">
+                  {topic.items.map(({ entry, Content }) => (
+                    <Question id={entry.id} class="scroll-mt-24">
+                      <h3 slot="question" class="text-base font-medium text-foreground">
+                        {entry.data.question}
+                      </h3>
+                      <Prose>
+                        <Content />
+                      </Prose>
+                    </Question>
+                  ))}
+                </Questions>
+              </section>
+            ))
+          }
+          <CtaPanel title="Open an issue" line="If your question is missing, ask on GitHub. We read them.">
+            <Fragment slot="actions">
+              <Button href={`${GITHUB}/issues`} size="lg" target="_blank" rel="noopener noreferrer">
+                Ask on GitHub
+              </Button>
+              <Button href="/docs/" size="lg" variant="outline">Browse docs</Button>
+            </Fragment>
+          </CtaPanel>
+        </div>
+      </ReadingShell>
+    </Section>
+  </div>
+</Site>
+
+<script>
+  import { jumpTo } from "@hmziqrs/brand-core/rich-blocks";
+
+  const open = () => jumpTo(decodeURIComponent(location.hash.slice(1)), 96);
+  if (location.hash) open();
+  window.addEventListener("hashchange", open);
+</script>

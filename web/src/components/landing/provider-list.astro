@@ -1,0 +1,34 @@
+---
+import Section from "#brand/blocks/site/section.astro";
+import ListRow from "#brand/components/list-row.astro";
+import { allProviders } from "#src/lib/content";
+import { templateCount, templateRows } from "#src/lib/templates";
+
+const providers = await allProviders();
+const rows = providers.map(({ id, data }) => ({
+  href: `/providers/${id}/`,
+  name: templateRows.find((row) => row.name === id)?.displayName ?? data.provider,
+  tagline: data.tagline,
+  command: `claude-${id}`,
+}));
+---
+
+<Section
+  id="providers"
+  title={`${providers.length} providers, ${templateCount} templates.`}
+  more={{ label: "All providers", href: "/providers/" }}
+>
+  <ul class="grid gap-x-12 lg:grid-cols-2">
+    {
+      rows.map((row) => (
+        <li class="flex min-w-0 border-t">
+          <ListRow href={row.href} class="w-full py-4">
+            <span slot="title" class="font-medium">{row.name}</span>
+            <span slot="meta" class="text-sm text-muted-foreground">{row.tagline}</span>
+            <code slot="actions" class="font-mono text-xs text-muted-foreground max-sm:hidden">{row.command}</code>
+          </ListRow>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

@@ -1,0 +1,20 @@
+---
+import NotFoundPage from "#brand/blocks/content/not-found-page.astro";
+import Site from "#src/layouts/Site.astro";
+---
+
+<Site
+  head={{
+    title: "Page not found | claude-multi",
+    description: "The page you requested does not exist.",
+    robots: "noindex,nofollow",
+  }}
+>
+  <NotFoundPage
+    data={{
+      title: "Page not found",
+      lede: "This URL doesn't point to anything. The page probably moved, or the link was wrong.",
+      home: { label: "Back to home", href: "/" },
+    }}
+  />
+</Site>

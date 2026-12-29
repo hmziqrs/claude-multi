@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile, mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import { join, basename } from "path";
 
-const BLOG_DIR = join(import.meta.dir, "../web/content/blog");
+const BLOG_DIR = join(import.meta.dir, "../web/src/content/blog");
 const OUTPUT_DIR = join(import.meta.dir, "../audio");
 const TTS_BASE_URL = process.env.TTS_BASE_URL ?? "http://localhost:8880";
 const API_URL = `${TTS_BASE_URL}/v1/audio/speech`;
@@ -92,4 +92,4 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+await main();

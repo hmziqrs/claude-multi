@@ -7,12 +7,12 @@ import { generateWrapperScriptSafe } from "@/wrapper";
 export type TemplateMismatchStatus = "match" | "mismatch" | "unknown";
 export type WrapperMismatchStatus = "match" | "mismatch" | "missing" | "unknown";
 
-export interface TemplateDiagnostic {
+interface TemplateDiagnostic {
   status: TemplateMismatchStatus;
   providerName: string | null;
 }
 
-export interface WrapperDiagnostic {
+interface WrapperDiagnostic {
   status: WrapperMismatchStatus;
 }
 

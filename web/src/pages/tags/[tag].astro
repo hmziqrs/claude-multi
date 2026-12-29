@@ -1,0 +1,32 @@
+---
+import PostList from "#brand/blocks/content/post-list.astro";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import { allPosts, type Post } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { postItem, tagCounts } from "#src/lib/posts";
+import Site from "#src/layouts/Site.astro";
+
+export async function getStaticPaths() {
+  return tagCounts(await allPosts()).map(([tag, posts]) => ({ params: { tag }, props: { posts } }));
+}
+
+type Props = { posts: Post[] };
+
+const { posts } = Astro.props;
+const { tag } = Astro.params;
+---
+
+<Site
+  head={{
+    title: `Posts tagged ${tag} | claude-multi`,
+    description: `Posts on the claude-multi blog tagged ${tag}.`,
+    structuredData: crumbsJsonLd([
+      { name: "Tags", path: "/tags/" },
+      { name: `${tag}`, path: `/tags/${tag}/` },
+    ]),
+  }}
+>
+  <SitePage title={`#${tag}`} back={{ label: "All tags", href: "/tags/" }}>
+    <PostList posts={posts.map(postItem)} as="h2" />
+  </SitePage>
+</Site>

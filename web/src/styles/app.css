@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "#brand/styles/index.css";
+
+:root {
+  /* why: the kit's prose.css reads --font-mono, but Tailwind emits no variable for a font declared in an inline theme. */
+  --font-mono: var(--default-mono-font-family);
+}

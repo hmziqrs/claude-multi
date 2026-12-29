@@ -1,0 +1,36 @@
+---
+import PostList from "#brand/blocks/content/post-list.astro";
+import Section from "#brand/blocks/site/section.astro";
+import CopyRow from "#brand/components/copy-row.astro";
+import { Button } from "#brand/starwind/button/index.ts";
+import Hero from "#src/components/landing/hero.astro";
+import { installCommands } from "#src/components/landing/install";
+import Isolation from "#src/components/landing/isolation.astro";
+import ProviderList from "#src/components/landing/provider-list.astro";
+import Why from "#src/components/landing/why.astro";
+import { SITE_DESCRIPTION } from "#src/lib/constants";
+import { allPosts } from "#src/lib/content";
+import { postItem } from "#src/lib/posts";
+import Site from "#src/layouts/Site.astro";
+
+const posts = (await allPosts()).slice(0, 3).map(postItem);
+---
+
+<Site
+  head={{ title: "claude-multi: a separate Claude Code for every provider", description: SITE_DESCRIPTION }}
+  rhythm="landing"
+>
+  <Hero />
+  <Why />
+  <Isolation />
+  <ProviderList />
+  <Section id="notes" title="Latest posts" more={{ label: "All posts", href: "/blog/" }} rule>
+    <PostList posts={posts} variant="pictures" />
+  </Section>
+  <Section id="install" band="orange" title="Install claude-multi" layout="center">
+    <div class="flex flex-col items-center gap-6">
+      <CopyRow value={installCommands[0][1]} width="wide" copy="icon" class="dark w-full max-w-[30rem] bg-background text-start text-foreground" />
+      <Button href="/docs/getting-started/" size="lg">Get started</Button>
+    </div>
+  </Section>
+</Site>

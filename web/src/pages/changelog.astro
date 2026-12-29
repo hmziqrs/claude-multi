@@ -1,0 +1,29 @@
+---
+import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.astro";
+import { changelogPage } from "@hmziqrs/brand-core/changelog";
+import { GITHUB } from "#src/lib/constants";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { changelog, latestVersion } from "#src/lib/release";
+import Site from "#src/layouts/Site.astro";
+---
+
+<Site
+  head={{
+    title: "claude-multi changelog | Claude Code CLI releases",
+    description: `The claude-multi changelog for Claude Code CLI releases, up to v${latestVersion}. Provider templates, fixes, and migration notes.`,
+    structuredData: crumbsJsonLd([{ name: "Changelog", path: "/changelog/" }]),
+  }}
+  rhythm="flush"
+>
+  <ReleaseTimelinePage
+    {...changelogPage(changelog)}
+    title="claude-multi changelog for Claude Code."
+    accent="Claude Code."
+    lede="This page tracks claude-multi CLI releases for Claude Code. Entries come from CHANGELOG.md and cover CLI behavior, provider templates, installs, and migrations. Day-to-day website CSS and CI changes are not listed unless they shipped with a release."
+    links={[
+      { label: "View on GitHub", href: `${GITHUB}/releases`, external: true },
+      { label: "CHANGELOG.md", href: `${GITHUB}/blob/master/CHANGELOG.md`, external: true },
+      { label: "Get started", href: "/docs/getting-started/" },
+    ]}
+  />
+</Site>

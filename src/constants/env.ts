@@ -1,6 +1,3 @@
-/**
- * User-customizable tunables: PRESERVED during template sync, EXCLUDED from staleness detection.
- */
 export const TUNABLE_ENV_VARS: ReadonlySet<string> = new Set([
   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
   "CLAUDE_CODE_MAX_CONTEXT_TOKENS",

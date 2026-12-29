@@ -5,47 +5,40 @@ on:
   pull_request:
     branches: [master]
     paths:
-      - 'bin/**'
-      - 'src/**'
-      - 'package.json'
-      - '.github/workflows/test-install.yml'
+      - "bin/**"
+      - "src/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/actions/**"
+      - ".github/workflows/test-install.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-install-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  # ─────────────────────────────────────────────
-  # Build once on Linux, upload tarball as artifact
-  # ─────────────────────────────────────────────
   build:
     name: Build tarball
     runs-on: ubuntu-latest
-
     outputs:
       tgz: ${{ steps.pack.outputs.tgz }}
-
     steps:
       - uses: actions/checkout@v7
-
-      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-
-      - name: Install deps + build + pack
-        id: pack
-        run: |
-          bun install
-          bun run build
-          TGZ=$(npm pack --ignore-scripts --silent)
-          echo "tgz=$TGZ" >> "$GITHUB_OUTPUT"
-          echo "Packed: $TGZ"
-
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run build
+      - id: pack
+        run: echo "tgz=$(npm pack --ignore-scripts --silent)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: tarball
           path: ${{ steps.pack.outputs.tgz }}
           retention-days: 1
 
-  # ─────────────────────────────────────────────
-  # Linux / bun — no node in PATH
-  # ─────────────────────────────────────────────
   linux-bun-only:
     name: Linux / bun (no node)
     needs: build
@@ -82,9 +75,6 @@ jobs:
           env PATH="$CLEAN" claude-multi --version
           env PATH="$CLEAN" claude-multi --help
 
-  # ─────────────────────────────────────────────
-  # Linux / node — no bun in PATH
-  # ─────────────────────────────────────────────
   linux-node-only:
     name: Linux / node (no bun)
     needs: build
@@ -93,7 +83,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -110,9 +100,7 @@ jobs:
           npm install -g "$(pwd)/artifact/${{ needs.build.outputs.tgz }}"
           claude-multi --version
           claude-multi --help
-  # ─────────────────────────────────────────────
-  # Linux / npm global — bun wins over node
-  # ─────────────────────────────────────────────
+
   linux-npm-bun-wins:
     name: Linux / npm global (bun wins over node)
     needs: build
@@ -125,7 +113,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -142,11 +130,6 @@ jobs:
           grep -q '#!/usr/bin/env sh' "$REAL" || (echo "ERROR: wrong shebang" && exit 1)
           claude-multi --version
 
-  # ─────────────────────────────────────────────
-  # Windows / bun — pure cmd.exe
-  # bun's .exe shim resolves #!/usr/bin/env sh via PATH lookup for sh.
-  # Git for Windows ships sh.exe in usr\bin (not on PATH by default).
-  # ─────────────────────────────────────────────
   windows-bun-global:
     name: Windows / bun (cmd.exe)
     needs: build
@@ -185,10 +168,6 @@ jobs:
         run: claude-multi --help
         shell: cmd
 
-  # ─────────────────────────────────────────────
-  # Windows / node — npm global install
-  # npm generates a .cmd that calls node directly (no sh needed)
-  # ─────────────────────────────────────────────
   windows-node-npm:
     name: Windows / node via npm
     needs: build
@@ -201,7 +180,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -217,9 +196,7 @@ jobs:
       - name: Run --version (Git Bash)
         run: claude-multi --version
         shell: bash
-  # ─────────────────────────────────────────────
-  # Windows / local npm install
-  # ─────────────────────────────────────────────
+
   windows-local-npm:
     name: Windows / local npm install
     needs: build
@@ -232,7 +209,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:
@@ -253,9 +230,6 @@ jobs:
         run: node_modules/.bin/claude-multi --version
         shell: bash
 
-  # ─────────────────────────────────────────────
-  # macOS / bun global
-  # ─────────────────────────────────────────────
   macos-bun-global:
     name: macOS / bun global
     needs: build
@@ -277,9 +251,6 @@ jobs:
           claude-multi --version
           claude-multi --help
 
-  # ─────────────────────────────────────────────
-  # macOS / node — npm global, no bun
-  # ─────────────────────────────────────────────
   macos-node-npm:
     name: macOS / node via npm (no bun)
     needs: build
@@ -288,7 +259,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - uses: actions/download-artifact@v8
         with:

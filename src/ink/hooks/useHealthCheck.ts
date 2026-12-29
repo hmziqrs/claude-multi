@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import type { Instance } from "@/config";
-import type { MigrationMeta } from "@/config";
+import type { Instance, MigrationMeta } from "@/config";
 import {
   runHealthChecks,
   loadHealthStatus,
@@ -10,6 +9,15 @@ import {
   type HealthIssue,
 } from "@/health";
 
+function withPreviousDismissals(found: HealthIssue[]): HealthIssue[] {
+  const dismissedIds = new Set(
+    loadHealthStatus()
+      .issues.filter((issue) => issue.dismissed)
+      .map((issue) => issue.id),
+  );
+  return found.map((issue) => ({ ...issue, dismissed: dismissedIds.has(issue.id) ? true : issue.dismissed }));
+}
+
 export function useHealthCheck(
   instances: Instance[],
   migrationStatus: MigrationMeta | null,
@@ -17,40 +25,19 @@ export function useHealthCheck(
   enabled = true,
 ) {
   const [issues, setIssues] = useState<HealthIssue[]>([]);
-  const [checking, setChecking] = useState(false);
 
   const runChecks = useCallback(() => {
     if (!enabled) return;
-    setChecking(true);
     try {
-      const found = runHealthChecks(instances, migrationStatus, instanceMigrationsPending);
-      const previous = loadHealthStatus();
-
-      const dismissedMap = new Map<string, boolean>();
-      for (const i of previous.issues) {
-        if (i.dismissed) dismissedMap.set(i.id, true);
-      }
-      const merged = found.map((issue) => ({
-        ...issue,
-        dismissed: dismissedMap.has(issue.id) ? true : issue.dismissed,
-      }));
-
-      saveHealthStatus({
-        lastChecked: new Date().toISOString(),
-        issues: merged,
-      });
-
+      const merged = withPreviousDismissals(runHealthChecks(instances, migrationStatus, instanceMigrationsPending));
+      saveHealthStatus({ lastChecked: new Date().toISOString(), issues: merged });
       setIssues(merged.filter((i) => !i.resolved && !i.dismissed));
-    } catch {
-    } finally {
-      setChecking(false);
-    }
+    } catch {}
   }, [instances, migrationStatus, instanceMigrationsPending, enabled]);
 
   useEffect(() => {
-    if (!enabled) return;
     runChecks();
-  }, [runChecks, enabled]);
+  }, [runChecks]);
 
   const dismiss = useCallback((id: string) => {
     dismissIssueAction(id);
@@ -62,9 +49,5 @@ export function useHealthCheck(
     setIssues([]);
   }, []);
 
-  const retry = useCallback(() => {
-    runChecks();
-  }, [runChecks]);
-
-  return { issues, checking, runChecks, dismiss, dismissAll, retry };
+  return { issues, dismiss, dismissAll, retry: runChecks };
 }

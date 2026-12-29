@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Text } from "ink";
 import { Select } from "@inkjs/ui";
-import type { Instance } from "@/ink/hooks/useConfig";
+import type { Instance } from "@/config";
 
 interface InstanceSelectMenuProps {
   instances: Instance[];

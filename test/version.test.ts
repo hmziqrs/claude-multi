@@ -3,13 +3,8 @@ import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chdir } from "node:process";
-import { ClaudeMultiError, ErrorCode } from "@/errors";
-import {
-  getClaudeCodeVersion,
-  getClaudeMultiVersion,
-  parseClaudeVersion,
-  updateClaudeCode,
-} from "@/version";
+import { type ClaudeMultiError, ErrorCode } from "@/errors";
+import { getClaudeCodeVersion, getClaudeMultiVersion, parseClaudeVersion, updateClaudeCode } from "@/version";
 
 describe("getClaudeMultiVersion", () => {
   test("returns a valid semver string regardless of cwd", () => {
@@ -67,31 +62,23 @@ describe("Claude Code version and update", () => {
     }
   });
 
-  test.skipIf(process.platform === "win32")(
-    "reads the version from the resolved claude binary",
-    () => {
-      process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude(
-        '#!/bin/sh\necho "9.8.7 (Claude Code)"\n',
-      ).path;
+  test.skipIf(process.platform === "win32")("reads the version from the resolved claude binary", () => {
+    process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude('#!/bin/sh\necho "9.8.7 (Claude Code)"\n').path;
 
-      expect(getClaudeCodeVersion()).toBe("9.8.7");
-    },
-  );
+    expect(getClaudeCodeVersion()).toBe("9.8.7");
+  });
 
-  test.skipIf(process.platform === "win32")(
-    "update runs claude update on that binary and nothing else",
-    () => {
-      let log = "";
-      process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude((logPath) => {
-        log = logPath;
-        return `#!/bin/sh\nprintf '%s\\n' "$*" >> "${logPath}"\nexit 0\n`;
-      }).path;
+  test.skipIf(process.platform === "win32")("update runs claude update on that binary and nothing else", () => {
+    let log = "";
+    process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude((logPath) => {
+      log = logPath;
+      return `#!/bin/sh\nprintf '%s\\n' "$*" >> "${logPath}"\nexit 0\n`;
+    }).path;
 
-      updateClaudeCode();
+    updateClaudeCode();
 
-      expect(readFileSync(log, "utf-8")).toBe("update\n");
-    },
-  );
+    expect(readFileSync(log, "utf-8")).toBe("update\n");
+  });
 
   test.skipIf(process.platform === "win32")("a failed update surfaces as UPDATE_FAILED", () => {
     process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude("#!/bin/sh\nexit 1\n").path;
@@ -110,12 +97,10 @@ describe("Claude Code version and update", () => {
 describe("Claude Code package references", () => {
   test("no source file names the @anthropic-ai/claude-code npm package", () => {
     const src = join(import.meta.dir, "..", "src");
-    const files = readdirSync(src, { recursive: true })
+    const files = readdirSync(src, { recursive: true, encoding: "utf-8" })
       .filter((entry) => /\.tsx?$/.test(entry))
       .map((entry) => join(src, entry));
 
-    expect(
-      files.filter((file) => readFileSync(file, "utf-8").includes("@anthropic-ai/claude-code")),
-    ).toEqual([]);
+    expect(files.filter((file) => readFileSync(file, "utf-8").includes("@anthropic-ai/claude-code"))).toEqual([]);
   });
 });

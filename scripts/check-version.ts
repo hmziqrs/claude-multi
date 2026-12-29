@@ -71,9 +71,7 @@ async function main() {
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(
       process.env.GITHUB_OUTPUT,
-      `should_publish=${shouldPublish}\n` +
-        `package_version=${pkg.version}\n` +
-        `npm_version=${npmVersion}\n`,
+      `should_publish=${shouldPublish}\n` + `package_version=${pkg.version}\n` + `npm_version=${npmVersion}\n`,
     );
   }
 

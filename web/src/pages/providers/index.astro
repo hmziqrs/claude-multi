@@ -1,0 +1,96 @@
+---
+import CtaPanel from "#brand/blocks/content/cta-panel.astro";
+import RichBlocks from "#brand/blocks/content/rich-blocks.astro";
+import RichText from "#brand/blocks/content/rich-text.astro";
+import OutlineCard from "#brand/blocks/site/outline-card.astro";
+import PageIntro from "#brand/blocks/site/page-intro.astro";
+import Section from "#brand/blocks/site/section.astro";
+import DataTable from "#brand/components/data-table.astro";
+import { Button } from "#brand/starwind/button/index.ts";
+import { allProviders } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { howToChoose, planColumns, planIntro, planRows, providerNotes, templateIntro, templateNote } from "#src/lib/providers-copy";
+import { templateCount, templateRows } from "#src/lib/templates";
+import Site from "#src/layouts/Site.astro";
+
+const providers = await allProviders();
+const rows = templateRows.map((row) => [
+  row.name,
+  row.displayName,
+  row.host,
+  row.opus,
+  row.sonnet,
+  row.fable,
+  row.haiku,
+]);
+const columns = ["Template", "Display name", "Endpoint", "Opus model", "Sonnet model", "Fable model", "Haiku model"];
+---
+
+<Site
+  head={{
+    title: `Claude Code providers: ${providers.length} integrations, ${templateCount} templates`,
+    description: `Compare ${providers.length} AI providers and ${templateCount} templates for Claude Code, including GLM, MiniMax, DeepSeek, Kimi, Qwen, and OpenRouter. Setup, pricing, and models.`,
+    structuredData: crumbsJsonLd([{ name: "Providers", path: "/providers/" }]),
+  }}
+  rhythm="flush"
+>
+  <div class="flex flex-col gap-24 py-16 md:py-24">
+    <Section>
+      <PageIntro
+        lede="claude-multi routes Claude Code to the provider you pick. Each provider exposes a native Anthropic-compatible endpoint, so setup is a single command. Each page below lists setup steps, pricing, and use cases."
+        note={`${providers.length} providers, ${templateCount} templates. Last verified 2026-12-18.`}
+      >
+        <Fragment slot="title">Every provider <span class="whitespace-nowrap">claude-multi</span> supports.</Fragment>
+      </PageIntro>
+    </Section>
+
+    <Section>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          providers.map(({ id, data }) => (
+            <li class="flex">
+              <OutlineCard href={`/providers/${id}/`} class="w-full">
+                <h2 class="text-base font-medium">{data.title}</h2>
+                <p>{data.description}</p>
+                <code class="font-mono text-xs [overflow-wrap:anywhere]">{data.setupCommand}</code>
+                <p class="mt-auto text-muted-foreground">{data.pricing}</p>
+              </OutlineCard>
+            </li>
+          ))
+        }
+      </ul>
+    </Section>
+
+    <Section title="How to choose" rule>
+      <RichBlocks blocks={howToChoose(providers.length)} class="max-w-[46rem]" />
+    </Section>
+
+    <Section title="Template reference" rule>
+      <div class="flex min-w-0 flex-col gap-6">
+        <p class="max-w-[46rem] text-muted-foreground"><RichText text={templateIntro} /></p>
+        <DataTable variant="lines" columns={columns} rows={rows} />
+        <p class="max-w-[46rem] text-sm text-muted-foreground"><RichText text={templateNote} /></p>
+      </div>
+    </Section>
+
+    <Section title="Pay per token vs. subscription" rule>
+      <div class="flex min-w-0 flex-col gap-6">
+        <p class="max-w-[46rem] text-muted-foreground">{planIntro}</p>
+        <DataTable variant="lines" columns={planColumns} rows={planRows} />
+        <RichBlocks blocks={providerNotes} class="max-w-[46rem]" />
+      </div>
+    </Section>
+
+    <Section>
+      <CtaPanel
+        title="Set up your first instance"
+        line="The getting started guide walks through installing claude-multi and adding your first instance. It takes about two minutes."
+      >
+        <Fragment slot="actions">
+          <Button href="/docs/getting-started/" size="lg">Get started</Button>
+          <Button href="/faq/" size="lg" variant="outline">Read the FAQ</Button>
+        </Fragment>
+      </CtaPanel>
+    </Section>
+  </div>
+</Site>

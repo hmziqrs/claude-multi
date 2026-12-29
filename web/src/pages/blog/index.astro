@@ -1,0 +1,33 @@
+---
+import Byline from "#brand/blocks/content/byline.astro";
+import PostList from "#brand/blocks/content/post-list.astro";
+import Container from "#brand/blocks/site/container.astro";
+import PageIntro from "#brand/blocks/site/page-intro.astro";
+import { allPosts } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import { postItem } from "#src/lib/posts";
+import Site from "#src/layouts/Site.astro";
+
+const posts = (await allPosts()).map(postItem);
+---
+
+<Site
+  head={{
+    title: "claude-multi blog: Claude Code providers and setup",
+    description:
+      "Build notes from working on claude-multi and posts on running multiple Claude Code instances side by side.",
+    structuredData: crumbsJsonLd([{ name: "Blog", path: "/blog/" }]),
+  }}
+>
+  <Container size="wide" class="flex flex-col gap-12">
+    <PageIntro title="The claude-multi blog">
+      <p class="text-muted-foreground">
+        Notes on running Claude Code against more than one provider: setup, model migrations, and the design of
+        claude-multi. Start with the <a href="/docs/" class="underline underline-offset-4">docs</a> for install steps, or
+        browse <a href="/providers/" class="underline underline-offset-4">providers</a> to compare plans and endpoints.
+      </p>
+    </PageIntro>
+    <PostList posts={posts} as="h2" />
+    <Byline />
+  </Container>
+</Site>

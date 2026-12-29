@@ -1,5 +1,3 @@
-#!/usr/bin/env bun
-
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -13,39 +11,25 @@ if (!version) {
   process.exit(2);
 }
 
-const changelog = readFileSync(resolve("CHANGELOG.md"), "utf8");
-const lines = changelog.split("\n");
+const HEADING_RE = /^## \[([^\]]+)\]/;
 
-const headingRe = /^## \[([^\]]+)\]/;
-let start = -1;
-let end = lines.length;
+function sectionFor(lines: string[], wanted: string): string | null {
+  const start = lines.findIndex((line) => line.match(HEADING_RE)?.[1] === wanted);
+  if (start === -1) return null;
 
-for (let i = 0; i < lines.length; i++) {
-  const line = lines[i];
-  if (line === undefined) continue;
-  const m = line.match(headingRe);
-  if (!m) continue;
-  if (start === -1 && m[1] === version) {
-    start = i;
-    continue;
-  }
-  if (start !== -1) {
-    end = i;
-    break;
-  }
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => HEADING_RE.test(line));
+  const body = (end === -1 ? rest : rest.slice(0, end)).join("\n");
+  return `${body.replace(/^\n+/, "").replace(/\n+$/, "")}\n`;
 }
 
-if (start === -1) {
+const changelog = readFileSync(resolve("CHANGELOG.md"), "utf8");
+const section = sectionFor(changelog.split("\n"), version);
+
+if (section === null) {
   console.error(`No CHANGELOG section found for version ${version}`);
   process.exit(1);
 }
-
-const section =
-  lines
-    .slice(start + 1, end)
-    .join("\n")
-    .replace(/^\n+/, "")
-    .replace(/\n+$/, "") + "\n";
 
 if (outPath) {
   writeFileSync(resolve(outPath), section);

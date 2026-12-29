@@ -8,7 +8,7 @@ export function useTypewriter(text: string, speed = 25) {
   useEffect(() => {
     if (isCapture() || text.length === 0) {
       setCharCount(text.length);
-      return;
+      return undefined;
     }
     setCharCount(0);
     let i = 0;
@@ -29,17 +29,18 @@ export function useDrawLine(length: number, delay = 0, speed = 2) {
   useEffect(() => {
     if (isCapture()) {
       setDrawn(length);
-      return;
+      return undefined;
     }
     setDrawn(0);
     let intervalId: ReturnType<typeof setInterval> | undefined;
     const start = setTimeout(() => {
       let current = 0;
-      intervalId = setInterval(() => {
+      const timer = setInterval(() => {
         current = Math.min(current + speed, length);
         setDrawn(current);
-        if (current >= length) clearInterval(intervalId!);
+        if (current >= length) clearInterval(timer);
       }, 8);
+      intervalId = timer;
     }, delay);
     return () => {
       clearTimeout(start);
@@ -56,7 +57,7 @@ export function useStaggeredReveal(count: number, delay = 40) {
   useEffect(() => {
     if (isCapture()) {
       setVisible(count);
-      return;
+      return undefined;
     }
     setVisible(0);
     let current = 0;
@@ -81,7 +82,7 @@ export function useFadeIn(delay = 0) {
         setVisible(true);
         visibleRef.current = true;
       }
-      return;
+      return undefined;
     }
     const timer = setTimeout(() => {
       setVisible(true);
@@ -97,7 +98,7 @@ export function usePulse(frames = ["●", "○", "●"], speed = 500) {
   const [frame, setFrame] = useState(0);
 
   useEffect(() => {
-    if (isCapture()) return;
+    if (isCapture()) return undefined;
     const timer = setInterval(() => {
       setFrame((f) => (f + 1) % frames.length);
     }, speed);
@@ -113,11 +114,11 @@ export function useCounter(target: number, duration = 600) {
   useEffect(() => {
     if (isCapture()) {
       setValue(target);
-      return;
+      return undefined;
     }
     if (target === 0) {
       setValue(0);
-      return;
+      return undefined;
     }
     const steps = Math.min(target, 20);
     const stepTime = duration / steps;

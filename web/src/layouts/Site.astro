@@ -1,0 +1,25 @@
+---
+import "#src/styles/app.css";
+import SiteLayout from "#brand/blocks/site/site-layout.astro";
+import type { Props as SiteHeadProps } from "#brand/blocks/site/site-head.astro";
+import { headImage } from "#src/lib/head-image";
+import { siteJsonLd } from "#src/lib/json-ld";
+import { footerStatus } from "#src/lib/release";
+
+interface Props {
+  head: SiteHeadProps;
+  rhythm?: "landing" | "page" | "flush";
+}
+
+const { head, rhythm = "page" } = Astro.props;
+const extra = head.structuredData === undefined ? [] : [head.structuredData].flat();
+---
+
+<SiteLayout
+  head={{ robots: "", image: headImage(Astro.url.pathname, head.title ?? "claude-multi"), ...head, structuredData: [...siteJsonLd(), ...extra] }}
+  rhythm={rhythm}
+  footer={{ status: footerStatus }}
+>
+  <meta slot="head" name="seznam-wmt" content="e9Kf235nZIkJ3433Jw66gSduJ2aZ6vkj" />
+  <slot />
+</SiteLayout>

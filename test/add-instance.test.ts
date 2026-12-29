@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { AutoSyncTestHelper, restoreEnv } from "./test-utils";
+import { AutoSyncTestHelper, defined, restoreEnv } from "./test-utils";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import {
   addInstance,
@@ -15,23 +15,22 @@ import {
   clearTestConfigDir,
   type Instance,
 } from "@/config";
-import { createWrapper, removeWrapper, getDefaultBinaryPath } from "@/wrapper";
+import { createWrapper, removeWrapper } from "@/wrapper";
 
 const makeInstance = (name: string, base: string): Instance => ({
   name,
   configDir: join(base, `.claude-${name}`),
   binaryPath: join(base, "bin", `claude-${name}`),
   createdAt: new Date().toISOString(),
+  createdWithVersion: "0.16.0",
 });
 
 describe("handleAddInstance (component-level tests)", () => {
   let helper: AutoSyncTestHelper;
-  let defaultClaudeDir: string;
 
   beforeEach(async () => {
     helper = new AutoSyncTestHelper();
-    const setup = await helper.setup();
-    defaultClaudeDir = setup.defaultClaudeDir;
+    await helper.setup();
   });
 
   afterEach(() => {
@@ -50,7 +49,7 @@ describe("handleAddInstance (component-level tests)", () => {
       try {
         await createWrapper({
           name: "test",
-          configDir: helper.getInstanceConfigDir()!,
+          configDir: defined(helper.getInstanceConfigDir()),
           binaryPath,
         });
         expect(readFileSync(binaryPath, "utf-8")).toContain(claudePath);
@@ -64,40 +63,20 @@ describe("handleAddInstance (component-level tests)", () => {
 
   describe("copySettingsFromDefault", () => {
     it("should copy settings from default to target", async () => {
-      const configDir = helper.getInstanceConfigDir()!;
+      const configDir = defined(helper.getInstanceConfigDir());
       await copySettingsFromDefault(configDir);
       const settings = await readClaudeSettings(configDir);
       expect(settings).not.toBeNull();
-      expect(settings!.enabledPlugins).toBeDefined();
+      expect(settings?.enabledPlugins).toBeDefined();
     });
   });
 
   describe("copyAllFromDefault", () => {
     it("should copy all files when requested", async () => {
-      const configDir = join(helper.getInstanceConfigDir()!, "..", "test-full");
+      const configDir = join(defined(helper.getInstanceConfigDir()), "..", "test-full");
       await copyAllFromDefault(configDir, false);
       expect(existsSync(join(configDir, "settings.json"))).toBe(true);
       expect(existsSync(join(configDir, "plugins", "plugin1.json"))).toBe(true);
-    });
-  });
-
-  describe("name validation", () => {
-    const NAME_PATTERN = /^[a-zA-Z0-9-_]+$/;
-
-    it("should accept valid names", () => {
-      expect(NAME_PATTERN.test("foo")).toBe(true);
-      expect(NAME_PATTERN.test("my-instance")).toBe(true);
-      expect(NAME_PATTERN.test("test_123")).toBe(true);
-      expect(NAME_PATTERN.test("abc-def_456")).toBe(true);
-    });
-
-    it("should reject names with spaces", () => {
-      expect(NAME_PATTERN.test("foo bar")).toBe(false);
-    });
-
-    it("should reject empty or whitespace names", () => {
-      expect(NAME_PATTERN.test("")).toBe(false);
-      expect(NAME_PATTERN.test("   ")).toBe(false);
     });
   });
 
@@ -112,6 +91,21 @@ describe("handleAddInstance (component-level tests)", () => {
     afterEach(() => {
       clearTestConfigDir();
       rmSync(testConfigDir, { recursive: true, force: true });
+    });
+
+    it.each(["foo", "my-instance", "test_123", "abc-def_456", "v1.2"])("accepts the name %p", async (name) => {
+      await addInstance(makeInstance(name, testConfigDir));
+
+      const config = await loadConfig();
+      expect(config.instances.map((i) => i.name)).toEqual([name]);
+    });
+
+    it.each(["foo bar", "", "   ", "../escape", "a/b", "a..b", "-flag"])("rejects the name %p", async (name) => {
+      const add = addInstance(makeInstance(name, testConfigDir));
+      await expect(add).rejects.toMatchObject({ code: ErrorCode.INVALID_INPUT });
+
+      const config = await loadConfig();
+      expect(config.instances).toHaveLength(0);
     });
 
     it("rejects duplicate name and leaves exactly one entry in config", async () => {

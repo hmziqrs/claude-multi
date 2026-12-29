@@ -1,40 +1,63 @@
-import React, { useState } from "react";
+import { useState, type FC } from "react";
 import { Box, Text } from "ink";
 import { MultiSelect } from "@inkjs/ui";
-import { Header } from "@/ink/components/Header";
-import { StatusBar } from "@/ink/components/StatusBar";
-import { useNavigation } from "@/ink/hooks/useNavigation";
+import { NoInstances, QuitHint, ScreenFrame } from "@/ink/components/ScreenFrame";
 import { useConfig } from "@/ink/hooks/useConfig";
-import { useMessage } from "@/ink/hooks/useMessage";
+import { useNavigation } from "@/ink/hooks/useNavigation";
 import { useStaggeredReveal, useFadeIn } from "@/ink/hooks/useAnimations";
-import { SyncMode } from "@/constants";
-import { getSyncMode } from "@/config";
+import { resyncLinks } from "@/ink/util/resync-links";
+import { detectBrokenSymlinks, getSyncMode, type Instance } from "@/config";
+
+const TITLE = "🔄 Re-sync Symlinks";
 
 type Step = "select" | "fixing" | "done";
 
-const SymlinkResults: React.FC<{
-  results: { name: string; broken: string[]; all: string[]; fixed: boolean }[];
-}> = ({ results }) => {
+interface FixResult {
+  name: string;
+  broken: string[];
+  all: string[];
+  fixed: boolean;
+}
+
+async function fixInstance(instance: Instance): Promise<FixResult> {
+  const { broken, all } = detectBrokenSymlinks(instance.configDir);
+  const result = { name: instance.name, broken, all };
+  if (broken.length === 0) return { ...result, fixed: true };
+  try {
+    await resyncLinks(instance.configDir, getSyncMode(instance));
+    return { ...result, fixed: true };
+  } catch {
+    return { ...result, fixed: false };
+  }
+}
+
+const LinkStatus: FC<{ result: FixResult }> = ({ result }) => {
+  const { broken, all, fixed } = result;
+  if (broken.length > 0) {
+    return fixed ? (
+      <Text color="green">✅ Fixed: {broken.join(", ")}</Text>
+    ) : (
+      <Text color="red">❌ Failed: {broken.join(", ")}</Text>
+    );
+  }
+  return all.length > 0 ? (
+    <Text color="green">✅ All OK: {all.join(", ")}</Text>
+  ) : (
+    <Text dimColor>no symlinks (manual)</Text>
+  );
+};
+
+const SymlinkResults: FC<{ results: FixResult[] }> = ({ results }) => {
   const visibleCount = useStaggeredReveal(results.length, 80);
   const showDone = useFadeIn(results.length * 80 + 100);
 
   return (
     <Box flexDirection="column" gap={0}>
-      {results.slice(0, visibleCount).map((r) => (
-        <Box key={r.name} marginLeft={2} flexDirection="column">
+      {results.slice(0, visibleCount).map((result) => (
+        <Box key={result.name} marginLeft={2} flexDirection="column">
           <Box gap={1}>
-            <Text bold>{r.name}</Text>
-            {r.broken.length > 0 ? (
-              r.fixed ? (
-                <Text color="green">✅ Fixed: {r.broken.join(", ")}</Text>
-              ) : (
-                <Text color="red">❌ Failed: {r.broken.join(", ")}</Text>
-              )
-            ) : r.all.length > 0 ? (
-              <Text color="green">✅ All OK: {r.all.join(", ")}</Text>
-            ) : (
-              <Text dimColor>no symlinks (manual)</Text>
-            )}
+            <Text bold>{result.name}</Text>
+            <LinkStatus result={result} />
           </Box>
         </Box>
       ))}
@@ -47,97 +70,39 @@ const SymlinkResults: React.FC<{
   );
 };
 
-export const FixSymlinks: React.FC<{ onBack: () => void }> = ({ onBack }) => {
-  const { instances, detectBrokenSymlinks, syncPluginsAndSkills, halfSyncPluginsAndSkills } =
-    useConfig();
+export const FixSymlinks: FC<{ onBack: () => void }> = ({ onBack }) => {
+  const { instances } = useConfig();
   const [step, setStep] = useState<Step>("select");
-  const [results, setResults] = useState<
-    { name: string; broken: string[]; all: string[]; fixed: boolean }[]
-  >([]);
-  const { error, setError } = useMessage();
+  const [results, setResults] = useState<FixResult[]>([]);
 
-  useNavigation(() => {
-    if (step === "done") onBack();
-    else onBack();
-  });
+  useNavigation(onBack);
 
-  if (instances.length === 0) {
-    return (
-      <Box flexDirection="column" width="100" paddingX={2} paddingY={1}>
-        <Header title="🔄 Re-sync Symlinks" />
-        <Text color="yellow">No instances found.</Text>
-        <Box marginTop={1}>
-          <Text dimColor>ESC to go back</Text>
-        </Box>
-      </Box>
-    );
-  }
+  if (instances.length === 0) return <NoInstances title={TITLE} />;
 
-  const instanceOptions = instances.map((i) => {
-    const mode = getSyncMode(i);
-    return {
-      label: `${i.name} (${mode})`,
-      value: i.name,
-    };
-  });
+  const options = instances.map((i) => ({ label: `${i.name} (${getSyncMode(i)})`, value: i.name }));
 
-  const handleSelect = async (selectedNames: string[]) => {
+  const fixSelected = async (names: string[]) => {
     setStep("fixing");
-    setError("");
-
-    const instanceMap = new Map(instances.map((i) => [i.name, i]));
-    const fixResults = await Promise.all(
-      selectedNames.map(async (name) => {
-        const instance = instanceMap.get(name);
-        if (!instance) return null;
-        const diagnosis = detectBrokenSymlinks(instance.configDir);
-        const hasBroken = diagnosis.broken.length > 0;
-        const mode = getSyncMode(instance);
-
-        if (hasBroken) {
-          try {
-            if (mode === SyncMode.Auto) {
-              await syncPluginsAndSkills(instance.configDir);
-            } else if (mode === SyncMode.HalfManual) {
-              await halfSyncPluginsAndSkills(instance.configDir);
-            }
-            return { name, broken: diagnosis.broken, all: diagnosis.all, fixed: true };
-          } catch {
-            return { name, broken: diagnosis.broken, all: diagnosis.all, fixed: false };
-          }
-        } else {
-          return { name, broken: diagnosis.broken, all: diagnosis.all, fixed: true };
-        }
-      }),
-    );
-    setResults(fixResults.filter(Boolean) as typeof results);
+    const selected = names.flatMap((name) => instances.find((i) => i.name === name) ?? []);
+    setResults(await Promise.all(selected.map(fixInstance)));
     setStep("done");
   };
 
   return (
-    <Box flexDirection="column" width="100" paddingX={2} paddingY={1}>
-      <Header title="🔄 Re-sync Symlinks" />
-
-      {error && <StatusBar message={error} type="error" />}
-
+    <ScreenFrame title={TITLE}>
       {step === "select" && (
         <Box flexDirection="column" gap={1}>
           <Text>Select instances to fix:</Text>
           <MultiSelect
-            options={instanceOptions}
-            visibleOptionCount={instanceOptions.length}
-            onSubmit={handleSelect}
+            options={options}
+            visibleOptionCount={options.length}
+            onSubmit={(names) => void fixSelected(names)}
           />
         </Box>
       )}
-
       {step === "fixing" && <Text dimColor>Fixing symlinks…</Text>}
-
       {step === "done" && <SymlinkResults results={results} />}
-
-      <Box marginTop={1}>
-        <Text dimColor>ESC back │ q quit</Text>
-      </Box>
-    </Box>
+      <QuitHint />
+    </ScreenFrame>
   );
 };

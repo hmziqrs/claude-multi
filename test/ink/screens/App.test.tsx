@@ -1,6 +1,5 @@
 import { describe, it, expect, afterEach } from "bun:test";
 import { render, cleanup } from "ink-testing-library";
-import React from "react";
 import { Box, Text } from "ink";
 import { Header } from "@/ink/components/Header";
 import { InstanceCard } from "@/ink/components/InstanceCard";
@@ -23,6 +22,7 @@ describe("Ink Visual Snapshot Tests", () => {
         binaryPath: "/home/.local/bin/claude-glm",
         createdAt: "2025-01-01T00:00:00.000Z",
         autoSync: true,
+        createdWithVersion: "0.8.1",
       },
       {
         name: "g2",
@@ -30,6 +30,7 @@ describe("Ink Visual Snapshot Tests", () => {
         binaryPath: "/home/.local/bin/claude-g2",
         createdAt: "2025-06-01T00:00:00.000Z",
         autoSync: false,
+        createdWithVersion: "0.8.1",
       },
     ];
 
@@ -74,6 +75,7 @@ describe("Ink Visual Snapshot Tests", () => {
       binaryPath: "/home/.local/bin/claude-glm",
       createdAt: "2025-01-01T00:00:00.000Z",
       autoSync: true,
+      createdWithVersion: "0.8.1",
     };
 
     const { lastFrame } = render(

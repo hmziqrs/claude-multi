@@ -1,0 +1,82 @@
+---
+import { render } from "astro:content";
+import DocsPager from "#brand/blocks/content/docs-pager.astro";
+import PageIntro from "#brand/blocks/site/page-intro.astro";
+import Prose from "#brand/blocks/site/prose.astro";
+import Section from "#brand/blocks/site/section.astro";
+import CopyRow from "#brand/components/copy-row.astro";
+import PagerLink from "#brand/components/pager-link.astro";
+import { SITE_NAME, SITE_URL } from "#src/lib/constants";
+import { allProviders } from "#src/lib/content";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import Site from "#src/layouts/Site.astro";
+
+export async function getStaticPaths() {
+  const providers = await allProviders();
+  return providers.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: providers[index - 1], next: providers[index + 1] },
+  }));
+}
+
+type Entry = Awaited<ReturnType<typeof allProviders>>[number];
+type Props = { entry: Entry; prev?: Entry; next?: Entry };
+
+const { entry, prev, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const path = `/providers/${entry.id}/`;
+const link = (other?: Entry) => (other ? { title: other.data.provider, href: `/providers/${other.id}/` } : undefined);
+const page = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: data.title,
+  description: data.description,
+  url: `${SITE_URL}${path}`,
+  ...(data.updated ? { dateModified: data.updated.toISOString() } : {}),
+  isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+};
+---
+
+<Site
+  head={{
+    title: data.title,
+    description: data.description,
+    type: "article",
+    structuredData: [
+      page,
+      crumbsJsonLd([
+        { name: "Providers", path: "/providers/" },
+        { name: data.title, path },
+      ]),
+    ],
+  }}
+  rhythm="flush"
+>
+  <article class="flex flex-col gap-12 py-16 md:py-24">
+    <Section>
+      <div class="flex max-w-[46rem] flex-col gap-6">
+        <PageIntro title={data.title} lede={data.tagline} note={data.provider} />
+        <CopyRow value={data.setupCommand} />
+      </div>
+    </Section>
+
+    <Section>
+      <Prose size="page" copy class="max-w-[46rem]">
+        <h2>Use cases</h2>
+        <ul>
+          {data.useCases.map((useCase) => <li>{useCase}</li>)}
+        </ul>
+        <Content />
+        <p>Pricing: {data.pricing}</p>
+      </Prose>
+    </Section>
+
+    <Section>
+      <div class="flex max-w-[46rem] flex-col gap-8">
+        <DocsPager prev={link(prev)} next={link(next)} />
+        <PagerLink href="/providers/" kind="prev" label="All providers" />
+      </div>
+    </Section>
+  </article>
+</Site>

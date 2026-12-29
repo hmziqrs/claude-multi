@@ -1,0 +1,173 @@
+---
+import LegalDocument from "#brand/blocks/content/legal-document.astro";
+import { Button } from "#brand/starwind/button/index.ts";
+import type { LegalDocumentProps } from "@hmziqrs/brand-core/props";
+import { GITHUB } from "#src/lib/constants";
+import { crumbsJsonLd } from "#src/lib/json-ld";
+import Site from "#src/layouts/Site.astro";
+
+const issues = `${GITHUB}/issues`;
+
+const doc: LegalDocumentProps["doc"] = {
+  title: "Privacy Policy.",
+  accent: "Policy.",
+  updated: "2026-05-20",
+  close: { label: "Open an issue", href: issues, external: true },
+  sections: [
+    {
+      id: "scope",
+      title: "Scope",
+      blocks: [
+        ["p", "This privacy policy covers **the claude-multi marketing website** hosted at `claude-multi.hmziq.xyz`."],
+        [
+          "p",
+          "It does not cover the claude-multi command-line tool itself. The CLI runs entirely on your machine, makes no outbound connections of its own, and collects no telemetry. Any data sent by the CLI is sent to the AI providers you configure (Anthropic, GLM, MiniMax, DeepSeek, etc.) and is governed by their privacy policies, not ours.",
+        ],
+      ],
+    },
+    {
+      id: "data-we-collect",
+      title: "Data we collect",
+      blocks: [
+        ["p", "When you visit this website, Google Firebase Analytics records the following anonymized signals:"],
+        [
+          "ul",
+          [
+            "The pages you visit on this site",
+            "Approximate location (country and region, derived from IP, IP itself is not stored)",
+            "Device type, operating system, and browser",
+            "Referrer URL (the link you clicked to arrive here)",
+            "Session duration and bounce events",
+          ],
+        ],
+        [
+          "p",
+          "We use this data exclusively to understand which pages are useful, where readers come from, and whether to invest more time in particular sections of the docs.",
+        ],
+      ],
+    },
+    {
+      id: "data-we-dont",
+      title: "Data we don't collect",
+      blocks: [
+        [
+          "ul",
+          [
+            "Your name, email, or any personally identifiable information",
+            "API keys, credentials, or any data from your local CLI",
+            "The content of your conversations with any AI provider",
+            "Your full IP address (Firebase truncates it for analytics)",
+            "Cross-site behavior (we don't run third-party advertising trackers)",
+          ],
+        ],
+      ],
+    },
+    {
+      id: "cookies",
+      title: "Cookies",
+      blocks: [
+        [
+          "p",
+          "Firebase Analytics sets first-party cookies (typically `_ga`, `_ga_*`) to distinguish unique visitors and sessions. These cookies expire after up to two years. You can delete them at any time through your browser's cookie controls.",
+        ],
+      ],
+    },
+    {
+      id: "third-party",
+      title: "Third-party services",
+      blocks: [
+        ["p", "This site loads resources from a small number of external services:"],
+        [
+          "defs",
+          [
+            [
+              "Google Firebase Analytics",
+              "Page and session analytics. See [Firebase Privacy](https://firebase.google.com/support/privacy).",
+            ],
+            [
+              "Google Fonts",
+              "We load Inter and JetBrains Mono from Google's CDN. See the [Google Fonts privacy FAQ](https://developers.google.com/fonts/faq/privacy).",
+            ],
+            [
+              "GitHub",
+              "External links to [github.com](https://github.com/hmziqrs/claude-multi) redirect there; GitHub's privacy practices apply once you leave this site.",
+            ],
+          ],
+        ],
+      ],
+    },
+    {
+      id: "your-rights",
+      title: "Your rights",
+      blocks: [
+        [
+          "p",
+          "Under GDPR (EU/EEA) and CCPA (California), you have the right to know what data is processed, to request deletion, and to object to processing. Because the data we collect is anonymized and not tied to any identifier we control, the practical exercise of these rights is browser-side: clear your cookies or block the analytics script and the data linking stops. If you believe data has been improperly collected, contact us using the channel below.",
+        ],
+      ],
+    },
+    {
+      id: "opt-out",
+      title: "How to opt out",
+      blocks: [
+        [
+          "ul",
+          [
+            "Use a privacy-focused browser (Brave, Firefox with Enhanced Tracking Protection)",
+            "Browse in incognito / private mode",
+            "Install uBlock Origin or a similar content blocker",
+            "Use the official [Google Analytics Opt-out Browser Add-on](https://tools.google.com/dlpage/gaoptout)",
+          ],
+        ],
+      ],
+    },
+    {
+      id: "children",
+      title: "Children's privacy",
+      blocks: [
+        [
+          "p",
+          "This site is a developer tool for adults building software. It is not directed at children under 13, and we do not knowingly collect data from them.",
+        ],
+      ],
+    },
+    {
+      id: "changes",
+      title: "Changes to this policy",
+      blocks: [
+        [
+          "p",
+          `If we change this policy materially, we'll update the "last updated" date at the top of this page. The full version history lives in the GitHub repository, so you can [audit every change](${GITHUB}/commits/master/web/src/pages/privacy.astro).`,
+        ],
+      ],
+    },
+    {
+      id: "contact",
+      title: "Contact",
+      blocks: [
+        [
+          "p",
+          `Questions, concerns, or takedown requests? Open an [issue on GitHub](${issues}). It's the fastest channel and it leaves a public record.`,
+        ],
+      ],
+    },
+  ],
+};
+---
+
+<Site
+  head={{
+    title: "Privacy Policy - claude-multi | Data & Cookie Practices",
+    description:
+      "How the claude-multi marketing site handles your data. Firebase Analytics, cookies, third-party services, and how to opt out. The CLI itself collects no data.",
+    robots: "noindex,nofollow",
+    structuredData: crumbsJsonLd([{ name: "Privacy", path: "/privacy/" }]),
+  }}
+>
+  <LegalDocument
+    doc={doc}
+    lede="This page explains what this website (claude-multi.hmziq.xyz) collects, what it doesn't, and how to opt out. The CLI itself collects nothing."
+  >
+    <Button slot="aside" href="/terms/" variant="ghost">Read the terms</Button>
+  </LegalDocument>
+</Site>

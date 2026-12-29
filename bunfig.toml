@@ -1,0 +1,122 @@
+[install]
+linker = "hoisted"
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = [
+  "@hmziqrs/brand-core",
+  "@hmziqrs/brand-textures",
+  "@hmziqrs/brand-check",
+  "@hmziqrs/brand-astro",
+  "@hmziqrs/brand-svelte",
+]
+
+[fmt]
+printWidth = 120
+singleQuote = false
+semi = true
+tabWidth = 2
+trailingComma = "all"
+sortPackageJson = false
+ignorePatterns = [
+  "**/dist/**",
+  "**/dist.next/**",
+  "**/dist.old/**",
+  "**/.astro/**",
+  "**/.svelte-kit/**",
+  "**/.expo/**",
+  "**/.turbo/**",
+  "**/.wrangler/**",
+  "build/**",
+  "bin/claude-multi.js",
+  ".agents/**",
+  ".claude/**",
+  ".zcode/**",
+]
+
+[lint]
+typeAware = true
+denyWarnings = true
+ignorePatterns = ["build/**", "bin/claude-multi.js", "**/dist/**", "**/.astro/**", ".agents/**", ".claude/**"]
+
+[lint.categories]
+correctness = "off"
+suspicious = "off"
+pedantic = "off"
+perf = "off"
+style = "off"
+restriction = "off"
+nursery = "off"
+
+[lint.rules]
+"typescript/no-explicit-any" = "error"
+"typescript/ban-ts-comment" = [
+  "error",
+  { "ts-expect-error" = "allow-with-description", ts-ignore = true, ts-nocheck = true, ts-check = false },
+]
+"typescript/consistent-type-imports" = ["error", { disallowTypeAnnotations = false }]
+"typescript/no-extra-non-null-assertion" = "error"
+"typescript/no-wrapper-object-types" = "error"
+"typescript/no-unsafe-declaration-merging" = "error"
+"typescript/no-namespace" = "error"
+"typescript/no-this-alias" = "error"
+"typescript/no-non-null-assertion" = "error"
+"typescript/no-empty-object-type" = "error"
+"typescript/no-inferrable-types" = "error"
+no-empty = ["error", { allowEmptyCatch = true }]
+no-unused-vars = ["error", { caughtErrors = "none" }]
+no-useless-catch = "error"
+no-throw-literal = "off"
+"unicorn/throw-new-error" = "error"
+"unicorn/error-message" = "error"
+eqeqeq = ["error", "always", { null = "ignore" }]
+no-eval = "error"
+no-new-func = "error"
+no-param-reassign = "error"
+no-implicit-coercion = "error"
+no-shadow = "error"
+prefer-const = "error"
+no-else-return = "error"
+no-lonely-if = "error"
+no-unneeded-ternary = "error"
+no-useless-return = "error"
+"unicorn/no-useless-spread" = "error"
+"unicorn/no-useless-fallback-in-spread" = "error"
+"import/no-duplicates" = "error"
+require-await = "error"
+"promise/no-nesting" = "error"
+complexity = ["error", { max = 15 }]
+max-depth = ["error", { max = 3 }]
+max-lines-per-function = ["error", { max = 100, skipBlankLines = true, skipComments = true }]
+max-params = ["error", { max = 5 }]
+"import/no-cycle" = "error"
+"typescript/switch-exhaustiveness-check" = [
+  "error",
+  { considerDefaultExhaustiveForUnions = false, requireDefaultForNonUnion = false },
+]
+"typescript/no-floating-promises" = "error"
+"typescript/await-thenable" = "error"
+"typescript/no-unnecessary-type-assertion" = "error"
+"typescript/no-unsafe-argument" = "error"
+"typescript/no-redundant-type-constituents" = "error"
+"typescript/no-duplicate-type-constituents" = "error"
+"typescript/no-unnecessary-boolean-literal-compare" = "error"
+"typescript/restrict-template-expressions" = "error"
+"typescript/no-base-to-string" = "error"
+"typescript/no-misused-promises" = "error"
+"typescript/only-throw-error" = "error"
+"typescript/return-await" = ["error", "in-try-catch"]
+"typescript/consistent-return" = "error"
+"typescript/no-unsafe-return" = "error"
+"typescript/prefer-nullish-coalescing" = "error"
+"typescript/no-misused-spread" = "off"
+"typescript/no-meaningless-void-operator" = "off"
+
+[[lint.overrides]]
+files = ["**/src/**"]
+[lint.overrides.rules]
+no-console = "error"
+
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx", "**/scripts/**", "**/brand-dev-check.*"]
+[lint.overrides.rules]
+no-console = "off"
+max-lines-per-function = "off"
