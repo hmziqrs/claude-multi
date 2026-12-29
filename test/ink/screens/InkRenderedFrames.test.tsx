@@ -1,12 +1,10 @@
 import { describe, it, expect, afterEach } from "bun:test";
 import { render, cleanup } from "ink-testing-library";
-import React from "react";
 import { Box, Text } from "ink";
 import { Header } from "@/ink/components/Header";
 import { Footer } from "@/ink/components/Footer";
 import { InstanceCard } from "@/ink/components/InstanceCard";
 import { StatusBar } from "@/ink/components/StatusBar";
-import { StepIndicator } from "@/ink/components/StepIndicator";
 
 describe("Ink Rendered Frame Tests", () => {
   afterEach(() => cleanup());
@@ -19,6 +17,7 @@ describe("Ink Rendered Frame Tests", () => {
         binaryPath: "/home/.local/bin/claude-glm",
         createdAt: "2025-01-01T00:00:00.000Z",
         autoSync: true,
+        createdWithVersion: "0.8.1",
       },
       {
         name: "g2",
@@ -26,6 +25,7 @@ describe("Ink Rendered Frame Tests", () => {
         binaryPath: "/home/.local/bin/claude-g2",
         createdAt: "2025-06-01T00:00:00.000Z",
         autoSync: false,
+        createdWithVersion: "0.8.1",
       },
     ];
 
@@ -54,6 +54,7 @@ describe("Ink Rendered Frame Tests", () => {
         binaryPath: "/home/.local/bin/claude-glm",
         createdAt: "2025-01-01T00:00:00.000Z",
         autoSync: true,
+        createdWithVersion: "0.8.1",
       },
     ];
 
@@ -80,6 +81,7 @@ describe("Ink Rendered Frame Tests", () => {
       binaryPath: "/home/.local/bin/claude-glm",
       createdAt: "2025-01-01T00:00:00.000Z",
       autoSync: true,
+      createdWithVersion: "0.8.1",
     };
 
     const { lastFrame } = render(

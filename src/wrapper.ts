@@ -6,7 +6,7 @@ import { execSync } from "node:child_process";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { detectPackageManager } from "@/util/runtime";
 
-export interface WrapperOptions {
+interface WrapperOptions {
   name: string;
   configDir: string;
   binaryPath: string;
@@ -39,19 +39,18 @@ set "CLAUDE_CONFIG_DIR=${safeConfigDir}"
 `;
 }
 
-export function getClaudePath(): string {
-  const override = process.env.CLAUDE_MULTI_CLAUDE_PATH;
-  if (override) {
-    const resolved = resolve(override);
-    if (!existsSync(resolved)) {
-      throw new ClaudeMultiError(
-        ErrorCode.CLAUDE_NOT_FOUND,
-        `CLAUDE_MULTI_CLAUDE_PATH points to ${resolved} but that file does not exist`,
-      );
-    }
-    return resolved;
+function resolveOverride(override: string): string {
+  const resolved = resolve(override);
+  if (!existsSync(resolved)) {
+    throw new ClaudeMultiError(
+      ErrorCode.CLAUDE_NOT_FOUND,
+      `CLAUDE_MULTI_CLAUDE_PATH points to ${resolved} but that file does not exist`,
+    );
   }
+  return resolved;
+}
 
+function findClaudeOnPath(): string {
   try {
     const command = process.platform === "win32" ? "where claude" : "which claude";
     const claudePath = execSync(command, { encoding: "utf-8" }).trim();
@@ -75,6 +74,11 @@ export function getClaudePath(): string {
       { cause: err },
     );
   }
+}
+
+export function getClaudePath(): string {
+  const override = process.env.CLAUDE_MULTI_CLAUDE_PATH;
+  return override ? resolveOverride(override) : findClaudeOnPath();
 }
 
 export function tryGetClaudePath(): string | null {
@@ -156,25 +160,31 @@ export function removeWrapper(binaryPath: string): void {
   }
 }
 
+function firstNonEmpty(...values: (string | undefined)[]): string | undefined {
+  return values.find(Boolean);
+}
+
+function windowsPnpmDir(appData: string): string {
+  const pnpmHome = process.env.PNPM_HOME;
+  if (pnpmHome) return pnpmHome;
+  const localAppData = process.env.LOCALAPPDATA;
+  return localAppData ? resolve(localAppData, "pnpm") : resolve(appData, "npm");
+}
+
+function windowsBinDir(): string {
+  const pm = detectPackageManager();
+  const home = firstNonEmpty(process.env.USERPROFILE, process.env.HOME) ?? homedir();
+  const appData = process.env.APPDATA ?? "";
+  const binDirs: Record<typeof pm, string> = {
+    bun: resolve(home, ".bun", "bin"),
+    npm: resolve(appData, "npm"),
+    pnpm: windowsPnpmDir(appData),
+  };
+  return binDirs[pm];
+}
+
 export function getDefaultBinaryPath(name: string): string {
-  let binDir: string;
-
-  if (process.platform === "win32") {
-    const pm = detectPackageManager();
-    const home = process.env.USERPROFILE || process.env.HOME || homedir();
-    const appData = process.env.APPDATA || "";
-    const localAppData = process.env.LOCALAPPDATA || "";
-    const pnpmDir = process.env.PNPM_HOME || (localAppData ? resolve(localAppData, "pnpm") : resolve(appData, "npm"));
-    const windowsBinDirs: Record<typeof pm, string> = {
-      bun: resolve(home, ".bun", "bin"),
-      npm: resolve(appData, "npm"),
-      pnpm: pnpmDir,
-    };
-    binDir = windowsBinDirs[pm];
-  } else {
-    binDir = resolve(process.env.HOME || homedir(), ".local", "bin");
-  }
-
-  const binaryName = process.platform === "win32" ? `claude-${name}.cmd` : `claude-${name}`;
-  return resolve(binDir, binaryName);
+  if (process.platform === "win32") return resolve(windowsBinDir(), `claude-${name}.cmd`);
+  const home = firstNonEmpty(process.env.HOME) ?? homedir();
+  return resolve(home, ".local", "bin", `claude-${name}`);
 }

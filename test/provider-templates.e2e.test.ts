@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { getAuthEnvVar, getAvailableProviders, getProviderTemplate, resolveRegionTemplate } from "@/templates";
+import { defined } from "./test-utils";
 
 const root = mkdtempSync(join(tmpdir(), "claude-multi-templates-"));
 const home = join(root, "home");
@@ -50,7 +51,7 @@ afterAll(() => {
 
 describe("provider template CLI smoke test", () => {
   test("smoke test cases cover every available provider", () => {
-    expect(cases.map((c) => c.provider).toSorted()).toEqual(
+    expect(cases.map((c): string => c.provider).toSorted()).toEqual(
       getAvailableProviders()
         .map((p) => p.name)
         .toSorted(),
@@ -110,7 +111,7 @@ describe("provider template CLI smoke test", () => {
       const settings = JSON.parse(readFileSync(join(configDir, "settings.json"), "utf-8")) as {
         env: Record<string, string>;
       };
-      const template = getProviderTemplate(testCase.provider)!;
+      const template = defined(getProviderTemplate(testCase.provider));
       if (template.warning) {
         expect(stderr).toContain(template.warning);
       } else {

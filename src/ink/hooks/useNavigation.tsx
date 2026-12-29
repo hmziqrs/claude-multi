@@ -1,6 +1,6 @@
 import { useInput, useApp } from "ink";
 
-export interface UseNavigationOptions {
+interface UseNavigationOptions {
   isActive?: boolean;
   allowQuit?: boolean;
 }

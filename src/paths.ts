@@ -1,5 +1,7 @@
 import { homedir } from "node:os";
 
 export function getBaseDir(): string {
-  return process.env.CLAUDE_MULTI_HOME || homedir();
+  const override = process.env.CLAUDE_MULTI_HOME;
+  if (override) return override;
+  return homedir();
 }

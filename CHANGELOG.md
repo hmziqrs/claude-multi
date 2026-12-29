@@ -26,6 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Instance names and plugin IDs that contain path separators or `..` are rejected.
 - An interrupted migration keeps the progress it made, and two processes can no longer take the migration lock at once.
 - The terminal UI no longer quits when you type `q` in a text field, and a failed add no longer removes an existing instance with the same name.
+- Switching an instance to full-manual no longer fails when a plugin or skill folder in the default config is a symlink.
+- On Windows, half-manual sync links folders with junctions, not directory symlinks.
+- A failed plugin install no longer removes or partly overwrites plugins that were already installed.
+- Reinstalling a plugin no longer adds a duplicate entry to `installed_plugins.json`.
+- Changing plugins or MCP servers on an instance with a corrupt `settings.json` fails with an error that names the file. It previously replaced the file and lost the API key.
+- `claude-multi fix-symlinks <name>` fails when no instance has that name.
+- A failed update of claude-multi prints the reason.
+- In the terminal UI, a failed add keeps its error on screen, and you can retry with the same name.
+- Removing the last instance in the terminal UI shows the success message.
+- A corrupt `installed_plugins.json` now stops a plugin install or removal with an error that names the file. It was previously overwritten.
 
 ## [0.16.0] - 2026-12-11
 

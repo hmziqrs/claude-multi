@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import semver from "semver";
-import { ClaudeMultiError, ErrorCode } from "@/errors";
+import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
 import { detectPackageManager } from "@/util/runtime";
 import { getClaudePath, tryGetClaudePath } from "@/wrapper";
 
@@ -67,11 +67,9 @@ export function upgradeClaudeMulti(): void {
   try {
     execSync(commands[pm], { stdio: "inherit" });
   } catch (err: unknown) {
-    throw new ClaudeMultiError(
-      ErrorCode.UPDATE_FAILED,
-      `Failed to update claude-multi: ${err instanceof Error ? err.message : String(err)}`,
-      { cause: err },
-    );
+    throw new ClaudeMultiError(ErrorCode.UPDATE_FAILED, `Failed to update claude-multi: ${toMessage(err)}`, {
+      cause: err,
+    });
   }
 }
 

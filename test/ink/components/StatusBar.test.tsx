@@ -1,6 +1,5 @@
 import { describe, it, expect, afterEach } from "bun:test";
 import { render, cleanup } from "ink-testing-library";
-import React from "react";
 import { StatusBar } from "@/ink/components/StatusBar";
 
 describe("StatusBar", () => {

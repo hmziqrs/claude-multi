@@ -7,6 +7,7 @@ export default defineConfig({
       paths: ["."],
       rules: ["suppressions"],
       enable: ["comments"],
+      exempt: { comments: ["bin/claude-multi.js"] },
     },
   ],
 });

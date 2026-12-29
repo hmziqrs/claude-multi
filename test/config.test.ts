@@ -7,8 +7,9 @@ import {
   readClaudeSettings,
   detectBrokenSymlinks,
 } from "@/config";
-import { AutoSyncTestHelper } from "./test-utils";
+import { AutoSyncTestHelper, defined } from "./test-utils";
 import { readlinkSync, realpathSync } from "node:fs";
+import { symlink } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 
 describe("syncPluginsAndSkills", () => {
@@ -278,6 +279,20 @@ describe("unsyncPluginsAndSkills", () => {
     });
   });
 
+  describe("symlinked source entries", () => {
+    it("should copy a directory that is itself a symlink in the default config", async () => {
+      await helper.createDirectory(`${defaultClaudeDir}/shared-skill`);
+      await helper.createFile(`${defaultClaudeDir}/shared-skill/SKILL.md`, "shared");
+      await symlink(`${defaultClaudeDir}/shared-skill`, `${defaultClaudeDir}/skills/linked`, "junction");
+      await helper.createDirectory(`${instanceConfigDir}/skills`);
+
+      await unsyncPluginsAndSkills(instanceConfigDir);
+
+      helper.assertRegularDirectory(`${instanceConfigDir}/skills/linked`);
+      expect(await helper.readFile(`${instanceConfigDir}/skills/linked/SKILL.md`)).toBe("shared");
+    });
+  });
+
   describe("idempotency", () => {
     it("should be idempotent - can unsync multiple times", async () => {
       await helper.createDirectory(instanceConfigDir);
@@ -349,7 +364,7 @@ describe("copySettingsFromDefault", () => {
         plugin2: false,
       });
       expect(settings?.mcpServers).toBeUndefined();
-      expect(settings?.env).toBeUndefined();
+      expect(settings).not.toHaveProperty("env");
     });
   });
 
@@ -427,7 +442,6 @@ describe("copyAllFromDefault", () => {
     });
 
     it("should replace broken symlinks before creating new ones", async () => {
-      const { symlink } = await import("node:fs/promises");
       await symlink("/nonexistent/path", `${instanceConfigDir}/plugins`, "dir");
 
       await copyAllFromDefault(instanceConfigDir, true);
@@ -556,7 +570,7 @@ describe("copyAllFromDefault", () => {
   describe("error handling", () => {
     it("should throw error if default Claude directory doesn't exist", async () => {
       const { rmSync } = await import("node:fs");
-      rmSync(helper.getDefaultClaudeDir()!, { recursive: true, force: true });
+      rmSync(defined(helper.getDefaultClaudeDir()), { recursive: true, force: true });
 
       let threw = false;
       try {
@@ -692,7 +706,6 @@ describe("detectBrokenSymlinks", () => {
     it("should detect broken symlinks", async () => {
       await helper.createDirectory(instanceConfigDir);
 
-      const { symlink } = await import("node:fs/promises");
       await symlink("/nonexistent/path", `${instanceConfigDir}/skills`, "dir");
 
       const result = detectBrokenSymlinks(instanceConfigDir);
@@ -724,7 +737,6 @@ describe("detectBrokenSymlinks", () => {
       await syncPluginsAndSkills(instanceConfigDir);
 
       const { rmSync } = await import("node:fs");
-      const { symlink } = await import("node:fs/promises");
       rmSync(`${instanceConfigDir}/skills`, { force: true });
       await symlink("/nonexistent/path", `${instanceConfigDir}/skills`, "dir");
 
@@ -736,7 +748,7 @@ describe("detectBrokenSymlinks", () => {
   });
 
   describe("error handling", () => {
-    it("should handle non-existent directory gracefully", async () => {
+    it("should handle non-existent directory gracefully", () => {
       const nonExistentDir = "/tmp/claude-test-non-existent-xyz";
       const result = detectBrokenSymlinks(nonExistentDir);
       expect(result.broken).toHaveLength(0);

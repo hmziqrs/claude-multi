@@ -15,6 +15,7 @@
     "types": ["bun", "node"],
     "paths": {
       "@/*": ["./src/*"],
+      "@test/*": ["./test/*"],
       "react-devtools-core": ["./src/vendor/react-devtools-core-stub.ts"]
     }
   }

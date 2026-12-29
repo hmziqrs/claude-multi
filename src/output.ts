@@ -10,19 +10,24 @@ const processWriters: OutputWriters = {
   err: (text) => void process.stderr.write(text),
 };
 
-let writers = processWriters;
+const redirects: OutputWriters[] = [];
+
+function activeWriters(): OutputWriters {
+  return redirects.at(-1) ?? processWriters;
+}
 
 export function redirectOutput(next: OutputWriters): () => void {
-  writers = next;
+  redirects.push(next);
   return () => {
-    writers = processWriters;
+    const index = redirects.lastIndexOf(next);
+    if (index !== -1) redirects.splice(index, 1);
   };
 }
 
 export function print(message = ""): void {
-  writers.out(`${message}\n`);
+  activeWriters().out(`${message}\n`);
 }
 
 export function printError(message = ""): void {
-  writers.err(`${message}\n`);
+  activeWriters().err(`${message}\n`);
 }

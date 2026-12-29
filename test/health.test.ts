@@ -18,6 +18,7 @@ function makeInstance(overrides: Partial<Instance> = {}): Instance {
     binaryPath: join(testDir, "bin", "test-inst"),
     createdAt: new Date().toISOString(),
     autoSync: false,
+    createdWithVersion: "",
     ...overrides,
   };
 }
@@ -84,8 +85,8 @@ describe("Health Check", () => {
       const issues = runHealthChecks([inst]);
       const configIssue = issues.find((i) => i.id === "configdir-missing-test-inst");
       expect(configIssue).toBeDefined();
-      expect(configIssue!.severity).toBe("error");
-      expect(configIssue!.category).toBe("config");
+      expect(configIssue?.severity).toBe("error");
+      expect(configIssue?.category).toBe("config");
     });
 
     test("detects missing binary", async () => {
@@ -96,8 +97,8 @@ describe("Health Check", () => {
       const issues = runHealthChecks([inst]);
       const binaryIssue = issues.find((i) => i.id === "binary-missing-test-inst");
       expect(binaryIssue).toBeDefined();
-      expect(binaryIssue!.severity).toBe("warning");
-      expect(binaryIssue!.category).toBe("binary");
+      expect(binaryIssue?.severity).toBe("warning");
+      expect(binaryIssue?.category).toBe("binary");
     });
 
     test("detects corrupted settings.json", async () => {
@@ -109,8 +110,8 @@ describe("Health Check", () => {
       const issues = runHealthChecks([inst]);
       const settingsIssue = issues.find((i) => i.id === "settings-corrupt-test-inst");
       expect(settingsIssue).toBeDefined();
-      expect(settingsIssue!.severity).toBe("warning");
-      expect(settingsIssue!.category).toBe("settings");
+      expect(settingsIssue?.severity).toBe("warning");
+      expect(settingsIssue?.category).toBe("settings");
     });
 
     test("detects migration failure", async () => {
@@ -124,8 +125,8 @@ describe("Health Check", () => {
       });
       const migrationIssue = issues.find((i) => i.id === "migration-failed");
       expect(migrationIssue).toBeDefined();
-      expect(migrationIssue!.severity).toBe("error");
-      expect(migrationIssue!.message).toContain("test migration error");
+      expect(migrationIssue?.severity).toBe("error");
+      expect(migrationIssue?.message).toContain("test migration error");
     });
 
     test("skips binary/settings check when configDir missing", async () => {
@@ -134,7 +135,7 @@ describe("Health Check", () => {
 
       const issues = runHealthChecks([inst], undefined, false);
       expect(issues.length).toBe(1);
-      expect(issues[0]!.id).toBe("configdir-missing-test-inst");
+      expect(issues[0]?.id).toBe("configdir-missing-test-inst");
     });
 
     test("handles empty instance list", async () => {
@@ -173,9 +174,9 @@ describe("Health Check", () => {
       const issues = runHealthChecks([inst]);
       const versionIssue = issues.find((i) => i.id === "wrong-claude-version-test-inst");
       expect(versionIssue).toBeDefined();
-      expect(versionIssue!.severity).toBe("error");
-      expect(versionIssue!.category).toBe("version");
-      expect(versionIssue!.detail).toContain("/usr/local/bin/claude");
+      expect(versionIssue?.severity).toBe("error");
+      expect(versionIssue?.category).toBe("version");
+      expect(versionIssue?.detail).toContain("/usr/local/bin/claude");
     });
 
     test("detects Node.js spawn wrapper pointing to wrong binary", async () => {
@@ -188,9 +189,9 @@ describe("Health Check", () => {
       const issues = runHealthChecks([inst]);
       const versionIssue = issues.find((i) => i.id === "wrong-claude-version-test-inst");
       expect(versionIssue).toBeDefined();
-      expect(versionIssue!.severity).toBe("error");
-      expect(versionIssue!.category).toBe("version");
-      expect(versionIssue!.detail).toContain("/usr/local/bin/claude");
+      expect(versionIssue?.severity).toBe("error");
+      expect(versionIssue?.category).toBe("version");
+      expect(versionIssue?.detail).toContain("/usr/local/bin/claude");
     });
 
     test("no version issue when wrapper points to resolved claude path", async () => {
@@ -385,7 +386,7 @@ describe("Health Check", () => {
       saveHealthStatus(status);
       const loaded = loadHealthStatus();
       expect(loaded.issues.length).toBe(1);
-      expect(loaded.issues[0]!.id).toBe("test-issue");
+      expect(loaded.issues[0]?.id).toBe("test-issue");
     });
 
     test("handles corrupted health file", async () => {
@@ -440,8 +441,8 @@ describe("Health Check", () => {
       dismissIssue("a");
 
       const status = loadHealthStatus();
-      expect(status.issues.find((i) => i.id === "a")!.dismissed).toBe(true);
-      expect(status.issues.find((i) => i.id === "b")!.dismissed).toBe(false);
+      expect(status.issues.find((i) => i.id === "a")?.dismissed).toBe(true);
+      expect(status.issues.find((i) => i.id === "b")?.dismissed).toBe(false);
     });
 
     test("dismissAllIssues marks all issues", async () => {
@@ -499,9 +500,9 @@ describe("Health Check", () => {
       const issues = runHealthChecks([inst], undefined, true);
       const pendingIssue = issues.find((i) => i.id === "instance-migrations-pending");
       expect(pendingIssue).toBeDefined();
-      expect(pendingIssue!.severity).toBe("warning");
-      expect(pendingIssue!.category).toBe("migration");
-      expect(pendingIssue!.resolutionHint).toBe("Run 'claude-multi doctor fix' to migrate");
+      expect(pendingIssue?.severity).toBe("warning");
+      expect(pendingIssue?.category).toBe("migration");
+      expect(pendingIssue?.resolutionHint).toBe("Run 'claude-multi doctor fix' to migrate");
     });
 
     test("no pending migration warning when not flagged", async () => {

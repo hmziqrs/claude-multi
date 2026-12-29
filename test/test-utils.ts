@@ -1,5 +1,5 @@
 import { mkdtempSync, rmSync, readlinkSync, existsSync, readdirSync, statSync, mkdirSync } from "node:fs";
-import { writeFile, mkdir, copyFile as cpFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTestDefaultClaudeDir, clearTestDefaultClaudeDir } from "@/config";
@@ -22,9 +22,13 @@ export async function withPlatform<T>(platform: NodeJS.Platform, run: () => T | 
   }
 }
 
+export function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a value to be present");
+  return value;
+}
+
 export class AutoSyncTestHelper {
   private tempDirs: string[] = [];
-  private baseTempDir: string | null = null;
   private defaultClaudeDir: string | null = null;
   private instanceConfigDir: string | null = null;
 
@@ -93,7 +97,6 @@ export class AutoSyncTestHelper {
     instanceConfigDir: string;
   }> {
     const baseDir = this.createTempDir("claude-multi-base-");
-    this.baseTempDir = baseDir;
 
     const defaultClaudeDir = await this.createMockDefaultClaudeDir(baseDir);
 
@@ -102,12 +105,6 @@ export class AutoSyncTestHelper {
     setTestDefaultClaudeDir(defaultClaudeDir);
 
     return { defaultClaudeDir, instanceConfigDir };
-  }
-
-  cleanupDir(dir: string): void {
-    if (existsSync(dir)) {
-      rmSync(dir, { recursive: true, force: true });
-    }
   }
 
   cleanup(): void {
@@ -184,8 +181,7 @@ export class AutoSyncTestHelper {
     return this.getFilesRecursive(dir).length;
   }
 
-  async readFile(path: string): Promise<string> {
-    const { readFile } = await import("node:fs/promises");
+  readFile(path: string): Promise<string> {
     return readFile(path, "utf-8");
   }
 
@@ -195,10 +191,6 @@ export class AutoSyncTestHelper {
 
   async createDirectory(path: string): Promise<void> {
     await mkdir(path, { recursive: true });
-  }
-
-  async copyFile(source: string, target: string): Promise<void> {
-    await cpFile(source, target);
   }
 
   getDefaultClaudeDir(): string | null {

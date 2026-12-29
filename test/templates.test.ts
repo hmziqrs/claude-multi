@@ -17,6 +17,7 @@ import {
   detectRegionFromBaseUrl,
   LEGACY_ENV_DEFAULTS,
 } from "@/templates";
+import { defined } from "./test-utils";
 
 let testDir: string;
 
@@ -41,7 +42,7 @@ describe("Provider detection", () => {
     });
 
     test("GLM template uses GLM-5.4 for main work and GLM-5.3-Flash for background", () => {
-      const template = getProviderTemplate("glm")!;
+      const template = defined(getProviderTemplate("glm"));
       expect(template.description).toContain("GLM-5.4");
       expect(template.description).toContain("GLM-5.3-Flash");
       expect(template.warning).toBeUndefined();
@@ -61,7 +62,7 @@ describe("Provider detection", () => {
     });
 
     test("MiniMax template uses M4 for main work and M3.1 Flash for background", () => {
-      const template = getProviderTemplate("minimax")!;
+      const template = defined(getProviderTemplate("minimax"));
       expect(template.description).toContain("MiniMax-M4");
       expect(template.description).toContain("M3.1-Flash");
       const env = template.settings.env;
@@ -83,7 +84,7 @@ describe("Provider detection", () => {
     });
 
     test("MiniMax Highspeed template uses M4-Highspeed for main slots and M3.1 Flash for haiku/subagents", () => {
-      const template = getProviderTemplate("minimax-highspeed")!;
+      const template = defined(getProviderTemplate("minimax-highspeed"));
       expect(template.displayName).toBe("MiniMax (Highspeed)");
       expect(template.warning).toContain("2x standard M4");
       const env = template.settings.env;
@@ -106,7 +107,7 @@ describe("Provider detection", () => {
     });
 
     test("DeepSeek template uses V4.1 Flash as the default", () => {
-      const env = getProviderTemplate("deepseek")!.settings.env;
+      const env = defined(getProviderTemplate("deepseek")).settings.env;
       expect(env.ANTHROPIC_MODEL).toBe("deepseek-flash[1m]");
       expect(env.ANTHROPIC_DEFAULT_OPUS_MODEL).toBe("deepseek-flash[1m]");
       expect(env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("deepseek-flash[1m]");
@@ -122,7 +123,7 @@ describe("Provider detection", () => {
 
     test("MiMo templates use the V2.6 Pro and Flash models", () => {
       for (const name of ["mimo", "mimo-token"]) {
-        const env = getProviderTemplate(name)!.settings.env;
+        const env = defined(getProviderTemplate(name)).settings.env;
         expect(env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro[1m]");
         expect(env.ANTHROPIC_DEFAULT_OPUS_MODEL).toBe("mimo-v2.6-pro[1m]");
         expect(env.ANTHROPIC_DEFAULT_SONNET_MODEL).toBe("mimo-v2.6-pro[1m]");
@@ -136,7 +137,7 @@ describe("Provider detection", () => {
 
     test("MiMo ultraspeed templates use V2.6-Pro-Ultraspeed for main work and Flash for background", () => {
       for (const name of ["mimo-ultraspeed", "mimo-token-ultraspeed"]) {
-        const template = getProviderTemplate(name)!;
+        const template = defined(getProviderTemplate(name));
         expect(template.warning).toBeTruthy();
         const env = template.settings.env;
         expect(env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro-ultraspeed[1m]");
@@ -149,10 +150,10 @@ describe("Provider detection", () => {
         expect(env.MAX_OUTPUT_TOKENS).toBeUndefined();
       }
 
-      expect(getProviderTemplate("mimo-ultraspeed")!.settings.env.ANTHROPIC_BASE_URL).toBe(
+      expect(defined(getProviderTemplate("mimo-ultraspeed")).settings.env.ANTHROPIC_BASE_URL).toBe(
         "https://api.xiaomimimo.com/anthropic",
       );
-      expect(getProviderTemplate("mimo-token-ultraspeed")!.settings.env.ANTHROPIC_BASE_URL).toBe(
+      expect(defined(getProviderTemplate("mimo-token-ultraspeed")).settings.env.ANTHROPIC_BASE_URL).toBe(
         "https://token-plan-cn.xiaomimimo.com/anthropic",
       );
       expect(getApiKeyPlaceholder("mimo-token-ultraspeed")).toBe("tp-...");
@@ -165,9 +166,9 @@ describe("Provider detection", () => {
     test("mimo-token-ultraspeed resolves regional endpoints and preserves warning", () => {
       const regions = getProviderRegions("mimo-token-ultraspeed");
       expect(regions).toBeDefined();
-      expect(Object.keys(regions!)).toEqual(["cn", "sgp", "ams"]);
+      expect(Object.keys(defined(regions))).toEqual(["cn", "sgp", "ams"]);
 
-      const base = getProviderTemplate("mimo-token-ultraspeed")!;
+      const base = defined(getProviderTemplate("mimo-token-ultraspeed"));
       const sgp = resolveRegionTemplate(base, "sgp");
       expect(sgp.settings.env.ANTHROPIC_BASE_URL).toBe("https://token-plan-sgp.xiaomimimo.com/anthropic");
       expect(sgp.settings.env.ANTHROPIC_MODEL).toBe("mimo-v2.6-pro-ultraspeed[1m]");
@@ -182,7 +183,7 @@ describe("Provider detection", () => {
     });
 
     test("Kimi template uses K3.1 Pro at standard speed for every slot", () => {
-      const env = getProviderTemplate("kimi")!.settings.env;
+      const env = defined(getProviderTemplate("kimi")).settings.env;
       for (const key of [
         "ANTHROPIC_MODEL",
         "ANTHROPIC_DEFAULT_OPUS_MODEL",
@@ -201,7 +202,7 @@ describe("Provider detection", () => {
     });
 
     test("Kimi Highspeed template uses K3.1 Pro Highspeed for main slots and standard for haiku/subagents", () => {
-      const template = getProviderTemplate("kimi-highspeed")!;
+      const template = defined(getProviderTemplate("kimi-highspeed"));
       expect(template.displayName).toBe("Moonshot Kimi (Highspeed)");
       expect(template.warning).toContain("2x standard K3.1 Pro");
       const env = template.settings.env;
@@ -224,7 +225,7 @@ describe("Provider detection", () => {
     });
 
     test("Qwen templates use Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash", () => {
-      const template = getProviderTemplate("qwen")!;
+      const template = defined(getProviderTemplate("qwen"));
       expect(template.description).toContain("Qwen4-Max");
       expect(template.description).toContain("Qwen3.7-Plus");
       expect(template.description).toContain("Qwen3.8-Flash");
@@ -239,7 +240,7 @@ describe("Provider detection", () => {
       expect(env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("128000");
       expect(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW).toBeUndefined();
 
-      const coding = getProviderTemplate("qwen-coding")!.settings.env;
+      const coding = defined(getProviderTemplate("qwen-coding")).settings.env;
       for (const key of [
         "ANTHROPIC_MODEL",
         "ANTHROPIC_DEFAULT_OPUS_MODEL",
@@ -297,7 +298,7 @@ describe("Provider detection", () => {
         "ollama-cloud",
         "longcat",
       ]) {
-        const url = getProviderTemplate(name)!.settings.env.ANTHROPIC_BASE_URL!;
+        const url = defined(defined(getProviderTemplate(name)).settings.env.ANTHROPIC_BASE_URL);
         const bare = url.replace(/\/$/, "");
         expect(getProviderByBaseUrl(bare)).toBe(name);
         expect(getProviderByBaseUrl(`${bare}/`)).toBe(name);
@@ -305,7 +306,7 @@ describe("Provider detection", () => {
     });
 
     test("kimi-code stores its key in ANTHROPIC_API_KEY and keeps it across sync", () => {
-      const template = getProviderTemplate("kimi-code")!;
+      const template = defined(getProviderTemplate("kimi-code"));
       const applied = applyProviderTemplate(template, "test-key") as {
         env: Record<string, string>;
       };
@@ -326,7 +327,7 @@ describe("Provider detection", () => {
     });
 
     test("kimi-code keeps a user's 1M context override across sync", () => {
-      const applied = applyProviderTemplate(getProviderTemplate("kimi-code")!, "test-key") as {
+      const applied = applyProviderTemplate(defined(getProviderTemplate("kimi-code")), "test-key") as {
         env: Record<string, string>;
       };
       const settingsFile = join(testDir, "settings.json");
@@ -350,7 +351,7 @@ describe("Provider detection", () => {
     });
 
     test("openrouter clears ANTHROPIC_API_KEY and authenticates with the token", () => {
-      const applied = applyProviderTemplate(getProviderTemplate("openrouter")!, "test-key") as {
+      const applied = applyProviderTemplate(defined(getProviderTemplate("openrouter")), "test-key") as {
         env: Record<string, string>;
       };
       expect(applied.env.ANTHROPIC_API_KEY).toBe("");

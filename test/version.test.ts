@@ -3,7 +3,7 @@ import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chdir } from "node:process";
-import { ClaudeMultiError, ErrorCode } from "@/errors";
+import { type ClaudeMultiError, ErrorCode } from "@/errors";
 import { getClaudeCodeVersion, getClaudeMultiVersion, parseClaudeVersion, updateClaudeCode } from "@/version";
 
 describe("getClaudeMultiVersion", () => {
@@ -97,7 +97,7 @@ describe("Claude Code version and update", () => {
 describe("Claude Code package references", () => {
   test("no source file names the @anthropic-ai/claude-code npm package", () => {
     const src = join(import.meta.dir, "..", "src");
-    const files = readdirSync(src, { recursive: true })
+    const files = readdirSync(src, { recursive: true, encoding: "utf-8" })
       .filter((entry) => /\.tsx?$/.test(entry))
       .map((entry) => join(src, entry));
 
