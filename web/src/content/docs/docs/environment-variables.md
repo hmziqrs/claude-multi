@@ -75,7 +75,7 @@ Claude Code caps output at 128,000 tokens for an unrecognized model ID and defau
 | Variable                                   | Description                                                                                                                   | Example   |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | --------- |
 | `API_TIMEOUT_MS`                           | Time in milliseconds each request attempt has to receive response headers. It does not cap how long a streaming response runs | `3000000` |
-| `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | Disables nonessential traffic. The GLM and MiniMax templates set it to `1`                                                    | `1`       |
+| `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | Disables nonessential traffic. The GLM, MiniMax, BytePlus, and LongCat templates set it to `1`                                | `1`       |
 
 ### Context window and auto-compaction
 

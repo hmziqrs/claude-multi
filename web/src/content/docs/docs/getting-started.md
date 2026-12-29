@@ -83,7 +83,7 @@ Select **Add new instance** and follow the wizard:
 6. Choose what to copy from your default `~/.claude`: nothing, settings, selected plugins, or everything.
 7. If you chose to copy plugins or all files, choose a sync mode: `auto`, `half-manual`, or `full-manual`.
 
-Choosing All files copies `~/.claude/settings.json` including its `env` block. If you also picked a provider template, the template replaces the provider keys, but other env entries remain. Review `~/.claude-<name>/settings.json` after creation if you do not want the instance to inherit them.
+From `~/.claude/settings.json`, claude-multi copies only `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`. The `env` block, which can hold API keys, stays behind.
 
 When the wizard finishes:
 

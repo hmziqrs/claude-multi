@@ -54,7 +54,7 @@ claude-multi tracks all instances in a central registry at `~/.claude-multi/conf
 
 | Field                | Type      | Description                                                                                       |
 | -------------------- | --------- | ------------------------------------------------------------------------------------------------- |
-| `name`               | `string`  | Instance name. Letters, numbers, hyphens, and underscores                                         |
+| `name`               | `string`  | Instance name. Letters, numbers, hyphens, underscores, and dots                                   |
 | `configDir`          | `string`  | Absolute path to the instance's config directory                                                  |
 | `binaryPath`         | `string`  | Absolute path to the generated wrapper                                                            |
 | `createdAt`          | `string`  | ISO 8601 creation timestamp                                                                       |

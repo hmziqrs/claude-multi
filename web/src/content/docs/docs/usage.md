@@ -61,7 +61,7 @@ claude-multi add glm --provider glm --api-key your-zai-key --copy-all --skip-pro
 
 `--provider` without `--api-key` is an error. The CLI does not fall back to a prompt in that form. Use `claude-multi add glm` with no flags if you want to be asked for the key.
 
-`--copy-all` requires an existing `~/.claude` directory. If it is missing, the command removes the partially created instance and wrapper, then exits with an error.
+`--copy-all` requires an existing `~/.claude` directory. If it is missing, the command removes the registry entry and the wrapper, then exits with an error. The new config directory stays on disk.
 
 ### `remove`
 
