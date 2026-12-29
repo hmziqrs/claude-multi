@@ -4,7 +4,7 @@ import { detectBrokenSymlinks } from "@/config";
 import type { Instance } from "@/config";
 import { LEGACY_INSTANCE_VERSION } from "@/migration";
 import { detectRegionFromBaseUrl, getProviderRegions, providerHasRegions } from "@/templates";
-import { extractClaudePathFromWrapper, tryGetClaudePath } from "@/wrapper";
+import { extractClaudePathFromWrapper } from "@/wrapper";
 import type { IssueDraft } from "./types";
 
 function configDirMissingIssue(inst: Instance): IssueDraft {
@@ -96,8 +96,7 @@ function brokenSymlinksIssue(inst: Instance): IssueDraft | null {
   };
 }
 
-function wrongClaudeBinaryIssue(inst: Instance): IssueDraft | null {
-  const expectedClaudePath = tryGetClaudePath();
+function wrongClaudeBinaryIssue(inst: Instance, expectedClaudePath: string | null): IssueDraft | null {
   if (!existsSync(inst.binaryPath) || !expectedClaudePath) return null;
 
   try {
@@ -133,14 +132,19 @@ function outdatedInstanceIssue(inst: Instance, currentVersion: string): IssueDra
   };
 }
 
-export function instanceIssues(inst: Instance, currentVersion: string): IssueDraft[] {
+export interface ExpectedVersions {
+  claudePath: string | null;
+  claudeMultiVersion: string;
+}
+
+export function instanceIssues(inst: Instance, { claudePath, claudeMultiVersion }: ExpectedVersions): IssueDraft[] {
   if (!existsSync(inst.configDir)) return [configDirMissingIssue(inst)];
 
   return [
     binaryMissingIssue(inst),
     settingsIssue(inst),
     brokenSymlinksIssue(inst),
-    wrongClaudeBinaryIssue(inst),
-    outdatedInstanceIssue(inst, currentVersion),
+    wrongClaudeBinaryIssue(inst, claudePath),
+    outdatedInstanceIssue(inst, claudeMultiVersion),
   ].filter((issue) => issue !== null);
 }

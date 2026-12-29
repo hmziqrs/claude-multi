@@ -31,20 +31,16 @@ async function detectMcpConfigurations(configDir: string): Promise<McpConfigurat
   return null;
 }
 
-async function mergeIntoSettings(settingsFile: string, mcpConfig: McpConfiguration): Promise<boolean> {
-  if (!existsSync(settingsFile)) return false;
-  try {
-    const settings = JSON.parse(await readFile(settingsFile, "utf-8")) as Record<string, unknown>;
-    settings.mcpServers = mcpConfig.mcpServers;
-    await writeFile(settingsFile, JSON.stringify(settings, null, 2), "utf-8");
-    return true;
-  } catch {
-    return false;
-  }
+async function mergeIntoSettings(configDir: string, mcpConfig: McpConfiguration): Promise<boolean> {
+  if (!existsSync(join(configDir, "settings.json"))) return false;
+  const settings = await readSettingsForUpdate(configDir);
+  settings.mcpServers = mcpConfig.mcpServers;
+  await writeClaudeSettings(configDir, settings);
+  return true;
 }
 
 async function writeMcpConfiguration(targetConfigDir: string, mcpConfig: McpConfiguration): Promise<void> {
-  if (await mergeIntoSettings(join(targetConfigDir, "settings.json"), mcpConfig)) return;
+  if (await mergeIntoSettings(targetConfigDir, mcpConfig)) return;
   await writeFile(join(targetConfigDir, "mcp.json"), JSON.stringify(mcpConfig, null, 2), "utf-8");
 }
 

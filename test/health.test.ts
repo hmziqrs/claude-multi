@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach } from "bun:test";
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { Instance } from "@/config";
@@ -231,7 +231,7 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeShellWrapper(inst.binaryPath, "/usr/local/bin/claude");
 
-      const fixed = await withPlatform("linux", () => fixWrapperVersions([inst]));
+      const { fixed } = await withPlatform("linux", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
@@ -247,7 +247,7 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeNodeWrapper(inst.binaryPath, "/usr/local/bin/claude");
 
-      const fixed = await withPlatform("linux", () => fixWrapperVersions([inst]));
+      const { fixed } = await withPlatform("linux", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
@@ -265,7 +265,7 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeNodeWrapper(inst.binaryPath, "/usr/local/bin/claude");
 
-      const fixed = await withPlatform("linux", () => fixWrapperVersions([inst]));
+      const { fixed } = await withPlatform("linux", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
@@ -278,7 +278,7 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeFileSync(inst.binaryPath, '@echo off\n\n"C:\\old\\claude.cmd" %*\n');
 
-      const fixed = await withPlatform("win32", () => fixWrapperVersions([inst]));
+      const { fixed } = await withPlatform("win32", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
@@ -293,15 +293,28 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeShellWrapper(inst.binaryPath, fakeClaudeBin);
 
-      const fixed = fixWrapperVersions([inst]);
+      const { fixed } = fixWrapperVersions([inst]);
       expect(fixed).toEqual([]);
     });
+
+    test.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+      "reports a wrapper it cannot rewrite",
+      async () => {
+        const { fixWrapperVersions } = await import("@/health");
+        const inst = makeInstance();
+        mkdirSync(join(testDir, "bin"), { recursive: true });
+        writeShellWrapper(inst.binaryPath, "/usr/local/bin/claude");
+        chmodSync(inst.binaryPath, 0o444);
+
+        expect(fixWrapperVersions([inst])).toEqual({ fixed: [], failed: ["test-inst"] });
+      },
+    );
 
     test("skips missing wrapper file", async () => {
       const { fixWrapperVersions } = await import("@/health");
       const inst = makeInstance();
 
-      const fixed = fixWrapperVersions([inst]);
+      const { fixed } = fixWrapperVersions([inst]);
       expect(fixed).toEqual([]);
     });
 
@@ -314,7 +327,7 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeShellWrapper(inst.binaryPath, "/usr/local/bin/claude");
 
-      const fixed = fixWrapperVersions([inst]);
+      const { fixed } = fixWrapperVersions([inst]);
       expect(fixed).toEqual([]);
 
       process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaudeBin;
@@ -330,7 +343,7 @@ describe("Health Check", () => {
       writeShellWrapper(inst1.binaryPath, "/usr/local/bin/claude");
       writeNodeWrapper(inst2.binaryPath, "/other/claude");
 
-      const fixed = fixWrapperVersions([inst1, inst2]);
+      const { fixed } = fixWrapperVersions([inst1, inst2]);
       expect(fixed).toContain("a");
       expect(fixed).toContain("b");
       expect(fixed.length).toBe(2);

@@ -5,12 +5,13 @@ import { StatusBar } from "@/ink/components/StatusBar";
 import { useNavigation } from "@/ink/hooks/useNavigation";
 import { getClaudeMultiVersion } from "@/version";
 
-export interface DoctorCounts {
+export interface DoctorOutcome {
   fixedCount: number;
   migratedCount: number;
+  problems: string[];
 }
 
-const DoctorChanges: FC<DoctorCounts> = ({ fixedCount, migratedCount }) => (
+const DoctorChanges: FC<Omit<DoctorOutcome, "problems">> = ({ fixedCount, migratedCount }) => (
   <>
     {fixedCount > 0 && (
       <>
@@ -28,13 +29,21 @@ const DoctorChanges: FC<DoctorCounts> = ({ fixedCount, migratedCount }) => (
   </>
 );
 
-export const DoctorResult: FC<DoctorCounts & { onBack: () => void }> = ({ fixedCount, migratedCount, onBack }) => {
+export const DoctorResult: FC<DoctorOutcome & { onBack: () => void }> = ({
+  fixedCount,
+  migratedCount,
+  problems,
+  onBack,
+}) => {
   useNavigation(onBack);
+  const changed = fixedCount > 0 || migratedCount > 0;
   return (
     <ScreenFrame title="Doctor Fix">
-      {fixedCount > 0 || migratedCount > 0 ? (
-        <DoctorChanges fixedCount={fixedCount} migratedCount={migratedCount} />
-      ) : (
+      {changed && <DoctorChanges fixedCount={fixedCount} migratedCount={migratedCount} />}
+      {problems.map((problem) => (
+        <StatusBar key={problem} message={problem} type="error" />
+      ))}
+      {!changed && problems.length === 0 && (
         <StatusBar message="All wrappers already use the correct Claude version" type="info" />
       )}
       <BackHint />

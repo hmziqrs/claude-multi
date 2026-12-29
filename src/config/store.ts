@@ -1,29 +1,12 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { MigrationStatus } from "@/constants";
 import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
 import { writeJsonFileAtomic } from "@/util/json-file";
+import { getClaudeMultiVersion } from "@/version";
 import { ensureDir } from "./fs";
+import { getConfigDir, getConfigFile } from "./location";
 import type { Config } from "./types";
-
-let testConfigDir: string | undefined;
-
-export function setTestConfigDir(dir: string): void {
-  testConfigDir = dir;
-}
-
-export function clearTestConfigDir(): void {
-  testConfigDir = undefined;
-}
-
-function getConfigDir(): string {
-  return testConfigDir ?? join(homedir(), ".claude-multi");
-}
-
-function getConfigFile(): string {
-  return join(getConfigDir(), "config.json");
-}
 
 function isConfig(raw: unknown): raw is Config {
   return (
@@ -40,7 +23,11 @@ export async function saveConfigAtomic(config: Config): Promise<void> {
 }
 
 async function createDefaultConfig(): Promise<Config> {
-  const config: Config = { instances: [], version: "2.0.0" };
+  const config: Config = {
+    instances: [],
+    version: "2.0.0",
+    instanceMigrationVersion: getClaudeMultiVersion(),
+  };
   await saveConfigAtomic(config);
   return config;
 }
@@ -96,4 +83,13 @@ export async function loadConfig(): Promise<Config> {
   ensureDir(getConfigDir());
   if (!existsSync(getConfigFile())) return createDefaultConfig();
   return upgradeConfig(await readConfigFile());
+}
+
+export async function retryFailedMigration(): Promise<"not-needed" | "completed" | "locked"> {
+  const { clearMigrationFailure, needsMigration } = await import("@/migration");
+  const config = await loadConfig();
+  if (config.migrationMeta?.migrationStatus !== MigrationStatus.Failed) return "not-needed";
+
+  await saveConfigAtomic(clearMigrationFailure(config));
+  return needsMigration(await loadConfig()) ? "locked" : "completed";
 }

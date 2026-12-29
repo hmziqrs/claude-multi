@@ -1,6 +1,6 @@
-export type OutputWriter = (text: string) => void;
+type OutputWriter = (text: string) => void;
 
-export interface OutputWriters {
+interface OutputWriters {
   out: OutputWriter;
   err: OutputWriter;
 }

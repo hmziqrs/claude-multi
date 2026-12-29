@@ -5,7 +5,16 @@ import chalk from "chalk";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { print } from "@/output";
 import { getDefaultClaudeDir, SYNC_DIRS } from "./claude-dir";
-import { copyDirRecursive, ensureDir, isDirectory, linkItem, lstatSafe, resolveLinkTarget } from "./fs";
+import {
+  copyDirRecursive,
+  ensureDir,
+  isDirectory,
+  isLink,
+  linkItem,
+  lstatSafe,
+  moveAside,
+  resolveLinkTarget,
+} from "./fs";
 
 interface SyncPaths {
   dir: string;
@@ -32,16 +41,16 @@ async function forEachSyncDir(configDir: string, apply: (paths: SyncPaths) => Pr
 }
 
 function keepSyncedLink({ dir, sourcePath, targetPath }: SyncPaths): boolean {
-  try {
-    const resolvedTarget = resolveLinkTarget(targetPath, readlinkSync(targetPath));
-    if (resolvedTarget === resolve(sourcePath) && existsSync(targetPath)) {
-      print(chalk.gray(`  ✓ ${dir} already synced`));
-      return true;
-    }
-    rmSync(targetPath, { force: true });
-  } catch {
-    rmSync(targetPath, { force: true, recursive: true });
+  if (!isLink(targetPath)) {
+    const backup = moveAside(targetPath);
+    if (backup) print(chalk.yellow(`  ⚠ Moved existing ${dir} to ${backup}`));
+    return false;
   }
+  if (isLinkTo(targetPath, resolve(sourcePath)) && existsSync(targetPath)) {
+    print(chalk.gray(`  ✓ ${dir} already synced`));
+    return true;
+  }
+  rmSync(targetPath, { force: true });
   return false;
 }
 
@@ -107,15 +116,6 @@ async function copyItem(source: string, target: string): Promise<void> {
     await copyDirRecursive(source, target);
   } else {
     await copyFile(source, target);
-  }
-}
-
-function isLink(path: string): boolean {
-  try {
-    readlinkSync(path);
-    return true;
-  } catch {
-    return false;
   }
 }
 

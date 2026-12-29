@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FC } from "react";
-import { Box, useApp, useInput } from "ink";
+import { Box, Text, useApp, useInput } from "ink";
 import { Spinner } from "@inkjs/ui";
+import { ScreenFrame } from "@/ink/components/ScreenFrame";
+import { StatusBar } from "@/ink/components/StatusBar";
 import { useConfig } from "@/ink/hooks/useConfig";
 import { useDoctorFix } from "@/ink/hooks/useDoctorFix";
 import { useHealthCheck } from "@/ink/hooks/useHealthCheck";
@@ -52,7 +54,7 @@ function useDelayedExit(onStart: () => void): () => void {
 
 export const App: FC = () => {
   useInkOutput();
-  const { config, instances, loading, migrationStatus, instanceMigrationsPending, reload } = useConfig();
+  const { config, instances, loading, loadError, migrationStatus, instanceMigrationsPending, reload } = useConfig();
   const { issues, dismiss, dismissAll, retry } = useHealthCheck(
     instances,
     migrationStatus,
@@ -94,12 +96,21 @@ export const App: FC = () => {
 
   if (screen === "goodbye") return <Goodbye />;
 
+  if (loadError) {
+    return (
+      <ScreenFrame title="Could not load the instance registry">
+        <StatusBar message={loadError} type="error" />
+        <Text dimColor>q to quit</Text>
+      </ScreenFrame>
+    );
+  }
+
   if (screen === "health") {
     const healthActions = { onDismiss: dismiss, onDismissAll: dismissAll, onRetry: retry, onFix: doctor.run };
     return <HealthScreen issues={issues} onBack={goToMenu} {...healthActions} />;
   }
 
-  if (screen === "doctor-result") return <DoctorResult {...doctor.counts} onBack={goToMenu} />;
+  if (screen === "doctor-result") return <DoctorResult {...doctor.outcome} onBack={goToMenu} />;
 
   if (screen === "menu") {
     const menuProps = { instances, issues, instanceMigrationsPending, onChoose: handleChoice };

@@ -1,4 +1,9 @@
-export { clearTestDefaultClaudeDir, hasDefaultClaudeConfig, setTestDefaultClaudeDir } from "./claude-dir";
+export {
+  clearTestDefaultClaudeDir,
+  hasDefaultClaudeConfig,
+  isDefaultClaudeDir,
+  setTestDefaultClaudeDir,
+} from "./claude-dir";
 export { copyAllFromDefault } from "./copy";
 export { detectBrokenSymlinks, isHalfManualSync, isPluginsSymlinked } from "./inspect";
 export { initializeInstanceState, mergeProviderEnv, syncProviderTemplateForInstance } from "./instance-setup";
@@ -30,7 +35,8 @@ export {
   setEnabledPlugins,
   writeClaudeSettings,
 } from "./settings";
-export { clearTestConfigDir, loadConfig, saveConfigAtomic, setTestConfigDir } from "./store";
+export { clearTestConfigDir, setTestConfigDir } from "./location";
+export { loadConfig, retryFailedMigration, saveConfigAtomic } from "./store";
 export { halfSyncPluginsAndSkills, syncPluginsAndSkills, unsyncPluginsAndSkills } from "./sync";
 export { getSyncMode, syncModeLabel } from "./sync-mode";
 export type { Config, Instance, McpServer, MigrationMeta, PluginInfo } from "./types";

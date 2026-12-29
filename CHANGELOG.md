@@ -31,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failed plugin install no longer removes or partly overwrites plugins that were already installed.
 - Reinstalling a plugin no longer adds a duplicate entry to `installed_plugins.json`.
 - Changing plugins or MCP servers on an instance with a corrupt `settings.json` fails with an error that names the file. It previously replaced the file and lost the API key.
+- Auto-sync and `add --copy-all` no longer delete a real `plugins` or `skills` directory. They move it to `<name>.backup-<timestamp>` next to the link.
+- `claude-multi add --config` refuses the default `~/.claude` directory.
+- `claude-multi plugins enable` and `disable` accept an ID without `@claude-plugins-official`. An ID without it previously had no effect.
+- `claude-multi doctor` reports a failed config migration, and `doctor fix` retries it. `doctor fix` exits 1 when a wrapper or a migration could not be fixed.
+- `claude-multi doctor` no longer reports pending migrations on a fresh install.
+- The terminal UI shows the error when the instance registry is corrupt. It previously showed an empty menu.
+- The Doctor Fix screen lists wrappers and migrations that could not be fixed.
+- Migration backups contain the config file when `CLAUDE_MULTI_HOME` is set.
 - `claude-multi fix-symlinks <name>` fails when no instance has that name.
 - A failed update of claude-multi prints the reason.
 - In the terminal UI, a failed add keeps its error on screen, and you can retry with the same name.
