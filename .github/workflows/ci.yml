@@ -5,140 +5,182 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-jobs:
-  build:
-    runs-on: ${{ matrix.os }}
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/master' && github.run_id || github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run fmt:check
+      - run: bun run lint
+      - run: bun run brand:check:source
+
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run typecheck
+
+  cli:
+    name: cli (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        node-version: ["24.x"]
-
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          save-cache: "true"
+          with-node: "true"
+      - run: bun run test
+      - run: bun run build
+      - name: Run the bundle on Bun and Node
+        run: |
+          for runtime in bun node; do
+            "$runtime" build/cli.js --version
+            "$runtime" build/cli.js --help
+          done
 
-      - name: Setup Node.js
+  site:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changed.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: key
+        run: |
+          inputs=$(git rev-parse HEAD:web HEAD:src HEAD:CHANGELOG.md HEAD:bun.lock HEAD:package.json)
+          echo "key=site-dist-$(sha256sum <<<"$inputs" | cut -c1-40)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: web/dist
+          key: ${{ steps.key.outputs.key }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: bun run build:web
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: web/dist
+          key: ${{ steps.key.outputs.key }}
+      - run: bun run brand:check
+      - run: bun run doctor
+      - id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          changed=true
+          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet "$BEFORE" HEAD -- web src CHANGELOG.md bun.lock package.json; then
+            changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - if: github.ref == 'refs/heads/master' && steps.changed.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: web/dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  deploy:
+    needs: [lint, types, site]
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && needs.site.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment: prod
+    concurrency:
+      group: cloudflare
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: repo
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: repo/web/dist
+      - id: tip
+        name: Check this commit is still master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)
+          echo "current=$([ "$tip" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.tip.outputs.current == 'true'
         uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Type check
-        run: bun run typecheck
-
-      - name: Lint
-        run: bun run lint
-
-      - name: Format check
-        run: bun run format:check
-
-      - name: Test
-        run: bun run test
-
-      - name: Build project
-        run: bun run build
-
-      - name: Check build artifacts (Unix)
-        if: runner.os != 'Windows'
-        run: |
-          ls -la build/
-          test -f build/cli.js || exit 1
-
-      - name: Check build artifacts (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          Get-ChildItem -Force build/
-          if (-not (Test-Path build/cli.js)) { exit 1 }
-        shell: pwsh
-
-      - name: Verify CLI works (Unix)
-        if: runner.os != 'Windows'
-        run: |
-          bun build/cli.js --help
-          bun build/cli.js --version
-          node build/cli.js --help
-          node build/cli.js --version
-
-      - name: Verify CLI works (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          bun build/cli.js --help
-          bun build/cli.js --version
-          node build/cli.js --help
-          node build/cli.js --version
-        shell: cmd
-
-  check-version:
-    runs-on: ubuntu-latest
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    outputs:
-      should_publish: ${{ steps.version-check.outputs.should_publish }}
-      package_version: ${{ steps.version-check.outputs.package_version }}
-      npm_version: ${{ steps.version-check.outputs.npm_version }}
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Bun
+          node-version: 24
+          package-manager-cache: false
+      - if: steps.tip.outputs.current == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy repo/web/dist --project-name=claude-multi --branch=master
+      - if: steps.tip.outputs.current == 'true'
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: repo/package.json
+          no-cache: true
+      - if: steps.tip.outputs.current == 'true'
+        name: Submit URLs to IndexNow
+        continue-on-error: true
+        working-directory: repo/web
+        run: bun indexnow.ts
 
-      - name: Run version check
-        id: version-check
-        run: bun run scripts/check-version.ts
-
-      - name: Version check summary
-        env:
-          PACKAGE_VERSION: ${{ steps.version-check.outputs.package_version }}
-          NPM_VERSION: ${{ steps.version-check.outputs.npm_version }}
-          SHOULD_PUBLISH: ${{ steps.version-check.outputs.should_publish }}
-        run: |
-          {
-            echo "## 🔍 Version Check Results"
-            echo ""
-            echo "- **package.json**: $PACKAGE_VERSION"
-            echo "- **npm registry**: $NPM_VERSION"
-            echo "- **Should publish**: $SHOULD_PUBLISH"
-          } >> "$GITHUB_STEP_SUMMARY"
+  check-version:
+    needs: [lint, types, cli, site]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.version.outputs.should_publish }}
+      package_version: ${{ steps.version.outputs.package_version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - id: version
+        run: bun scripts/check-version.ts
 
   trigger-publish:
-    runs-on: ubuntu-latest
     needs: check-version
     if: needs.check-version.outputs.should_publish == 'true'
-
+    runs-on: ubuntu-latest
     permissions:
       actions: write
-      contents: read
-
     steps:
-      - name: Trigger publish workflow
-        uses: actions/github-script@v9
+      - name: Start the publish workflow
         env:
+          GH_TOKEN: ${{ github.token }}
           PACKAGE_VERSION: ${{ needs.check-version.outputs.package_version }}
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const version = process.env.PACKAGE_VERSION;
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'publish.yml',
-              ref: 'master',
-              inputs: {
-                version: version
-              }
-            });
-            console.log(`Triggered publish workflow for version ${version}`);
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref master --field "version=$PACKAGE_VERSION"

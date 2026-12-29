@@ -26,22 +26,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24.x"
           registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - uses: ./.github/actions/setup
 
       - name: Display version info
-        run: echo "📦 Publishing version $VERSION"
+        run: echo "Publishing version $VERSION"
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Lint
+        run: bun run lint
 
       - name: Type check
         run: bun run typecheck
@@ -106,15 +103,17 @@ jobs:
           draft: false
           prerelease: false
 
-      - name: Publish Summary
+      - name: Publish summary
+        env:
+          PACKAGE_NAME: ${{ steps.package.outputs.name }}
         run: |
           {
-            echo "## 📦 NPM Publish Summary"
+            echo "## NPM publish summary"
             echo ""
-            echo "- **Package**: ${{ steps.package.outputs.name }}"
+            echo "- **Package**: $PACKAGE_NAME"
             echo "- **Version**: $VERSION"
             echo ""
-            echo "✅ Successfully published version $VERSION to NPM!"
+            echo "Published version $VERSION to npm."
             echo ""
-            echo "[View on NPM](https://www.npmjs.com/package/${{ steps.package.outputs.name }})"
+            echo "[View on NPM](https://www.npmjs.com/package/$PACKAGE_NAME)"
           } >> "$GITHUB_STEP_SUMMARY"
