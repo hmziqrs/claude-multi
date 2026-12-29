@@ -14,7 +14,7 @@ import { getBaseDir } from "@/paths";
 import { MigrationStatus } from "@/constants";
 import { getClaudeMultiVersion } from "@/version";
 import { LEGACY_INSTANCE_VERSION } from "@/migration";
-import { buildWrapperScript, tryGetClaudePath } from "@/wrapper";
+import { buildWrapperScript, extractClaudePathFromWrapper, tryGetClaudePath } from "@/wrapper";
 import { providerHasRegions, detectRegionFromBaseUrl, getProviderRegions } from "@/templates";
 
 export type HealthSeverity = "error" | "warning" | "info";
@@ -81,7 +81,7 @@ export function runHealthChecks(
       timestamp: now,
       dismissed: false,
       resolved: false,
-      resolutionHint: "Run 'claude-multi migrate --retry' or press ! from the home screen",
+      resolutionHint: "Run 'claude-multi doctor fix' or press ! from the home screen",
     });
   }
 
@@ -115,7 +115,7 @@ export function runHealthChecks(
         timestamp: now,
         dismissed: false,
         resolved: false,
-        resolutionHint: "Re-create the instance or run 'claude-multi sync'",
+        resolutionHint: "Re-create the instance or run 'claude-multi doctor fix'",
       });
     }
 
@@ -187,11 +187,7 @@ export function runHealthChecks(
       try {
         const wrapperContent = readFileSync(inst.binaryPath, "utf-8");
 
-        const shellMatch = wrapperContent.match(/exec\s+"([^"]+)"/);
-        const cmdMatch = wrapperContent.match(/"([^"]+)"\s+%\*/);
-        const nodeMatch = wrapperContent.match(/spawn\("([^"]+)"/);
-
-        const currentBin = shellMatch?.[1] ?? cmdMatch?.[1] ?? nodeMatch?.[1];
+        const currentBin = extractClaudePathFromWrapper(wrapperContent);
         if (currentBin && currentBin !== expectedClaudePath) {
           issues.push({
             id: `wrong-claude-version-${inst.name}`,
@@ -246,7 +242,6 @@ export function loadHealthStatus(): HealthStatus {
   }
 }
 
-/** Atomic write (temp file + rename): survives crashes and concurrent writers. */
 export function saveHealthStatus(status: HealthStatus): void {
   const dir = join(getBaseDir(), ".claude-multi");
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
@@ -281,7 +276,6 @@ export function dismissAllIssues(): void {
   saveHealthStatus(status);
 }
 
-/** Regenerates wrappers pointing at the resolved global Claude binary; returns fixed instance names. */
 export function fixWrapperVersions(instances: Instance[]): string[] {
   const expectedClaudePath = tryGetClaudePath();
   if (!expectedClaudePath) return [];
@@ -293,17 +287,17 @@ export function fixWrapperVersions(instances: Instance[]): string[] {
     try {
       const content = readFileSync(inst.binaryPath, "utf-8");
 
-      const shellMatch = content.match(/exec\s+"([^"]+)"/);
-      const cmdMatch = content.match(/"([^"]+)"\s+%\*/);
-      const nodeMatch = content.match(/spawn\("([^"]+)"/);
-
-      const currentBin = shellMatch?.[1] ?? cmdMatch?.[1] ?? nodeMatch?.[1];
+      const currentBin = extractClaudePathFromWrapper(content);
       if (!currentBin || currentBin === expectedClaudePath) continue;
 
       const newContent = buildWrapperScript(inst, expectedClaudePath);
 
       if (content !== newContent) {
-        writeFileSync(inst.binaryPath, newContent, { mode: 0o755 });
+        if (process.platform === "win32" || inst.binaryPath.endsWith(".cmd")) {
+          writeFileSync(inst.binaryPath, newContent);
+        } else {
+          writeFileSync(inst.binaryPath, newContent, { mode: 0o755 });
+        }
       }
       fixed.push(inst.name);
     } catch {}

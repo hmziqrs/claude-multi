@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Box, Text, useApp, useInput } from "ink";
 import { getClaudeMultiVersion } from "@/version";
 import { Select, Spinner } from "@inkjs/ui";
@@ -103,11 +103,13 @@ const InstanceLine: React.FC<{ instances: { name: string }[] }> = ({ instances }
 
 export const App: React.FC = () => {
   const { exit } = useApp();
-  const { instances, loading, migrationStatus, instanceMigrationsPending, reload } = useConfig();
+  const { config, instances, loading, migrationStatus, instanceMigrationsPending, reload } =
+    useConfig();
   const { issues, dismiss, dismissAll, retry } = useHealthCheck(
     instances,
     migrationStatus,
     instanceMigrationsPending,
+    !loading && config !== null,
   );
   const [screen, setScreen] = useState<Screen>("menu");
   const [menuKey, setMenuKey] = useState(0);
@@ -116,6 +118,23 @@ export const App: React.FC = () => {
     migratedCount: 0,
   });
   const [doctorRunning, setDoctorRunning] = useState(false);
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) {
+        clearTimeout(exitTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleExit = () => {
+    setScreen("goodbye");
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = setTimeout(() => exit(), 300);
+  };
 
   const goToHealth = () => {
     setScreen("health");
@@ -124,8 +143,7 @@ export const App: React.FC = () => {
   useInput((input, key) => {
     if (screen !== "menu") return;
     if (input === "q" || key.escape) {
-      setScreen("goodbye");
-      setTimeout(() => exit(), 300);
+      scheduleExit();
     } else if (input === "!" && issues.length > 0) {
       goToHealth();
     }
@@ -142,6 +160,7 @@ export const App: React.FC = () => {
   const goToMenu = () => {
     setScreen("menu");
     setMenuKey((k) => k + 1);
+    void reload();
   };
 
   const handleDoctorFix = async () => {
@@ -203,7 +222,6 @@ export const App: React.FC = () => {
     if (ScreenComponent) {
       return <ScreenComponent onBack={goToMenu} />;
     }
-    goToMenu();
     return null;
   }
 
@@ -253,14 +271,13 @@ export const App: React.FC = () => {
         key={menuKey}
         options={menuOptions}
         visibleOptionCount={menuOptions.length}
-        onChange={async (value) => {
+        onChange={(value) => {
           if (value === "exit") {
-            setScreen("goodbye");
-            setTimeout(() => exit(), 300);
+            scheduleExit();
           } else if (value === "doctor-check") {
             setScreen("health");
           } else if (value === "doctor-fix" || value === "doctor-migrate") {
-            await handleDoctorFix();
+            void handleDoctorFix().catch(() => {});
           } else {
             setScreen(value as Screen);
           }

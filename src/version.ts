@@ -3,6 +3,7 @@ import type { SpawnSyncReturns } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import semver from "semver";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { detectPackageManager } from "@/util/runtime";
 import { getClaudePath, tryGetClaudePath } from "@/wrapper";
@@ -13,7 +14,10 @@ export interface ClaudeMultiUpdateInfo {
   updateAvailable: boolean;
 }
 
+let cachedVersion: string | null = null;
+
 export function getClaudeMultiVersion(): string {
+  if (cachedVersion) return cachedVersion;
   const pkgPath = join(dirname(fileURLToPath(import.meta.url)), "..", "package.json");
   const pkg = JSON.parse(readFileSync(pkgPath, "utf-8")) as unknown;
   if (
@@ -23,12 +27,21 @@ export function getClaudeMultiVersion(): string {
   ) {
     throw new ClaudeMultiError(ErrorCode.CONFIG_CORRUPTED, "Could not read package version");
   }
-  return (pkg as { version: string }).version;
+  cachedVersion = (pkg as { version: string }).version;
+  return cachedVersion;
 }
 
 async function getLatestClaudeMultiVersion(): Promise<string> {
-  const response = await fetch("https://registry.npmjs.org/claude-multi/latest");
-  const data = await response.json();
+  const response = await fetch("https://registry.npmjs.org/claude-multi/latest", {
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) {
+    throw new Error(`Registry returned HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as { version?: unknown };
+  if (typeof data.version !== "string") {
+    throw new Error("Invalid version payload from npm registry");
+  }
   return data.version;
 }
 
@@ -36,10 +49,14 @@ export async function checkForClaudeMultiUpdates(): Promise<ClaudeMultiUpdateInf
   try {
     const current = getClaudeMultiVersion();
     const latest = await getLatestClaudeMultiVersion();
+    const updateAvailable =
+      semver.valid(latest) !== null && semver.valid(current) !== null
+        ? semver.gt(latest, current)
+        : current !== latest;
     return {
       current,
       latest,
-      updateAvailable: current !== latest,
+      updateAvailable,
     };
   } catch {
     return { current: "", latest: "", updateAvailable: false };
@@ -49,7 +66,7 @@ export async function checkForClaudeMultiUpdates(): Promise<ClaudeMultiUpdateInf
 export function upgradeClaudeMulti(): void {
   const pm = detectPackageManager();
   const commands: Record<typeof pm, string> = {
-    bun: "bun upgrade -g claude-multi",
+    bun: "bun add -g claude-multi@latest",
     npm: "npm update -g claude-multi",
     pnpm: "pnpm update -g claude-multi",
   };
@@ -64,15 +81,16 @@ export function upgradeClaudeMulti(): void {
   }
 }
 
-/** Windows needs a shell so `.cmd` shims execute. */
 function runClaude(
   claudePath: string,
   args: string[],
   stdio: "pipe" | "inherit",
 ): SpawnSyncReturns<string> {
-  return process.platform === "win32"
-    ? spawnSync(`"${claudePath}" ${args.join(" ")}`, { shell: true, stdio, encoding: "utf-8" })
-    : spawnSync(claudePath, args, { stdio, encoding: "utf-8" });
+  if (process.platform === "win32") {
+    // why: Windows cannot spawn .cmd shims directly without a shell.
+    return spawnSync(`"${claudePath}"`, args, { shell: true, stdio, encoding: "utf-8" });
+  }
+  return spawnSync(claudePath, args, { stdio, encoding: "utf-8" });
 }
 
 export function parseClaudeVersion(output: string): string | null {
@@ -88,10 +106,6 @@ export function getClaudeCodeVersion(): string | null {
   return parseClaudeVersion(result.stdout);
 }
 
-/**
- * Delegates to Claude Code's own updater: it installs updates for native installs itself and
- * routes package-manager installs back through that package manager.
- */
 export function updateClaudeCode(): void {
   const claudePath = getClaudePath();
   const result = runClaude(claudePath, ["update"], "inherit");

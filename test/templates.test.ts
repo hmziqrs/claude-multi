@@ -82,6 +82,29 @@ describe("Provider detection", () => {
       expect(env.MAX_OUTPUT_TOKENS).toBeUndefined();
     });
 
+    test("MiniMax Highspeed template uses M4-Highspeed for main slots and M3.1 Flash for haiku/subagents", () => {
+      const template = getProviderTemplate("minimax-highspeed")!;
+      expect(template.displayName).toBe("MiniMax (Highspeed)");
+      expect(template.warning).toContain("2x standard M4");
+      const env = template.settings.env;
+      expect(env.ANTHROPIC_BASE_URL).toBe("https://api.minimax.io/anthropic");
+      for (const key of [
+        "ANTHROPIC_MODEL",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "ANTHROPIC_DEFAULT_FABLE_MODEL",
+      ]) {
+        expect(env[key]).toBe("MiniMax-M4-Highspeed[1m]");
+      }
+      expect(env.ANTHROPIC_DEFAULT_HAIKU_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
+      expect(env.CLAUDE_CODE_SUBAGENT_MODEL).toBe("MiniMax-M3.1-Flash[1m]");
+      expect(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW).toBe("524288");
+      expect(env.CLAUDE_CODE_EFFORT_LEVEL).toBe("max");
+      expect(env.CLAUDE_CODE_ALWAYS_ENABLE_EFFORT).toBe("1");
+      expect(env.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBe("128000");
+      expect(env.MAX_OUTPUT_TOKENS).toBeUndefined();
+    });
+
     test("DeepSeek template uses V4.1 Flash as the default", () => {
       const env = getProviderTemplate("deepseek")!.settings.env;
       expect(env.ANTHROPIC_MODEL).toBe("deepseek-flash[1m]");
@@ -239,12 +262,14 @@ describe("Provider detection", () => {
       const effortProviders = new Set([
         "glm",
         "minimax",
+        "minimax-highspeed",
         "deepseek",
         "kimi",
         "kimi-highspeed",
         "kimi-code",
       ]);
       const warningProviders = new Set([
+        "minimax-highspeed",
         "kimi-highspeed",
         "mimo-ultraspeed",
         "mimo-token-ultraspeed",
@@ -470,6 +495,32 @@ describe("Provider detection", () => {
       writeFileSync(join(testDir, "settings.json"), "not json");
 
       expect(detectProvider(testDir)).toBeNull();
+    });
+
+    test("disambiguates minimax vs minimax-highspeed by ANTHROPIC_MODEL", () => {
+      mkdirSync(testDir, { recursive: true });
+
+      writeFileSync(
+        join(testDir, "settings.json"),
+        JSON.stringify({
+          env: {
+            ANTHROPIC_BASE_URL: "https://api.minimax.io/anthropic",
+            ANTHROPIC_MODEL: "MiniMax-M4[1m]",
+          },
+        }),
+      );
+      expect(detectProvider(testDir)).toBe("minimax");
+
+      writeFileSync(
+        join(testDir, "settings.json"),
+        JSON.stringify({
+          env: {
+            ANTHROPIC_BASE_URL: "https://api.minimax.io/anthropic",
+            ANTHROPIC_MODEL: "MiniMax-M4-Highspeed[1m]",
+          },
+        }),
+      );
+      expect(detectProvider(testDir)).toBe("minimax-highspeed");
     });
 
     test("disambiguates kimi vs kimi-highspeed by ANTHROPIC_MODEL", () => {

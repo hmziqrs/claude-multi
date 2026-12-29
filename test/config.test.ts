@@ -8,6 +8,7 @@ import {
   detectBrokenSymlinks,
 } from "@/config";
 import { AutoSyncTestHelper } from "./test-utils";
+import { readlinkSync, realpathSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 describe("syncPluginsAndSkills", () => {
@@ -39,12 +40,8 @@ describe("syncPluginsAndSkills", () => {
       helper.assertSymlink(pluginsPath);
       helper.assertSymlink(skillsPath);
 
-      const { readlink } = await import("node:fs/promises");
-      const pluginsLink = await readlink(pluginsPath);
-      const skillsLink = await readlink(skillsPath);
-
-      expect(pluginsLink).toContain(".claude");
-      expect(skillsLink).toContain(".claude");
+      expect(readlinkSync(pluginsPath)).toContain(".claude");
+      expect(readlinkSync(skillsPath)).toContain(".claude");
     });
 
     it("should compute correct relative symlink targets for sibling config dirs", async () => {
@@ -54,12 +51,14 @@ describe("syncPluginsAndSkills", () => {
 
       await syncPluginsAndSkills(siblingInstanceDir);
 
-      const { readlink } = await import("node:fs/promises");
-      const pluginsLink = await readlink(`${siblingInstanceDir}/plugins`);
-      const skillsLink = await readlink(`${siblingInstanceDir}/skills`);
-
-      expect(pluginsLink).toBe(relative(siblingInstanceDir, join(defaultClaudeDir, "plugins")));
-      expect(skillsLink).toBe(relative(siblingInstanceDir, join(defaultClaudeDir, "skills")));
+      for (const dir of ["plugins", "skills"]) {
+        const link = join(siblingInstanceDir, dir);
+        const target = join(defaultClaudeDir, dir);
+        expect(realpathSync(link)).toBe(realpathSync(target));
+        if (process.platform !== "win32") {
+          expect(readlinkSync(link)).toBe(relative(siblingInstanceDir, target));
+        }
+      }
     });
 
     it("should create symlinks that resolve to actual files", async () => {

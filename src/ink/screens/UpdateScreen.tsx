@@ -118,7 +118,7 @@ export const UpdateScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     const label = target === "multi" ? "claude-multi" : "Claude Code";
     try {
       if (target === "multi") {
-        await upgradeClaudeMulti();
+        upgradeClaudeMulti();
         setSuccess(`${label} updated successfully`);
 
         const updated = await checkForClaudeMultiUpdates();

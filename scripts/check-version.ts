@@ -1,70 +1,55 @@
-/**
- * Gates the release workflow via the `should_publish` GITHUB_OUTPUT, not the exit code —
- * exits 0 for both publish and skip so a "nothing to publish" run keeps CI green.
- */
+import { readFileSync, appendFileSync } from "node:fs";
+import { join } from "node:path";
+import { semver } from "bun";
 
-import { readFileSync, appendFileSync } from "fs";
-import { join } from "path";
+const VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 interface PackageJson {
   name: string;
   version: string;
 }
 
-function compareVersions(v1: string, v2: string): number {
-  const parts1 = v1.split(".").map(Number);
-  const parts2 = v2.split(".").map(Number);
-
-  for (let i = 0; i < Math.max(parts1.length, parts2.length); i++) {
-    const part1 = parts1[i] || 0;
-    const part2 = parts2[i] || 0;
-
-    if (part1 > part2) return 1;
-    if (part1 < part2) return -1;
-  }
-
-  return 0;
-}
-
 async function getNpmVersion(packageName: string): Promise<string> {
-  try {
-    const response = await fetch(`https://registry.npmjs.org/${packageName}/latest`);
+  const response = await fetch(`https://registry.npmjs.org/${packageName}/latest`, {
+    signal: AbortSignal.timeout(10000),
+  });
 
-    if (response.status === 404) {
-      console.log("📦 Package not found on npm registry. This will be the first publish.");
-      return "0.0.0";
-    }
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.version;
-  } catch (error) {
-    console.log("⚠️  Could not fetch npm version. Assuming first publish.");
-    console.log(`   Error: ${error}`);
+  if (response.status === 404) {
+    console.log("📦 Package not found on npm registry. This will be the first publish.");
     return "0.0.0";
   }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  }
+
+  const data = (await response.json()) as { version?: unknown };
+  if (typeof data.version !== "string" || !VERSION_RE.test(data.version)) {
+    throw new Error(`Invalid version returned by npm registry: ${String(data.version)}`);
+  }
+  return data.version;
 }
 
 function getPackageInfo(): PackageJson {
   const packageJsonPath = join(process.cwd(), "package.json");
   const content = readFileSync(packageJsonPath, "utf-8");
-  return JSON.parse(content);
+  return JSON.parse(content) as PackageJson;
 }
 
 async function main() {
   console.log("🔍 Checking version...\n");
 
   const pkg = getPackageInfo();
+  if (!VERSION_RE.test(pkg.version)) {
+    throw new Error(`Invalid package.json version: ${pkg.version}`);
+  }
   console.log(`📦 Package: ${pkg.name}`);
   console.log(`📄 package.json version: ${pkg.version}`);
 
   const npmVersion = await getNpmVersion(pkg.name);
   console.log(`📡 npm registry version: ${npmVersion}`);
 
-  const comparison = compareVersions(pkg.version, npmVersion);
+  const comparison = semver.order(pkg.version, npmVersion);
 
   console.log("\n" + "=".repeat(50));
 

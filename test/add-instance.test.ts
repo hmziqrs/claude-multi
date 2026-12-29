@@ -1,9 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { execSync } from "node:child_process";
-import { AutoSyncTestHelper } from "./test-utils";
+import { AutoSyncTestHelper, restoreEnv } from "./test-utils";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import {
   addInstance,
@@ -17,16 +16,6 @@ import {
   type Instance,
 } from "@/config";
 import { createWrapper, removeWrapper, getDefaultBinaryPath } from "@/wrapper";
-
-function isClaudeInstalled(): boolean {
-  try {
-    const command = process.platform === "win32" ? "where claude" : "which claude";
-    const result = execSync(command, { encoding: "utf-8", stdio: "pipe" }).trim();
-    return result.length > 0;
-  } catch {
-    return false;
-  }
-}
 
 const makeInstance = (name: string, base: string): Instance => ({
   name,
@@ -52,18 +41,24 @@ describe("handleAddInstance (component-level tests)", () => {
 
   describe("createWrapper", () => {
     it("should create binary wrapper at specified path", async () => {
-      if (!isClaudeInstalled()) {
-        console.log("Skipped: claude not installed");
-        return;
+      const binDir = join(helper.createTempDir(), "bin");
+      const claudePath = join(helper.createTempDir(), "claude");
+      const binaryPath = join(binDir, "claude-test");
+      const original = process.env.CLAUDE_MULTI_CLAUDE_PATH;
+      writeFileSync(claudePath, "");
+      process.env.CLAUDE_MULTI_CLAUDE_PATH = claudePath;
+      try {
+        await createWrapper({
+          name: "test",
+          configDir: helper.getInstanceConfigDir()!,
+          binaryPath,
+        });
+        expect(readFileSync(binaryPath, "utf-8")).toContain(claudePath);
+        removeWrapper(binaryPath);
+        expect(existsSync(binaryPath)).toBe(false);
+      } finally {
+        restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", original);
       }
-      const binaryPath = join(helper.getInstanceConfigDir()!, "..", "..", "bin", "claude-test");
-      await createWrapper({
-        name: "test",
-        configDir: helper.getInstanceConfigDir()!,
-        binaryPath,
-      });
-      expect(existsSync(binaryPath)).toBe(true);
-      removeWrapper(binaryPath);
     });
   });
 

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { Instance } from "@/config";
 import { buildWrapperScript } from "@/wrapper";
+import { restoreEnv, withPlatform } from "./test-utils";
 
 const originalEnv = process.env.CLAUDE_MULTI_HOME;
 const originalClaudePath = process.env.CLAUDE_MULTI_CLAUDE_PATH;
@@ -56,8 +57,8 @@ describe("Health Check", () => {
   });
 
   afterEach(() => {
-    process.env.CLAUDE_MULTI_HOME = originalEnv;
-    process.env.CLAUDE_MULTI_CLAUDE_PATH = originalClaudePath;
+    restoreEnv("CLAUDE_MULTI_HOME", originalEnv);
+    restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", originalClaudePath);
     try {
       rmSync(testDir, { recursive: true, force: true });
     } catch {}
@@ -229,12 +230,12 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeShellWrapper(inst.binaryPath, "/usr/local/bin/claude");
 
-      const fixed = fixWrapperVersions([inst]);
+      const fixed = await withPlatform("linux", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
-      expect(content).toContain(`exec "${fakeClaudeBin}"`);
-      expect(content).toContain('CLAUDE_CONFIG_DIR="');
+      expect(content).toContain(`exec '${fakeClaudeBin}'`);
+      expect(content).toContain("CLAUDE_CONFIG_DIR='");
       expect(content).not.toContain("/usr/local/bin/claude");
     });
 
@@ -245,12 +246,12 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeNodeWrapper(inst.binaryPath, "/usr/local/bin/claude");
 
-      const fixed = fixWrapperVersions([inst]);
+      const fixed = await withPlatform("linux", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
       expect(content).toContain("#!/bin/sh");
-      expect(content).toContain(`exec "${fakeClaudeBin}"`);
+      expect(content).toContain(`exec '${fakeClaudeBin}'`);
       expect(content).not.toContain("spawn");
       expect(content).not.toContain("child_process");
     });
@@ -263,11 +264,25 @@ describe("Health Check", () => {
       mkdirSync(join(testDir, "bin"), { recursive: true });
       writeNodeWrapper(inst.binaryPath, "/usr/local/bin/claude");
 
-      const fixed = fixWrapperVersions([inst]);
+      const fixed = await withPlatform("linux", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
-      expect(content).toContain(`CLAUDE_CONFIG_DIR="${customConfigDir}"`);
+      expect(content).toContain(`CLAUDE_CONFIG_DIR='${customConfigDir}'`);
+    });
+
+    test("regenerates a batch wrapper on Windows", async () => {
+      const { fixWrapperVersions } = await import("@/health");
+      const inst = makeInstance({ binaryPath: join(testDir, "bin", "claude-test-inst.cmd") });
+      mkdirSync(join(testDir, "bin"), { recursive: true });
+      writeFileSync(inst.binaryPath, '@echo off\n\n"C:\\old\\claude.cmd" %*\n');
+
+      const fixed = await withPlatform("win32", () => fixWrapperVersions([inst]));
+      expect(fixed).toEqual(["test-inst"]);
+
+      const content = readFileSync(inst.binaryPath, "utf-8");
+      expect(content).toContain("@echo off");
+      expect(content).toContain(`"${fakeClaudeBin}" %*`);
     });
 
     test("skips wrapper already pointing to resolved claude path", async () => {

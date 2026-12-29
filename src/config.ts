@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -27,6 +28,25 @@ import {
   canConvertSyncMode,
 } from "@/constants";
 import chalk from "chalk";
+
+const PROCESS_LIST_MAX_BYTES = 64 * 1024 * 1024;
+const SAFE_INSTANCE_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
+const SAFE_PLUGIN_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9._@-]*$/;
+
+export function validateInstanceName(name: string): void {
+  if (!name || !SAFE_INSTANCE_NAME_RE.test(name) || name.includes("..")) {
+    throw new ClaudeMultiError(
+      ErrorCode.INVALID_INPUT,
+      `Invalid instance name '${name}'. Use letters, numbers, hyphens, underscores, or dots (no path separators or '..').`,
+    );
+  }
+}
+
+export function validatePluginId(pluginId: string): void {
+  if (!pluginId || !SAFE_PLUGIN_ID_RE.test(pluginId) || pluginId.includes("..")) {
+    throw new ClaudeMultiError(ErrorCode.INVALID_INPUT, `Invalid plugin ID '${pluginId}'.`);
+  }
+}
 
 export interface McpServer {
   type: McpServerType;
@@ -207,8 +227,13 @@ export async function loadConfig(): Promise<Config> {
 
   const { needsMigration, runMigration, LEGACY_INSTANCE_VERSION } = await import("./migration.js");
   if (needsMigration(config)) {
-    config = await runMigration(config);
-    await saveConfigAtomic(config);
+    try {
+      config = runMigration(config);
+      await saveConfigAtomic(config);
+    } catch (err) {
+      await saveConfigAtomic(config).catch(() => {});
+      throw err;
+    }
   }
 
   let backfilled = false;
@@ -227,8 +252,7 @@ export async function loadConfig(): Promise<Config> {
 }
 
 async function saveConfig(config: Config): Promise<void> {
-  ensureConfigDir();
-  await writeFile(getConfigFile(), JSON.stringify(config, null, 2), "utf-8");
+  await saveConfigAtomic(config);
 }
 
 export async function saveConfigAtomic(config: Config): Promise<void> {
@@ -237,6 +261,7 @@ export async function saveConfigAtomic(config: Config): Promise<void> {
 }
 
 export async function addInstance(instance: Instance): Promise<void> {
+  validateInstanceName(instance.name);
   const config = await loadConfig();
 
   const existing = config.instances.find((i) => i.name === instance.name);
@@ -473,6 +498,7 @@ export async function copyAllFromDefault(
       : syncModeOrAutoSync;
 
   const excludeFiles = [
+    "settings.json",
     "config.json",
     ".config.json",
     ".claude.json",
@@ -490,21 +516,30 @@ export async function copyAllFromDefault(
 
   const excludeSet = new Set(excludeFiles);
   const syncDirSet = new Set(SYNC_DIRS as readonly string[]);
+  const dirSymlinkType = process.platform === "win32" ? "junction" : "dir";
 
-  const copyRecursive = async (source: string, target: string) => {
+  const copyRecursive = async (source: string, target: string, depth: number) => {
     const entries = readdirSync(source);
 
     for (const entry of entries) {
       const sourcePath = join(source, entry);
       const targetPath = join(target, entry);
-      const stat = statSync(sourcePath);
 
-      if (excludeSet.has(entry)) {
+      if (depth === 0 && excludeSet.has(entry)) {
+        continue;
+      }
+
+      const lstat = lstatSafe(sourcePath);
+      if (!lstat) continue;
+      let stat: Stats;
+      try {
+        stat = statSync(sourcePath);
+      } catch {
         continue;
       }
 
       if (stat.isDirectory()) {
-        if (syncDirSet.has(entry)) {
+        if (depth === 0 && syncDirSet.has(entry)) {
           if (effectiveMode === SyncMode.Auto) {
             try {
               const targetStat = lstatSync(targetPath);
@@ -520,7 +555,7 @@ export async function copyAllFromDefault(
               }
               rmSync(targetPath, { force: true, recursive: true });
             } catch {}
-            await symlink(sourcePath, targetPath, "dir");
+            await symlink(sourcePath, targetPath, dirSymlinkType);
             console.log(`  Symlinked: ${entry} -> ${sourcePath}`);
           } else if (effectiveMode === SyncMode.HalfManual) {
             if (!existsSync(targetPath)) {
@@ -532,8 +567,12 @@ export async function copyAllFromDefault(
               const subSource = join(sourcePath, sub.name);
               const subTarget = join(targetPath, sub.name);
               if (lstatSafe(subTarget)) continue;
-              const rel = relative(dirname(subTarget), subSource);
-              await symlink(rel, subTarget, sub.isDirectory() ? "dir" : "file");
+              const isDir = sub.isDirectory();
+              const linkTarget =
+                isDir && process.platform === "win32"
+                  ? subSource
+                  : relative(dirname(subTarget), subSource);
+              await symlink(linkTarget, subTarget, isDir ? dirSymlinkType : "file");
               linked++;
             }
             console.log(`  Half-synced: ${entry} (${linked} items individually symlinked)`);
@@ -541,13 +580,13 @@ export async function copyAllFromDefault(
             if (!existsSync(targetPath)) {
               await mkdir(targetPath, { recursive: true });
             }
-            await copyRecursive(sourcePath, targetPath);
+            await copyRecursive(sourcePath, targetPath, depth + 1);
           }
         } else {
           if (!existsSync(targetPath)) {
             await mkdir(targetPath, { recursive: true });
           }
-          await copyRecursive(sourcePath, targetPath);
+          await copyRecursive(sourcePath, targetPath, depth + 1);
         }
       } else {
         await copyFile(sourcePath, targetPath);
@@ -555,7 +594,10 @@ export async function copyAllFromDefault(
     }
   };
 
-  await copyRecursive(defaultDir, targetConfigDir);
+  await copyRecursive(defaultDir, targetConfigDir, 0);
+  if (existsSync(join(defaultDir, "settings.json"))) {
+    await copySettingsFromDefault(targetConfigDir);
+  }
 }
 
 async function detectMcpConfigurations(configDir: string): Promise<McpConfiguration | null> {
@@ -766,11 +808,11 @@ export async function mergeProviderEnv(
 
   existing.env = { ...env, ...templateSettings.env };
   existing.includeCoAuthoredBy = template.settings.includeCoAuthoredBy;
+  existing.alwaysThinkingEnabled = template.settings.alwaysThinkingEnabled;
 
-  await writeFile(settingsFile, JSON.stringify(existing, null, 2), "utf-8");
+  await writeJsonFileAtomic(settingsFile, existing);
 }
 
-/** User-triggered on-demand sync; migrations use the same shared sync implementation. */
 export async function syncProviderTemplateForInstance(instance: Instance): Promise<void> {
   let result: ProviderEnvSyncResult;
   try {
@@ -839,10 +881,13 @@ export async function syncPluginsAndSkills(configDir: string): Promise<void> {
         return;
       }
 
-      if (existsSync(targetPath)) {
+      if (lstatSafe(targetPath)) {
         try {
           const linkTarget = readlinkSync(targetPath);
-          if (linkTarget === sourcePath || linkTarget === join("..", "..", ".claude", dir)) {
+          const resolvedTarget = isAbsolute(linkTarget)
+            ? linkTarget
+            : resolve(dirname(targetPath), linkTarget);
+          if (resolvedTarget === resolve(sourcePath) && existsSync(targetPath)) {
             console.log(chalk.gray(`  ✓ ${dir} already synced`));
             return;
           }
@@ -852,8 +897,10 @@ export async function syncPluginsAndSkills(configDir: string): Promise<void> {
         }
       }
 
-      const relativePath = relative(dirname(targetPath), sourcePath);
-      await symlink(relativePath, targetPath, "dir");
+      const dirSymlinkType = process.platform === "win32" ? "junction" : "dir";
+      const linkTarget =
+        process.platform === "win32" ? sourcePath : relative(dirname(targetPath), sourcePath);
+      await symlink(linkTarget, targetPath, dirSymlinkType);
       console.log(chalk.green(`  ✓ Symlinked: ${dir} -> ${sourcePath}`));
     }),
   );
@@ -1210,14 +1257,14 @@ export function isHalfManualSync(configDir: string): boolean {
 }
 
 export function isClaudeCodeRunning(configDir: string): boolean {
-  if (process.env.NODE_ENV === "test") return false;
+  if (process.env.NODE_ENV === "test" || process.platform === "win32") return false;
   try {
-    const { execSync } = require("node:child_process");
-    const result = execSync(`ps aux | grep -c "CLAUDE_CONFIG_DIR=${configDir}" || true`, {
+    const output = execFileSync("ps", ["eww", "-ax", "-o", "command="], {
       encoding: "utf-8",
+      maxBuffer: PROCESS_LIST_MAX_BYTES,
       timeout: 2000,
-    }).trim();
-    return parseInt(result, 10) > 1;
+    });
+    return `${output.replaceAll("\n", " ")} `.includes(`CLAUDE_CONFIG_DIR=${configDir} `);
   } catch {
     return false;
   }
@@ -1340,6 +1387,7 @@ export async function copySinglePlugin(
   pluginId: string,
   category: PluginCategory,
 ): Promise<void> {
+  validatePluginId(pluginId);
   const defaultDir = getDefaultClaudeDir();
   const subDir = category === PluginCategory.Internal ? "plugins" : "external_plugins";
   const sourcePlugin = join(defaultDir, MARKETPLACE_REL, subDir, pluginId);
@@ -1462,6 +1510,7 @@ export async function removeSinglePlugin(
   pluginId: string,
   category: PluginCategory,
 ): Promise<void> {
+  validatePluginId(pluginId);
   if (isPluginsSymlinked(configDir)) {
     throw new ClaudeMultiError(
       ErrorCode.SYMLINK_CONFLICT,
@@ -1491,8 +1540,8 @@ export async function removeSinglePlugin(
   }
 
   try {
-    rmSync(backupPath, { force: true, recursive: true });
     await removePluginFromInstalledPlugins(configDir, pluginId);
+    rmSync(backupPath, { force: true, recursive: true });
   } catch (err: unknown) {
     try {
       renameSync(backupPath, pluginPath);

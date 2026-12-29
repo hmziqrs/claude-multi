@@ -1,5 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import {
+  buildWrapperScript,
+  extractClaudePathFromWrapper,
   generateWrapperScript,
   generateWindowsWrapperScript,
   getDefaultBinaryPath,
@@ -10,10 +12,11 @@ import {
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { restoreEnv, withPlatform } from "./test-utils";
 
 describe("Wrapper Script Generation", () => {
   describe("Unix wrapper", () => {
-    it("should generate a shell script with exec", () => {
+    it("should generate a shell script with single-quoted exec", async () => {
       const tmpDir = mkdtempSync(join(tmpdir(), "wrapper-gen-test-"));
       const fakeClaude = join(tmpDir, "claude");
       writeFileSync(fakeClaude, "#!/bin/sh");
@@ -22,20 +25,38 @@ describe("Wrapper Script Generation", () => {
       process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude;
 
       try {
-        const script = generateWrapperScript({
-          name: "test",
-          configDir: "/home/user/.claude-test",
-          binaryPath: "/usr/local/bin/claude-test",
-        });
+        const script = await withPlatform("linux", () =>
+          generateWrapperScript({
+            name: "test",
+            configDir: "/home/user/.claude-test",
+            binaryPath: "/usr/local/bin/claude-test",
+          }),
+        );
 
         expect(script).toContain("#!/bin/sh");
-        expect(script).toContain('CLAUDE_CONFIG_DIR="/home/user/.claude-test"');
-        expect(script).toContain("exec ");
-        expect(script).toContain('"$@"');
+        expect(script).toContain("CLAUDE_CONFIG_DIR='/home/user/.claude-test'");
+        expect(script).toContain(`exec '${fakeClaude}' "$@"`);
       } finally {
-        process.env.CLAUDE_MULTI_CLAUDE_PATH = original;
+        restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", original);
         rmSync(tmpDir, { recursive: true, force: true });
       }
+    });
+
+    it("safely quotes shell metacharacters and single quotes in paths", async () => {
+      const script = await withPlatform("linux", () =>
+        buildWrapperScript(
+          {
+            name: "test",
+            configDir: "/tmp/it's-$(whoami)",
+            binaryPath: "/usr/local/bin/claude-test",
+          },
+          "/opt/it's/claude",
+        ),
+      );
+
+      expect(script).toContain("CLAUDE_CONFIG_DIR='/tmp/it'\\''s-$(whoami)'");
+      expect(script).toContain("exec '/opt/it'\\''s/claude' \"$@\"");
+      expect(extractClaudePathFromWrapper(script)).toBe("/opt/it's/claude");
     });
   });
 
@@ -58,8 +79,9 @@ describe("Wrapper Script Generation", () => {
         expect(script).toContain("@echo off");
         expect(script).toContain('set "CLAUDE_CONFIG_DIR=C:\\Users\\user\\.claude-test"');
         expect(script).toContain("%*");
+        expect(extractClaudePathFromWrapper(script)).toBe(fakeClaude);
       } finally {
-        process.env.CLAUDE_MULTI_CLAUDE_PATH = original;
+        restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", original);
         rmSync(tmpDir, { recursive: true, force: true });
       }
     });
@@ -78,7 +100,7 @@ describe("Wrapper Script Generation", () => {
         const result = getClaudePath();
         expect(result).toBe(fakeClaude);
       } finally {
-        process.env.CLAUDE_MULTI_CLAUDE_PATH = original;
+        restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", original);
         rmSync(tmpDir, { recursive: true, force: true });
       }
     });
@@ -90,7 +112,7 @@ describe("Wrapper Script Generation", () => {
       try {
         expect(() => getClaudePath()).toThrow();
       } finally {
-        process.env.CLAUDE_MULTI_CLAUDE_PATH = original;
+        restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", original);
       }
     });
   });
@@ -103,15 +125,17 @@ describe("Wrapper Script Generation", () => {
         writable: true,
       });
 
-      const path = getDefaultBinaryPath("test");
-      expect(path).toContain(join(".local", "bin"));
-      expect(path).toContain("claude-test");
-      expect(path).not.toContain(".cmd");
-
-      Object.defineProperty(process, "platform", {
-        value: originalPlatform,
-        writable: true,
-      });
+      try {
+        const path = getDefaultBinaryPath("test");
+        expect(path).toContain(join(".local", "bin"));
+        expect(path).toContain("claude-test");
+        expect(path).not.toContain(".cmd");
+      } finally {
+        Object.defineProperty(process, "platform", {
+          value: originalPlatform,
+          writable: true,
+        });
+      }
     });
 
     it("should return correct path for Windows with .cmd extension", () => {
@@ -121,14 +145,16 @@ describe("Wrapper Script Generation", () => {
         writable: true,
       });
 
-      const path = getDefaultBinaryPath("test");
-      expect(path).toContain("bun");
-      expect(path).toContain("claude-test.cmd");
-
-      Object.defineProperty(process, "platform", {
-        value: originalPlatform,
-        writable: true,
-      });
+      try {
+        const path = getDefaultBinaryPath("test");
+        expect(path).toContain("bun");
+        expect(path).toContain("claude-test.cmd");
+      } finally {
+        Object.defineProperty(process, "platform", {
+          value: originalPlatform,
+          writable: true,
+        });
+      }
     });
   });
 
@@ -143,8 +169,8 @@ describe("Wrapper Script Generation", () => {
         const result = tryGetClaudePath();
         expect(result).toBeNull();
       } finally {
-        process.env.CLAUDE_MULTI_CLAUDE_PATH = original;
-        process.env.PATH = originalPath;
+        restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", original);
+        restoreEnv("PATH", originalPath);
       }
     });
 
@@ -172,8 +198,8 @@ describe("Wrapper Script Generation", () => {
         });
         expect(result).toBeNull();
       } finally {
-        process.env.CLAUDE_MULTI_CLAUDE_PATH = original;
-        process.env.PATH = originalPath;
+        restoreEnv("CLAUDE_MULTI_CLAUDE_PATH", original);
+        restoreEnv("PATH", originalPath);
       }
     });
 
@@ -182,7 +208,7 @@ describe("Wrapper Script Generation", () => {
       const result = generateWrapperScriptSafe(options);
       if (result !== null) {
         expect(result).toContain("#!/bin/sh");
-        expect(result).toContain('CLAUDE_CONFIG_DIR="/tmp/test"');
+        expect(result).toContain("CLAUDE_CONFIG_DIR='/tmp/test'");
         expect(result).toContain("exec");
       }
     });

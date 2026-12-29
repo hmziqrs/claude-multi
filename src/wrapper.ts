@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, chmodSync, unlinkSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { resolve, dirname } from "node:path";
 import { execSync } from "node:child_process";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
@@ -11,7 +12,33 @@ export interface WrapperOptions {
   binaryPath: string;
 }
 
-/** Priority: CLAUDE_MULTI_CLAUDE_PATH env override, then global PATH lookup. */
+function quotePosixShell(value: string): string {
+  if (value.includes("\0")) {
+    throw new ClaudeMultiError(ErrorCode.INVALID_INPUT, "Wrapper path cannot contain NUL bytes");
+  }
+  return `'${value.replace(/'/g, "'\\''")}'`;
+}
+
+function escapeWindowsBatchValue(value: string): string {
+  if (/[\0\r\n"]/.test(value)) {
+    throw new ClaudeMultiError(
+      ErrorCode.INVALID_INPUT,
+      "Wrapper path contains characters unsupported in Windows batch scripts",
+    );
+  }
+  return value.replace(/%/g, "%%");
+}
+
+function buildWindowsWrapperScript(options: WrapperOptions, claudePath: string): string {
+  const safeConfigDir = escapeWindowsBatchValue(options.configDir);
+  const safeClaudePath = escapeWindowsBatchValue(claudePath);
+  return `@echo off
+
+set "CLAUDE_CONFIG_DIR=${safeConfigDir}"
+"${safeClaudePath}" %*
+`;
+}
+
 export function getClaudePath(): string {
   const override = process.env.CLAUDE_MULTI_CLAUDE_PATH;
   if (override) {
@@ -28,11 +55,18 @@ export function getClaudePath(): string {
   try {
     const command = process.platform === "win32" ? "where claude" : "which claude";
     const claudePath = execSync(command, { encoding: "utf-8" }).trim();
-    const firstPath = claudePath.split(/\r?\n/)[0];
+    const candidates = claudePath
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const firstPath =
+      process.platform === "win32"
+        ? (candidates.find((line) => /\.(?:exe|cmd|bat)$/i.test(line)) ?? candidates[0])
+        : candidates[0];
     if (!firstPath) {
       throw new ClaudeMultiError(ErrorCode.CLAUDE_NOT_FOUND, "Could not determine Claude path");
     }
-    return firstPath.trim();
+    return firstPath;
   } catch (err) {
     if (err instanceof ClaudeMultiError) throw err;
     throw new ClaudeMultiError(
@@ -63,20 +97,35 @@ export function generateWrapperScript(options: WrapperOptions): string {
 }
 
 export function buildWrapperScript(options: WrapperOptions, claudePath: string): string {
+  if (process.platform === "win32" || options.binaryPath.endsWith(".cmd")) {
+    return buildWindowsWrapperScript(options, claudePath);
+  }
   return `#!/bin/sh
-export CLAUDE_CONFIG_DIR="${options.configDir}"
-exec "${claudePath}" "$@"
+export CLAUDE_CONFIG_DIR=${quotePosixShell(options.configDir)}
+exec ${quotePosixShell(claudePath)} "$@"
 `;
 }
 
 export function generateWindowsWrapperScript(options: WrapperOptions): string {
   const claudePath = getClaudePath();
+  return buildWindowsWrapperScript(options, claudePath);
+}
 
-  return `@echo off
-
-set "CLAUDE_CONFIG_DIR=${options.configDir}"
-"${claudePath}" %*
-`;
+export function extractClaudePathFromWrapper(content: string): string | null {
+  const singleQuotedMatch = content.match(/exec\s+'((?:[^']|'\\'')*)'/);
+  if (singleQuotedMatch?.[1] !== undefined) {
+    return singleQuotedMatch[1].replace(/'\\''/g, "'");
+  }
+  const doubleQuotedMatch = content.match(/exec\s+"([^"]+)"/);
+  if (doubleQuotedMatch?.[1]) {
+    return doubleQuotedMatch[1];
+  }
+  const cmdMatch = content.match(/"([^"]+)"\s+%\*/);
+  if (cmdMatch?.[1]) {
+    return cmdMatch[1].replace(/%%/g, "%");
+  }
+  const nodeMatch = content.match(/spawn\("([^"]+)"/);
+  return nodeMatch?.[1] ?? null;
 }
 
 export async function createWrapper(options: WrapperOptions): Promise<void> {
@@ -107,22 +156,25 @@ export function removeWrapper(binaryPath: string): void {
   }
 }
 
-/** ~/.local/bin on Unix (user-writable, no sudo); package-manager global bin dir on Windows. */
 export function getDefaultBinaryPath(name: string): string {
   let binDir: string;
 
   if (process.platform === "win32") {
     const pm = detectPackageManager();
-    const home = process.env.USERPROFILE || process.env.HOME || "";
+    const home = process.env.USERPROFILE || process.env.HOME || homedir();
     const appData = process.env.APPDATA || "";
+    const localAppData = process.env.LOCALAPPDATA || "";
+    const pnpmDir =
+      process.env.PNPM_HOME ||
+      (localAppData ? resolve(localAppData, "pnpm") : resolve(appData, "npm"));
     const windowsBinDirs: Record<typeof pm, string> = {
       bun: resolve(home, ".bun", "bin"),
       npm: resolve(appData, "npm"),
-      pnpm: resolve(appData, "npm"),
+      pnpm: pnpmDir,
     };
     binDir = windowsBinDirs[pm];
   } else {
-    binDir = resolve(process.env.HOME || "", ".local", "bin");
+    binDir = resolve(process.env.HOME || homedir(), ".local", "bin");
   }
 
   const binaryName = process.platform === "win32" ? `claude-${name}.cmd` : `claude-${name}`;

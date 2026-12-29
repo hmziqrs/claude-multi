@@ -94,8 +94,10 @@ const STEP_FLOW: Step[] = [
   Step.Done,
 ];
 
-function stepNumber(step: Step): number {
-  return STEP_FLOW.indexOf(step) + 1;
+function stepNumber(step: Step, state: WizardState): number {
+  const visible = STEP_FLOW.filter((s) => isStepVisible(s, state));
+  const idx = visible.indexOf(step);
+  return idx >= 0 ? idx + 1 : 1;
 }
 
 interface WizardState {
@@ -236,13 +238,15 @@ const ProviderSelectStep: React.FC<{
   dispatch: React.Dispatch<AddInstanceAction>;
   providerOptions: { label: string; value: string }[];
   onSelect: (value: string) => void;
-}> = ({ state, providerOptions, onSelect }) => (
+}> = ({ providerOptions, onSelect }) => (
   <Box flexDirection="column" gap={1}>
     <Text>Select a provider:</Text>
+    {providerOptions.length > 6 && (
+      <Text dimColor>Use ↑↓ to scroll ({providerOptions.length} options)</Text>
+    )}
     <Select
       options={providerOptions}
       visibleOptionCount={Math.min(providerOptions.length, 6)}
-      defaultValue={state.selectedProvider ?? undefined}
       onChange={onSelect}
     />
   </Box>
@@ -280,7 +284,6 @@ const ProviderRegionStep: React.FC<{
             : []
         }
         visibleOptionCount={3}
-        defaultValue={state.selectedRegion ?? undefined}
         onChange={onSelect}
       />
     </Box>
@@ -404,15 +407,25 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
   }, [state.step, wizardState, navTo]);
 
   const goForward = useCallback(() => {
+    if (state.step === Step.Name && !state.name.trim()) return;
+    if (state.step === Step.ProviderApiKey && !state.apiKey.trim()) return;
     const next = getNextStep(state.step, wizardState);
     if (next && next !== Step.Creating && next !== Step.Done) {
       navTo(next);
     }
-  }, [state.step, wizardState, navTo]);
+  }, [state.step, state.name, state.apiKey, wizardState, navTo]);
 
-  useNavigation(() => {
-    onBack();
-  });
+  const isTypingStep = state.step === Step.Name || state.step === Step.ProviderApiKey;
+
+  useNavigation(
+    () => {
+      onBack();
+    },
+    {
+      isActive: state.step !== Step.Creating,
+      allowQuit: !isTypingStep && state.step !== Step.Creating,
+    },
+  );
 
   useInput((input, key) => {
     if (input === "q" && state.step === Step.Done) exit();
@@ -426,18 +439,28 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
     }
   });
 
-  const handleNameSubmit = useCallback((value: string) => {
-    if (!value.trim()) {
-      dispatch({ type: "SET_ERROR", error: "Name is required" });
-      return;
-    }
-    if (!/^[a-zA-Z0-9-_]+$/.test(value)) {
-      dispatch({ type: "SET_ERROR", error: "Only letters, numbers, hyphens, underscores allowed" });
-      return;
-    }
-    dispatch({ type: "SET_NAME", name: value });
-    dispatch({ type: "SET_STEP", step: Step.ProviderSelect });
-  }, []);
+  const handleNameSubmit = useCallback(
+    (value: string) => {
+      if (!value.trim()) {
+        dispatch({ type: "SET_ERROR", error: "Name is required" });
+        return;
+      }
+      if (!/^[a-zA-Z0-9-_]+$/.test(value)) {
+        dispatch({
+          type: "SET_ERROR",
+          error: "Only letters, numbers, hyphens, underscores allowed",
+        });
+        return;
+      }
+      if (cfg.instances.some((inst) => inst.name === value)) {
+        dispatch({ type: "SET_ERROR", error: `Instance '${value}' already exists` });
+        return;
+      }
+      dispatch({ type: "SET_NAME", name: value });
+      dispatch({ type: "SET_STEP", step: Step.ProviderSelect });
+    },
+    [cfg.instances],
+  );
 
   const handleProviderSelect = useCallback((value: string) => {
     if (value === CopyOption.None) {
@@ -475,9 +498,12 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
       dispatch({ type: "SET_STEP", step: Step.Creating });
       dispatch({ type: "SET_ERROR", error: "" });
 
+      let addedToConfig = false;
+      let createdWrapper = false;
+      const bPath = cfg.getDefaultBinaryPath(state.name);
+
       try {
         const cDir = join(homedir(), `.claude-${state.name}`);
-        const bPath = cfg.getDefaultBinaryPath(state.name);
 
         const instance: Instance = {
           name: state.name,
@@ -499,7 +525,13 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
         };
 
         await cfg.addInstance(instance);
-        await Promise.all([cfg.createWrapper(instance), cfg.initializeInstanceState(cDir)]);
+        addedToConfig = true;
+        await Promise.all([
+          cfg.createWrapper(instance).then(() => {
+            createdWrapper = true;
+          }),
+          cfg.initializeInstanceState(cDir),
+        ]);
 
         if (copyOpt === CopyOption.SelectPlugins) {
           await cfg.copySettingsFromDefault(cDir);
@@ -532,8 +564,12 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
         dispatch({ type: "SET_RESULT", result: { configDir: cDir, binaryPath: bPath } });
         dispatch({ type: "SET_STEP", step: Step.Done });
       } catch (err: unknown) {
-        await removeInstanceFromConfig(state.name).catch(() => {});
-        removeWrapper(cfg.getDefaultBinaryPath(state.name));
+        if (addedToConfig) {
+          await removeInstanceFromConfig(state.name).catch(() => {});
+        }
+        if (createdWrapper) {
+          removeWrapper(bPath);
+        }
         dispatch({ type: "SET_ERROR", error: err instanceof Error ? err.message : String(err) });
         dispatch({ type: "SET_STEP", step: Step.Name });
       }
@@ -614,7 +650,7 @@ export const AddInstance: React.FC<{ onBack: () => void; initialName?: string }>
     <Box flexDirection="column" width="100" paddingX={2} paddingY={1}>
       <Header title="➕ Add New Instance" />
       <StepIndicator
-        current={stepNumber(state.step)}
+        current={stepNumber(state.step, wizardState)}
         total={getVisibleStepCount(wizardState)}
         label={STEP_TITLES[state.step]}
       />

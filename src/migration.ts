@@ -51,8 +51,12 @@ const INSTANCE_MIGRATIONS: InstanceMigration[] = [
           try {
             const current = readFileSync(instance.binaryPath, "utf-8");
             if (current !== expected) {
-              writeFileSync(instance.binaryPath, expected, { mode: 0o755 });
-              chmodSync(instance.binaryPath, 0o755);
+              if (process.platform === "win32" || instance.binaryPath.endsWith(".cmd")) {
+                writeFileSync(instance.binaryPath, expected);
+              } else {
+                writeFileSync(instance.binaryPath, expected, { mode: 0o755 });
+                chmodSync(instance.binaryPath, 0o755);
+              }
             }
           } catch {}
         } else {
@@ -338,43 +342,51 @@ function createLock(): boolean {
   const lockFile = getLockFile();
   const lockDir = dirname(lockFile);
   if (!existsSync(lockDir)) mkdirSync(lockDir, { recursive: true });
-  if (existsSync(lockFile)) {
+  const payload = JSON.stringify({
+    pid: process.pid,
+    startedAt: new Date().toISOString(),
+  });
+
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const raw = JSON.parse(readFileSync(lockFile, "utf-8")) as unknown;
-      if (
-        typeof raw === "object" &&
-        raw !== null &&
-        "pid" in raw &&
-        typeof (raw as { pid: unknown }).pid === "number"
-      ) {
-        const lock = raw as { pid: number; startedAt: string };
-        const lockAge = Date.now() - new Date(lock.startedAt).getTime();
-        if (lockAge > 30 * 60 * 1000) {
-          rmSync(lockFile, { force: true });
-        } else {
-          try {
-            process.kill(lock.pid, 0);
-            return false;
-          } catch {
+      writeFileSync(lockFile, payload, { encoding: "utf-8", flag: "wx" });
+      return true;
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException)?.code !== "EEXIST") {
+        throw err;
+      }
+      try {
+        const raw = JSON.parse(readFileSync(lockFile, "utf-8")) as unknown;
+        if (
+          typeof raw === "object" &&
+          raw !== null &&
+          "pid" in raw &&
+          typeof (raw as { pid: unknown }).pid === "number"
+        ) {
+          const lock = raw as { pid: number; startedAt: string };
+          const lockAge = Date.now() - new Date(lock.startedAt).getTime();
+          if (Number.isNaN(lockAge) || lockAge > 30 * 60 * 1000) {
             rmSync(lockFile, { force: true });
+          } else {
+            try {
+              process.kill(lock.pid, 0);
+              return false;
+            } catch (killErr: unknown) {
+              if ((killErr as NodeJS.ErrnoException)?.code === "EPERM") {
+                return false;
+              }
+              rmSync(lockFile, { force: true });
+            }
           }
+        } else {
+          rmSync(lockFile, { force: true });
         }
-      } else {
+      } catch {
         rmSync(lockFile, { force: true });
       }
-    } catch {
-      rmSync(lockFile, { force: true });
     }
   }
-  writeFileSync(
-    lockFile,
-    JSON.stringify({
-      pid: process.pid,
-      startedAt: new Date().toISOString(),
-    }),
-    "utf-8",
-  );
-  return true;
+  return false;
 }
 
 function releaseLock(): void {

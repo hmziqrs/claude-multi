@@ -12,11 +12,10 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "bun build src/cli.ts --outdir build --target node --format esm && chmod +x bin/claude-multi.js",
+    "build": "bun build src/cli.ts --outdir build --target node --format esm",
     "dev": "bun run src/cli.ts",
     "test": "bun test",
     "prepack": "bun run build",
-    "prepublishOnly": "bun run build",
     "test:binary": "./bin/claude-multi.js",
     "install:global": "bun link",
     "docs:dev": "astro dev",
@@ -91,9 +90,5 @@
   "engines": {
     "node": ">=22.0.0",
     "bun": ">=1.0.0"
-  },
-  "trustedDependencies": [
-    "onnxruntime-node",
-    "protobufjs"
-  ]
+  }
 }

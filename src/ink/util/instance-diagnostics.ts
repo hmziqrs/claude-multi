@@ -1,17 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Instance } from "@/config";
-import {
-  detectProvider,
-  getProviderTemplate,
-  providerHasRegions,
-  resolveRegionTemplate,
-  detectRegionFromBaseUrl,
-  getProviderRegions,
-  getAuthEnvVar,
-} from "@/templates";
+import { detectProvider, getProviderTemplate, needsProviderTemplateSync } from "@/templates";
 import { generateWrapperScriptSafe } from "@/wrapper";
-import { TUNABLE_ENV_VARS } from "@/constants/env";
 
 export type TemplateMismatchStatus = "match" | "mismatch" | "unknown";
 export type WrapperMismatchStatus = "match" | "mismatch" | "missing" | "unknown";
@@ -25,28 +16,13 @@ export interface WrapperDiagnostic {
   status: WrapperMismatchStatus;
 }
 
-function tryResolveRegionalTemplate(
-  template: ReturnType<typeof getProviderTemplate>,
-  region: string,
-): ReturnType<typeof getProviderTemplate> {
-  if (!template) return undefined;
-  try {
-    const providerRegions = getProviderRegions(template.name);
-    if (providerRegions && region in providerRegions) {
-      return resolveRegionTemplate(template, region);
-    }
-  } catch {}
-  return undefined;
-}
-
 export function detectTemplateMismatch(instance: Instance): TemplateDiagnostic {
   const providerName = instance.providerTemplate ?? detectProvider(instance.configDir);
   if (!providerName) {
     return { status: "unknown", providerName: null };
   }
 
-  let template = getProviderTemplate(providerName);
-  if (!template) {
+  if (!getProviderTemplate(providerName)) {
     return { status: "unknown", providerName };
   }
 
@@ -55,38 +31,16 @@ export function detectTemplateMismatch(instance: Instance): TemplateDiagnostic {
     return { status: "unknown", providerName };
   }
 
-  let existingEnv: Record<string, string> = {};
   try {
-    const raw = JSON.parse(readFileSync(settingsFile, "utf-8")) as Record<string, unknown>;
-    existingEnv = (raw.env as Record<string, string>) ?? {};
+    const needsSync = needsProviderTemplateSync(instance.configDir, {
+      providerTemplate: providerName,
+      providerRegion: instance.providerRegion,
+      tunablePolicy: "preserve-custom",
+    });
+    return { status: needsSync ? "mismatch" : "match", providerName };
   } catch {
     return { status: "unknown", providerName };
   }
-
-  if (providerHasRegions(providerName)) {
-    const existingUrl = existingEnv.ANTHROPIC_BASE_URL;
-    const detectedRegion = existingUrl
-      ? (detectRegionFromBaseUrl(existingUrl) ?? instance.providerRegion)
-      : instance.providerRegion;
-
-    if (detectedRegion) {
-      const resolved = tryResolveRegionalTemplate(template, detectedRegion);
-      if (resolved) {
-        template = resolved;
-      }
-    }
-  }
-
-  const templateEnv = template.settings.env;
-  for (const [key, expectedValue] of Object.entries(templateEnv)) {
-    if (key === getAuthEnvVar(template)) continue;
-    if (TUNABLE_ENV_VARS.has(key)) continue;
-    if (existingEnv[key] !== expectedValue) {
-      return { status: "mismatch", providerName };
-    }
-  }
-
-  return { status: "match", providerName };
 }
 
 export function detectWrapperMismatch(instance: Instance): WrapperDiagnostic {

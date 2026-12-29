@@ -33,8 +33,8 @@ jobs:
         run: |
           bun install
           bun run build
-          TGZ=$(npm pack)
-          echo "tgz=$TGZ" >> $GITHUB_OUTPUT
+          TGZ=$(npm pack --ignore-scripts --silent)
+          echo "tgz=$TGZ" >> "$GITHUB_OUTPUT"
           echo "Packed: $TGZ"
 
       - uses: actions/upload-artifact@v7
