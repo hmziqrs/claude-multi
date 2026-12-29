@@ -1,0 +1,46 @@
+name: Cache sweep
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: cache-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      UNUSED_DAYS: "5"
+      KEEP_BUN_PER_OS: "2"
+      KEEP_SITE_DIST: "3"
+    steps:
+      - run: |
+          gh cache list --limit 1000 --json id,key,lastAccessedAt,sizeInBytes |
+            jq -r \
+              --argjson days "$UNUSED_DAYS" \
+              --argjson keep_bun "$KEEP_BUN_PER_OS" \
+              --argjson keep_site_dist "$KEEP_SITE_DIST" '
+              def stale: (.lastAccessedAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) < (now - $days * 86400);
+              def overflow($prefix; $keep):
+                sort_by(.lastAccessedAt) | reverse | map(select(.key | startswith($prefix))) | .[$keep:];
+              (overflow("bun-install-Linux-"; $keep_bun)
+                + overflow("bun-install-macOS-"; $keep_bun)
+                + overflow("bun-install-Windows-"; $keep_bun)
+                + overflow("site-dist-"; $keep_site_dist)
+                + map(select(stale)))
+              | unique_by(.id)
+              | .[]
+              | [.id, .key, .sizeInBytes]
+              | @tsv' |
+            while IFS=$'\t' read -r id key size; do
+              echo "Deleting $key ($size bytes)"
+              gh cache delete "$id" || true
+            done
