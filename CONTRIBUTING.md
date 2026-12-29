@@ -46,7 +46,7 @@ Tests set `CLAUDE_MULTI_HOME` to a temporary directory, so they do not touch you
 
 ## Add a provider template
 
-1. Add the template in `src/templates/`. Set `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model. If it sets `CLAUDE_CODE_EFFORT_LEVEL`, also set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`.
+1. Add the template in `src/templates/`. Set `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model, unless the provider serves Claude Fable. If it sets `CLAUDE_CODE_EFFORT_LEVEL`, also set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`.
 2. Add its page in `web/src/content/providers/` and its row in `README.md`.
 3. Update `web/src/content/docs/docs/environment-variables.md` and `.github/workflows/model-review.yml`.
 4. Run `bun run check`.

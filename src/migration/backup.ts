@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { Config, Instance } from "@/config";
+import { getConfigFile } from "@/config/location";
 import { getBaseDir } from "@/paths";
 import { CONFIG_VERSION, storedSchemaVersion } from "./versions";
 
@@ -37,7 +38,7 @@ export function createBackup(config: Config): string {
   const backupPath = join(backupDir, `${ts}-${rand}-v${storedSchemaVersion(config)}-to-v${CONFIG_VERSION}`);
   mkdirSync(backupPath, { recursive: true });
 
-  const configSrc = join(getBaseDir(), ".claude-multi", "config.json");
+  const configSrc = getConfigFile();
   if (existsSync(configSrc)) {
     copyFileSync(configSrc, join(backupPath, "config.json"));
   }

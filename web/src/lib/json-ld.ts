@@ -29,7 +29,7 @@ export function siteJsonLd(): Record<string, unknown>[] {
   ];
 }
 
-export type Crumb = { name: string; path: string };
+type Crumb = { name: string; path: string };
 
 export function crumbsJsonLd(trail: readonly Crumb[]): Record<string, unknown> {
   return breadcrumbList(

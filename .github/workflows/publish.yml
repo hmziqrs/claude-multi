@@ -8,12 +8,16 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 concurrency:
   group: publish-npm
   cancel-in-progress: false
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
     permissions:
@@ -95,13 +99,14 @@ jobs:
           fi
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ inputs.version }}
-          name: v${{ inputs.version }}
-          body_path: RELEASE_NOTES.md
-          draft: false
-          prerelease: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release edit "v$VERSION" --title "v$VERSION" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file RELEASE_NOTES.md
+          fi
 
       - name: Publish summary
         env:

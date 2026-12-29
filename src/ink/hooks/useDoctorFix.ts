@@ -1,34 +1,41 @@
 import { useState } from "react";
-import { loadConfig, saveConfigAtomic, type Instance } from "@/config";
+import { loadConfig, retryFailedMigration, saveConfigAtomic, type Instance } from "@/config";
+import { toMessage } from "@/errors";
 import { fixWrapperVersions } from "@/health";
-import type { DoctorCounts } from "@/ink/screens/DoctorResult";
+import type { DoctorOutcome } from "@/ink/screens/DoctorResult";
 import { needsInstanceMigration, runInstanceMigrations } from "@/migration";
 
-async function migrateInstances(): Promise<number> {
+const MIGRATIONS_UNFINISHED = "Migrations did not finish. Another claude-multi process may be running them.";
+
+type MigrationOutcome = Pick<DoctorOutcome, "migratedCount" | "problems">;
+
+async function migrateInstances(): Promise<MigrationOutcome> {
+  const unfinished = { migratedCount: 0, problems: [MIGRATIONS_UNFINISHED] };
   try {
+    if ((await retryFailedMigration()) === "locked") return unfinished;
     const config = await loadConfig();
-    if (!needsInstanceMigration(config)) return 0;
-    const before = config.instanceMigrationVersion;
+    if (!needsInstanceMigration(config)) return { migratedCount: 0, problems: [] };
     const migrated = await runInstanceMigrations(config);
-    if (migrated.instanceMigrationVersion === before) return 0;
+    if (needsInstanceMigration(migrated)) return unfinished;
     await saveConfigAtomic(migrated);
-    return config.instances.length;
-  } catch {
-    return 0;
+    return { migratedCount: config.instances.length, problems: [] };
+  } catch (err: unknown) {
+    return { migratedCount: 0, problems: [`Migration failed: ${toMessage(err)}`] };
   }
 }
 
 export function useDoctorFix(instances: Instance[], reload: () => Promise<void>, onDone: () => void) {
-  const [counts, setCounts] = useState<DoctorCounts>({ fixedCount: 0, migratedCount: 0 });
+  const [outcome, setOutcome] = useState<DoctorOutcome>({ fixedCount: 0, migratedCount: 0, problems: [] });
   const [running, setRunning] = useState(false);
 
   const fix = async () => {
     if (running) return;
     setRunning(true);
     try {
-      const fixed = fixWrapperVersions(instances);
-      const migratedCount = await migrateInstances();
-      setCounts({ fixedCount: fixed.length, migratedCount });
+      const { fixed, failed } = fixWrapperVersions(instances);
+      const wrapperProblems = failed.map((name) => `Could not rewrite the wrapper for '${name}'`);
+      const { migratedCount, problems } = await migrateInstances();
+      setOutcome({ fixedCount: fixed.length, migratedCount, problems: [...wrapperProblems, ...problems] });
       await reload();
       onDone();
     } finally {
@@ -36,5 +43,5 @@ export function useDoctorFix(instances: Instance[], reload: () => Promise<void>,
     }
   };
 
-  return { counts, run: () => void fix().catch(() => {}) };
+  return { outcome, run: () => void fix().catch(() => {}) };
 }

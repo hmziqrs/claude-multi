@@ -4,6 +4,10 @@ import { failWithHint, requireInstance } from "@/commands/shared";
 import { disablePlugin, enablePlugin, getEnabledPlugins, listAvailablePlugins, setEnabledPlugins } from "@/config";
 import { print } from "@/output";
 
+function qualifiedPluginId(pluginId: string): string {
+  return pluginId.includes("@") ? pluginId : `${pluginId}@claude-plugins-official`;
+}
+
 export async function setPluginsEnabled(instanceName: string, pluginIds: string[], enable: boolean): Promise<void> {
   const instance = await requireInstance(instanceName);
   if (pluginIds.length === 0) {
@@ -15,7 +19,7 @@ export async function setPluginsEnabled(instanceName: string, pluginIds: string[
   const apply = enable ? enablePlugin : disablePlugin;
   let updated = false;
 
-  for (const pluginId of pluginIds) {
+  for (const pluginId of pluginIds.map(qualifiedPluginId)) {
     if (currentPlugins[pluginId] === enable) {
       print(chalk.yellow(`⚠ Plugin '${pluginId}' is already ${enable ? "enabled" : "disabled"}`));
     } else {

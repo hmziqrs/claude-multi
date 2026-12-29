@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -107,6 +107,95 @@ describe("cli", () => {
       expect(removed.exitCode).toBe(0);
       expect(removed.stdout).toContain("Instance 'roundtrip' removed successfully!");
       expect(run("list").stdout).toContain("No instances found.");
+    },
+    SPAWN_TIMEOUT_MS * 2,
+  );
+
+  test(
+    "doctor finds nothing on a fresh install",
+    () => {
+      const fresh = mkdtempSync(join(tmpdir(), "claude-multi-fresh-"));
+      const result = Bun.spawnSync([process.execPath, "run", CLI, "doctor"], {
+        env: { ...env, HOME: fresh, USERPROFILE: fresh },
+        cwd: fresh,
+      });
+      rmSync(fresh, { recursive: true, force: true });
+
+      expect(result.stdout.toString()).toContain("No issues found!");
+    },
+    SPAWN_TIMEOUT_MS,
+  );
+
+  test(
+    "add refuses the default Claude directory as --config",
+    () => {
+      const claudeDir = join(home, ".claude");
+      mkdirSync(join(claudeDir, "plugins"), { recursive: true });
+      const { exitCode, stderr } = run("add", "selfref", "--config", claudeDir, "--copy-all", "--auto-sync");
+
+      expect(exitCode).toBe(1);
+      expect(stderr).toContain("is the default Claude config directory");
+      expect(run("list").stdout).not.toContain("selfref");
+      rmSync(claudeDir, { recursive: true, force: true });
+    },
+    SPAWN_TIMEOUT_MS * 2,
+  );
+
+  test(
+    "plugins enable stores a bare ID under its marketplace name",
+    () => {
+      expect(run("add", "enabler", "--skip-prompts").exitCode).toBe(0);
+      expect(run("plugins", "enable", "enabler", "foo").exitCode).toBe(0);
+
+      const settings = JSON.parse(readFileSync(join(home, ".claude-enabler", "settings.json"), "utf-8")) as unknown;
+      expect(settings).toMatchObject({ enabledPlugins: { "foo@claude-plugins-official": true } });
+      expect(run("remove", "enabler", "--force").exitCode).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS * 3,
+  );
+
+  test(
+    "mcp copy stops at a corrupt settings.json",
+    () => {
+      for (const name of ["mcp-source", "mcp-target"]) {
+        expect(run("add", name, "--skip-prompts").exitCode).toBe(0);
+      }
+      const targetDir = join(home, ".claude-mcp-target");
+      writeFileSync(
+        join(home, ".claude-mcp-source", "settings.json"),
+        JSON.stringify({ mcpServers: { a: { type: "stdio", command: "a" } } }),
+      );
+      writeFileSync(join(targetDir, "settings.json"), "{ broken");
+      const { exitCode, stderr } = run("mcp", "copy", "mcp-source", "mcp-target");
+
+      expect(exitCode).toBe(1);
+      expect(stderr).toContain("settings.json is corrupted");
+      expect(readdirSync(targetDir)).not.toContain("mcp.json");
+      for (const name of ["mcp-source", "mcp-target"]) {
+        expect(run("remove", name, "--force").exitCode).toBe(0);
+      }
+    },
+    SPAWN_TIMEOUT_MS * 5,
+  );
+
+  test(
+    "doctor reports a failed config migration and doctor fix retries it",
+    () => {
+      const configFile = join(home, ".claude-multi", "config.json");
+      const healthy = readFileSync(configFile, "utf-8");
+      const failed = {
+        ...(JSON.parse(healthy) as object),
+        version: "1.0.0",
+        migrationMeta: { migrationStatus: "failed", failureInfo: { error: "disk full" } },
+      };
+      writeFileSync(configFile, JSON.stringify(failed));
+      expect(run("doctor").stdout).toContain("disk full");
+      expect(run("doctor", "fix").exitCode).toBe(0);
+
+      const repaired = JSON.parse(readFileSync(configFile, "utf-8")) as unknown;
+      expect(repaired).toMatchObject({ version: "2.0.0", migrationMeta: { migrationStatus: "completed" } });
+      const [backup] = readdirSync(join(home, ".claude-multi", "backups"));
+      expect(readdirSync(join(home, ".claude-multi", "backups", backup ?? ""))).toContain("config.json");
     },
     SPAWN_TIMEOUT_MS * 2,
   );

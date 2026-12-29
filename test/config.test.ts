@@ -8,7 +8,7 @@ import {
   detectBrokenSymlinks,
 } from "@/config";
 import { AutoSyncTestHelper, defined } from "./test-utils";
-import { readlinkSync, realpathSync } from "node:fs";
+import { readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { symlink } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 
@@ -148,6 +148,9 @@ describe("syncPluginsAndSkills", () => {
 
       const content = await helper.readFile(`${instanceConfigDir}/plugins/plugin1.json`);
       expect(JSON.parse(content)).toEqual({ name: "plugin1" });
+
+      const backup = defined(readdirSync(instanceConfigDir).find((name) => name.startsWith("plugins.backup-")));
+      expect(await helper.readFile(`${instanceConfigDir}/${backup}/wrong.json`)).toBe("wrong content");
     });
   });
 
@@ -273,7 +276,6 @@ describe("unsyncPluginsAndSkills", () => {
       helper.assertRegularDirectory(`${instanceConfigDir}/plugins`);
       helper.assertRegularDirectory(`${instanceConfigDir}/skills`);
 
-      const { readdirSync } = await import("node:fs");
       const plugins = readdirSync(`${instanceConfigDir}/plugins`);
       expect(plugins.length).toBeGreaterThan(0);
     });
@@ -450,6 +452,17 @@ describe("copyAllFromDefault", () => {
       const { readlink } = await import("node:fs/promises");
       const linkTarget = await readlink(`${instanceConfigDir}/plugins`);
       expect(linkTarget).toContain(".claude");
+    });
+
+    it("should keep an existing plugins directory as a backup", async () => {
+      await helper.createDirectory(`${instanceConfigDir}/plugins`);
+      await helper.createFile(`${instanceConfigDir}/plugins/own.json`, "own content");
+
+      await copyAllFromDefault(instanceConfigDir, true);
+
+      helper.assertSymlink(`${instanceConfigDir}/plugins`);
+      const backup = defined(readdirSync(instanceConfigDir).find((name) => name.startsWith("plugins.backup-")));
+      expect(await helper.readFile(`${instanceConfigDir}/${backup}/own.json`)).toBe("own content");
     });
 
     it("should copy settings.json when autoSync is true", async () => {

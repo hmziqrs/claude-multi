@@ -60,7 +60,7 @@ claude-multi add minimax-highspeed
 
 The template writes the base URL, model mapping, effort level, and output limit.
 
-> **Cost warning (`minimax-highspeed`):** `MiniMax-M4-Highspeed[1m]` bills at **2x the input and output cost** of standard M4 ($1.60/1M input and $6.20/1M output vs $0.80/$3.10; cache reads $0.10 vs $0.05), and it is **pay-as-you-go only** — M Plan subscription quota cannot be spent on it. The template keeps haiku and subagents on standard `MiniMax-M3.1-Flash[1m]` so background calls do not pay the 2x rate.
+> **Cost warning (`minimax-highspeed`):** `MiniMax-M4-Highspeed[1m]` bills at **2x the input and output cost** of standard M4 ($1.60/1M input and $6.20/1M output vs $0.80/$3.10; cache reads $0.10 vs $0.05), and it is **pay-as-you-go only**. M Plan subscription quota cannot be spent on it. The template keeps haiku and subagents on standard `MiniMax-M3.1-Flash[1m]` so background calls do not pay the 2x rate.
 
 ## Pricing details
 

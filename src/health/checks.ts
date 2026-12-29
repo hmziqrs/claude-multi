@@ -1,6 +1,7 @@
 import type { Instance } from "@/config";
 import { MigrationStatus } from "@/constants";
 import { getClaudeMultiVersion } from "@/version";
+import { tryGetClaudePath } from "@/wrapper";
 import { instanceIssues } from "./instance-checks";
 import type { HealthIssue, IssueDraft } from "./types";
 
@@ -64,10 +65,10 @@ export function runHealthChecks(
   instanceMigrationsPending?: boolean,
 ): HealthIssue[] {
   const now = new Date().toISOString();
-  const currentVersion = getClaudeMultiVersion();
+  const expected = { claudePath: tryGetClaudePath(), claudeMultiVersion: getClaudeMultiVersion() };
   const drafts = [
     ...migrationIssues(migrationStatus, instanceMigrationsPending),
-    ...instances.flatMap((inst) => instanceIssues(inst, currentVersion)),
+    ...instances.flatMap((inst) => instanceIssues(inst, expected)),
   ];
   return drafts.map((draft) => stampIssue(draft, now));
 }

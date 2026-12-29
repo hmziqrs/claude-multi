@@ -2,13 +2,18 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Instance } from "@/config";
 import { buildWrapperScript, extractClaudePathFromWrapper, tryGetClaudePath } from "@/wrapper";
 
-function repointWrapper(inst: Instance, claudePath: string): boolean {
-  if (!existsSync(inst.binaryPath)) return false;
+export interface WrapperRepairs {
+  fixed: string[];
+  failed: string[];
+}
+
+function repointWrapper(inst: Instance, claudePath: string): "fixed" | "failed" | "unchanged" {
+  if (!existsSync(inst.binaryPath)) return "unchanged";
 
   try {
     const content = readFileSync(inst.binaryPath, "utf-8");
     const currentBin = extractClaudePathFromWrapper(content);
-    if (!currentBin || currentBin === claudePath) return false;
+    if (!currentBin || currentBin === claudePath) return "unchanged";
 
     const newContent = buildWrapperScript(inst, claudePath);
     if (content !== newContent) {
@@ -18,19 +23,20 @@ function repointWrapper(inst: Instance, claudePath: string): boolean {
         writeFileSync(inst.binaryPath, newContent, { mode: 0o755 });
       }
     }
-    return true;
+    return "fixed";
   } catch {
-    return false;
+    return "failed";
   }
 }
 
-export function fixWrapperVersions(instances: Instance[]): string[] {
+export function fixWrapperVersions(instances: Instance[]): WrapperRepairs {
+  const repairs: WrapperRepairs = { fixed: [], failed: [] };
   const expectedClaudePath = tryGetClaudePath();
-  if (!expectedClaudePath) return [];
+  if (!expectedClaudePath) return repairs;
 
-  const fixed: string[] = [];
   for (const inst of instances) {
-    if (repointWrapper(inst, expectedClaudePath)) fixed.push(inst.name);
+    const outcome = repointWrapper(inst, expectedClaudePath);
+    if (outcome !== "unchanged") repairs[outcome].push(inst.name);
   }
-  return fixed;
+  return repairs;
 }

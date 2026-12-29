@@ -17,6 +17,6 @@ claude-glm
 
 Each instance has its own config directory, so settings, conversation history, and MCP servers stay separate. You can point two instances at the same provider if you want isolated contexts for different projects.
 
-Instances don't share config or conversation state, so there are no per-instance lock files or port conflicts. Each `claude-<name>` wrapper sets `CLAUDE_CONFIG_DIR` and launches the real `claude` binary. The [how it works guide](/docs/how-it-works/) covers the wrapper and common multi-instance workflows.
+Instances don't share settings or conversation state, so there are no per-instance lock files or port conflicts. Each `claude-<name>` wrapper sets `CLAUDE_CONFIG_DIR` and launches the real `claude` binary. The [how it works guide](/docs/how-it-works/) covers the wrapper and common multi-instance workflows.
 
 If you want both instances to share plugins, enable auto-sync on each. If you want them isolated, leave sync in full-manual mode. The [plugin syncing answer](/faq/#plugin-syncing) covers the modes.

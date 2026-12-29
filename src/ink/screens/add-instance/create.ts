@@ -17,7 +17,7 @@ import { getClaudeMultiVersion } from "@/version";
 import { createWrapper, getDefaultBinaryPath, removeWrapper } from "@/wrapper";
 import type { AddInstanceState } from "./state";
 
-export interface CopyChoice {
+interface CopyChoice {
   copyOption: string;
   syncMode: SyncMode;
 }

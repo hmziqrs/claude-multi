@@ -1,6 +1,16 @@
-import { existsSync, lstatSync, mkdirSync, readdirSync, statSync, type Stats } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readlinkSync,
+  renameSync,
+  rmdirSync,
+  statSync,
+  type Stats,
+} from "node:fs";
 import { copyFile, mkdir, symlink } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 export function ensureDir(path: string): void {
   if (!existsSync(path)) {
@@ -22,6 +32,25 @@ export function statSafe(path: string): Stats | null {
   } catch {
     return null;
   }
+}
+
+export function isLink(path: string): boolean {
+  try {
+    readlinkSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function moveAside(path: string): string | null {
+  if (isDirectory(path) && readdirSync(path).length === 0) {
+    rmdirSync(path);
+    return null;
+  }
+  const backupPath = `${path}.backup-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  renameSync(path, backupPath);
+  return basename(backupPath);
 }
 
 export function isDirectory(path: string): boolean {

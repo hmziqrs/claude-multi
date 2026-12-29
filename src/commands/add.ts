@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { chooseCopySelection, type CopyFlags } from "@/commands/add-copy";
 import { createInstance, printCreated } from "@/commands/add-create";
 import {
@@ -10,8 +10,8 @@ import {
   type ProviderSelection,
 } from "@/commands/add-provider";
 import { resolveSyncMode, type SyncModeOptions } from "@/commands/add-sync-mode";
-import { runGuarded } from "@/commands/shared";
-import type { Instance } from "@/config";
+import { failWith, runGuarded } from "@/commands/shared";
+import { isDefaultClaudeDir, type Instance } from "@/config";
 import { SyncMode } from "@/constants";
 import { getClaudeMultiVersion } from "@/version";
 import { getDefaultBinaryPath } from "@/wrapper";
@@ -30,8 +30,11 @@ interface InstanceDraft {
 }
 
 function resolveConfigDir(name: string, override: string | undefined): string {
-  if (override) return override;
-  return join(homedir(), `.claude-${name}`);
+  if (!override) return join(homedir(), `.claude-${name}`);
+  if (isDefaultClaudeDir(override)) {
+    failWith(`✗ '${override}' is the default Claude config directory. Choose another directory for this instance.`);
+  }
+  return resolve(override);
 }
 
 function resolveBinaryPath(name: string, override: string | undefined): string {

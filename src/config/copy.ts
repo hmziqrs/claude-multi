@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, readlinkSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readlinkSync, rmSync } from "node:fs";
 import { copyFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import chalk from "chalk";
@@ -6,7 +6,7 @@ import { SyncMode } from "@/constants";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { print } from "@/output";
 import { getDefaultClaudeDir, SYNC_DIRS } from "./claude-dir";
-import { dirSymlinkType, ensureDir, isDirectory, linkItem, lstatSafe, statSafe } from "./fs";
+import { dirSymlinkType, ensureDir, isDirectory, isLink, linkItem, lstatSafe, moveAside, statSafe } from "./fs";
 import { copySettingsFromDefault } from "./settings";
 
 const PER_INSTANCE_ENTRIES = new Set([
@@ -29,18 +29,18 @@ const PER_INSTANCE_ENTRIES = new Set([
 const SYNCED_ENTRIES = new Set<string>(SYNC_DIRS);
 
 function clearLinkSlot(sourcePath: string, targetPath: string, entry: string): boolean {
-  try {
-    if (lstatSync(targetPath).isSymbolicLink()) {
-      if (readlinkSync(targetPath) === sourcePath) {
-        print(`  ✓ Already symlinked: ${entry}`);
-        return false;
-      }
-      print(chalk.yellow(`  ⚠ Replacing incorrect symlink: ${entry}`));
-    } else {
-      print(chalk.yellow(`  ⚠ Removing existing directory: ${entry}`));
-    }
-    rmSync(targetPath, { force: true, recursive: true });
-  } catch {}
+  if (!lstatSafe(targetPath)) return true;
+  if (!isLink(targetPath)) {
+    const backup = moveAside(targetPath);
+    if (backup) print(chalk.yellow(`  ⚠ Moved existing ${entry} to ${backup}`));
+    return true;
+  }
+  if (readlinkSync(targetPath) === sourcePath) {
+    print(`  ✓ Already symlinked: ${entry}`);
+    return false;
+  }
+  print(chalk.yellow(`  ⚠ Replacing incorrect symlink: ${entry}`));
+  rmSync(targetPath, { force: true });
   return true;
 }
 
