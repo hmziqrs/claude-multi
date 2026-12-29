@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   loadConfig,
   addInstance as addInstanceToConfig,
@@ -46,21 +46,37 @@ import { type SyncMode as SyncModeType } from "@/constants";
 
 export { type Instance, type PluginInfo };
 
+const EMPTY_INSTANCES: Instance[] = [];
+
 export function useConfig() {
   const [config, setConfig] = useState<Config | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const cfg = await loadConfig();
-      setConfig(cfg);
+      if (mountedRef.current) {
+        setConfig(cfg);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      if (mountedRef.current) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -122,7 +138,7 @@ export function useConfig() {
 
   return {
     config,
-    instances: config?.instances ?? [],
+    instances: config?.instances ?? EMPTY_INSTANCES,
     loading,
     error,
     reload,

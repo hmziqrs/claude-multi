@@ -163,23 +163,26 @@ export const ManageMcp: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { step, action, selectedInstance, sourceInstance, mcpSources, customName } = state;
   const { error, setError, success, setSuccess } = useMessage();
 
-  useNavigation(() => {
-    if (
-      step === "details" ||
-      step === "select" ||
-      step === "remove-select" ||
-      step === "add-name" ||
-      step === "add-config"
-    ) {
-      dispatch({ type: "SET_STEP", step: "action" });
-    } else if (step === "select-target") {
-      dispatch({ type: "SET_STEP", step: "select-source" });
-    } else if (step === "done") {
-      onBack();
-    } else {
-      onBack();
-    }
-  });
+  useNavigation(
+    () => {
+      if (
+        step === "details" ||
+        step === "select" ||
+        step === "select-source" ||
+        step === "remove-select" ||
+        step === "add-name"
+      ) {
+        dispatch({ type: "SET_STEP", step: "action" });
+      } else if (step === "add-config") {
+        dispatch({ type: "SET_STEP", step: "add-name" });
+      } else if (step === "select-target") {
+        dispatch({ type: "SET_STEP", step: "select-source" });
+      } else {
+        onBack();
+      }
+    },
+    { allowQuit: step !== "add-name" && step !== "add-config" },
+  );
 
   if (instances.length === 0) {
     return (

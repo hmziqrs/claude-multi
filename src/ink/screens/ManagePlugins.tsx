@@ -114,7 +114,7 @@ export const ManagePlugins: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     setStep("select-instance");
   };
 
-  const handleInstanceSelect = async (value: string) => {
+  const handleInstanceSelect = (value: string) => {
     setSelectedInstance(value);
     const inst = getInstance(value);
     if (!inst) return;
@@ -131,10 +131,10 @@ export const ManagePlugins: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       }
     }
 
-    await loadInstancePluginData(value, inst.configDir);
+    loadInstancePluginData(inst.configDir);
   };
 
-  const loadInstancePluginData = (instName: string, configDir: string) => {
+  const loadInstancePluginData = (configDir: string) => {
     try {
       if (action === PluginAction.Install) {
         const defaults = listDefaultPlugins();

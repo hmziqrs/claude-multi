@@ -1,13 +1,23 @@
 import { useInput, useApp } from "ink";
 
-export function useNavigation(onBack: () => void) {
-  const { exit } = useApp();
+export interface UseNavigationOptions {
+  isActive?: boolean;
+  allowQuit?: boolean;
+}
 
-  useInput((input, key) => {
-    if (key.escape) {
-      onBack();
-    } else if (input === "q") {
-      exit();
-    }
-  });
+export function useNavigation(onBack: () => void, options?: UseNavigationOptions) {
+  const { exit } = useApp();
+  const isActive = options?.isActive ?? true;
+  const allowQuit = options?.allowQuit ?? true;
+
+  useInput(
+    (input, key) => {
+      if (key.escape) {
+        onBack();
+      } else if (allowQuit && input === "q") {
+        exit();
+      }
+    },
+    { isActive },
+  );
 }

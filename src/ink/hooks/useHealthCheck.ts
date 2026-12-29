@@ -14,11 +14,13 @@ export function useHealthCheck(
   instances: Instance[],
   migrationStatus: MigrationMeta | null,
   instanceMigrationsPending?: boolean,
+  enabled = true,
 ) {
   const [issues, setIssues] = useState<HealthIssue[]>([]);
   const [checking, setChecking] = useState(false);
 
   const runChecks = useCallback(() => {
+    if (!enabled) return;
     setChecking(true);
     try {
       const found = runHealthChecks(instances, migrationStatus, instanceMigrationsPending);
@@ -43,11 +45,12 @@ export function useHealthCheck(
     } finally {
       setChecking(false);
     }
-  }, [instances, migrationStatus, instanceMigrationsPending]);
+  }, [instances, migrationStatus, instanceMigrationsPending, enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     runChecks();
-  }, [runChecks]);
+  }, [runChecks, enabled]);
 
   const dismiss = useCallback((id: string) => {
     dismissIssueAction(id);

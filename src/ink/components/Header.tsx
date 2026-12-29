@@ -6,7 +6,7 @@ export const Header: React.FC<{ title: string; subtitle?: string }> = ({ title, 
   const { columns = 80 } = useWindowSize();
   const lineLen = Math.max(20, Math.min(columns - 4, 60));
   const typedTitle = useTypewriter(title, 20);
-  const lineProgress = useDrawLine(lineLen, typedTitle.length * 20, 3);
+  const lineProgress = useDrawLine(lineLen, title.length * 20, 3);
 
   return (
     <Box flexDirection="column" width="100" marginBottom={1}>
