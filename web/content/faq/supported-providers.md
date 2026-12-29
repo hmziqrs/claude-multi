@@ -1,14 +1,14 @@
 ---
 question: "Which AI providers are supported?"
-description: "claude-multi ships 19 templates across 12 providers, including GLM, MiniMax, DeepSeek, Kimi, Qwen, and OpenRouter. Each template sets the endpoint and model mappings."
+description: "claude-multi ships 20 templates across 12 providers, including GLM, MiniMax, DeepSeek, Kimi, Qwen, and OpenRouter. Each template sets the endpoint and model mappings."
 category: "Providers"
 order: 3
 ---
 
-A provider template bundles environment variables (base URL, model mappings, default settings) that claude-multi merges into a new instance. You bring the API key. There are 12 providers and 19 templates:
+A provider template bundles environment variables (base URL, model mappings, default settings) that claude-multi merges into a new instance. You bring the API key. There are 12 providers and 20 templates:
 
 - GLM
-- MiniMax
+- MiniMax, with standard and Highspeed variants
 - DeepSeek
 - Xiaomi MiMo, with pay-as-you-go, Token Plan, and Ultraspeed variants
 - Kimi, with standard, Highspeed, and Kimi Code membership variants
@@ -20,7 +20,7 @@ A provider template bundles environment variables (base URL, model mappings, def
 - Ollama Cloud
 - Meituan LongCat
 
-The MiMo, Kimi, and Qwen entries include plan and speed variants, not separate providers. The `--provider` values are `glm`, `minimax`, `deepseek`, `mimo`, `mimo-ultraspeed`, `mimo-token`, `mimo-token-ultraspeed`, `kimi`, `kimi-highspeed`, `qwen`, `qwen-coding`, `qwen-token`, `kimi-code`, `stepfun`, `byteplus`, `opencode-go`, `openrouter`, `ollama-cloud`, and `longcat`. The [providers page](/providers/) lists endpoints and model mappings for all 19.
+The MiMo, MiniMax, Kimi, and Qwen entries include plan and speed variants, not separate providers. The `--provider` values are `glm`, `minimax`, `minimax-highspeed`, `deepseek`, `mimo`, `mimo-ultraspeed`, `mimo-token`, `mimo-token-ultraspeed`, `kimi`, `kimi-highspeed`, `qwen`, `qwen-coding`, `qwen-token`, `kimi-code`, `stepfun`, `byteplus`, `opencode-go`, `openrouter`, `ollama-cloud`, and `longcat`. The [providers page](/providers/) lists endpoints and model mappings for all 20.
 
 #### Using Anthropic directly
 

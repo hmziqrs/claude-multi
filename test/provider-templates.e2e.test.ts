@@ -16,6 +16,7 @@ const fakeClaude = join(root, "bin", process.platform === "win32" ? "claude.cmd"
 const cases = [
   { name: "glm", provider: "glm", apiKey: "sk-test-glm" },
   { name: "minimax", provider: "minimax", apiKey: "sk-test-minimax" },
+  { name: "minimax-highspeed", provider: "minimax-highspeed", apiKey: "sk-test-minimax-fast" },
   { name: "deepseek", provider: "deepseek", apiKey: "sk-test-deepseek" },
   { name: "mimo", provider: "mimo", apiKey: "sk-test-mimo" },
   { name: "mimo-ultraspeed", provider: "mimo-ultraspeed", apiKey: "sk-test-mimo-ultra" },

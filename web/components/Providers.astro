@@ -12,8 +12,8 @@ const providers = [
   },
   {
     name: 'MiniMax',
-    templates: 1,
-    models: 'MiniMax-M4 (+ M3.1 Flash)',
+    templates: 2,
+    models: 'MiniMax-M4 (+ Highspeed, M3.1 Flash)',
     alias: 'claude-minimax',
     href: '/providers/minimax/',
   },
@@ -62,7 +62,7 @@ const providers = [
   {
     name: 'OpenCode Go',
     templates: 1,
-    models: 'Qwen4-Max, MiniMax-M3, Qwen3.8-Flash',
+    models: 'Qwen4-Max, MiniMax-M4, Qwen3.8-Flash',
     alias: 'claude-opencode-go',
     href: '/providers/opencode-go/',
   },
@@ -123,7 +123,7 @@ const graph = {
 
   <div class="ui-section__inner">
     <div class="ui-section__head">
-      <h2 class="ui-section-title">12 providers, 19 templates.</h2>
+      <h2 class="ui-section-title">12 providers, 20 templates.</h2>
       <p class="ui-section-sub">
         Each template sets the base URL and model names for one provider or plan. Pick one,
         paste a key, and the config lands in

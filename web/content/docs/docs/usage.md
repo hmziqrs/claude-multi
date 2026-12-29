@@ -27,7 +27,7 @@ claude-multi add <name> [options]
 
 | Flag | Description |
 |------|-------------|
-| `--provider <name>` | Provider template: `glm`, `minimax`, `deepseek`, `mimo`, `mimo-ultraspeed`, `mimo-token`, `mimo-token-ultraspeed`, `kimi`, `kimi-highspeed`, `qwen`, `qwen-coding`, `qwen-token`, `kimi-code`, `stepfun`, `byteplus`, `opencode-go`, `openrouter`, `ollama-cloud`, `longcat` |
+| `--provider <name>` | Provider template: `glm`, `minimax`, `minimax-highspeed`, `deepseek`, `mimo`, `mimo-ultraspeed`, `mimo-token`, `mimo-token-ultraspeed`, `kimi`, `kimi-highspeed`, `qwen`, `qwen-coding`, `qwen-token`, `kimi-code`, `stepfun`, `byteplus`, `opencode-go`, `openrouter`, `ollama-cloud`, `longcat` |
 | `--api-key <key>` | API key for the provider. Required when `--provider` is used |
 | `--region <region>` | Region for `mimo-token` and `mimo-token-ultraspeed`: `cn`, `sgp`, or `ams`. Defaults to `cn` with a warning |
 | `-c, --config <path>` | Custom config directory (default: `~/.claude-<name>/`) |

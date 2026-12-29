@@ -79,6 +79,7 @@ Full documentation: **https://claude-multi.hmziq.xyz**
 |---|---|---|
 | GLM Coding Plan | `api.z.ai` | `glm` |
 | MiniMax | `api.minimax.io` | `minimax` |
+| MiniMax (Highspeed) | `api.minimax.io` | `minimax-highspeed` |
 | DeepSeek | `api.deepseek.com` | `deepseek` |
 | Xiaomi MiMo | `api.xiaomimimo.com` | `mimo` |
 | Xiaomi MiMo (Ultraspeed) | `api.xiaomimimo.com` | `mimo-ultraspeed` |

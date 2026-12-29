@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `minimax-highspeed` template: `MiniMax-M4-Highspeed[1m]` in the main slots at twice the M4 price, with `MiniMax-M3.1-Flash[1m]` for haiku and subagents. It needs a pay-as-you-go key. There are now 20 templates.
+- `claude-multi remove` asks for confirmation unless you pass `--force`.
+
+### Changed
+- The `opencode-go` template uses `minimax-m4` for sonnet. Run `claude-multi doctor fix` to update an existing instance.
+- `claude-multi mcp copy` takes `<source> <target>`.
+
+### Fixed
+- Updating claude-multi from the terminal UI on Bun installs the new version. It previously ran `bun upgrade`, which upgrades Bun itself.
+- Wrapper scripts quote paths, so a config directory or `claude` path with shell characters works.
+- On Windows, claude-multi prefers the `.exe` or `.cmd` that `where claude` returns, links directories with junctions, and uses the pnpm global directory.
+- Copying everything from the default config applies the same settings filter as copying settings alone, so `env` values are not copied.
+- Instance names and plugin IDs that contain path separators or `..` are rejected.
+- An interrupted migration keeps the progress it made, and two processes can no longer take the migration lock at once.
+- The terminal UI no longer quits when you type `q` in a text field, and a failed add no longer removes an existing instance with the same name.
+
 ## [0.16.0] - 2026-12-11
 
 ### Added

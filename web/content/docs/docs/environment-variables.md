@@ -101,6 +101,7 @@ Each template writes its own base URL, model slots, timeout, and tuning values. 
 |----------|---------------|----------|--------------|------------|-----------|---------|
 | `glm` | [GLM](/providers/glm/) | `https://api.z.ai/api/anthropic` | `glm-5.4[1m]` | `glm-5.4[1m]` | `glm-5.3-flash[1m]` | `3000000` |
 | `minimax` | [MiniMax](/providers/minimax/) | `https://api.minimax.io/anthropic` | `MiniMax-M4[1m]` | `MiniMax-M4[1m]` | `MiniMax-M3.1-Flash[1m]` | `3000000` |
+| `minimax-highspeed` | [MiniMax](/providers/minimax/) | `https://api.minimax.io/anthropic` | `MiniMax-M4-Highspeed[1m]` | `MiniMax-M4-Highspeed[1m]` | `MiniMax-M3.1-Flash[1m]` | `3000000` |
 | `deepseek` | [DeepSeek](/providers/deepseek/) | `https://api.deepseek.com/anthropic` | `deepseek-flash[1m]` | `deepseek-flash[1m]` | `deepseek-flash` | `3000000` |
 | `mimo` | [Xiaomi MiMo](/providers/mimo/) | `https://api.xiaomimimo.com/anthropic` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-pro[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
 | `mimo-ultraspeed` | [Xiaomi MiMo](/providers/mimo/) | `https://api.xiaomimimo.com/anthropic` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-pro-ultraspeed[1m]` | `mimo-v2.6-flash[1m]` | `3000000` |
@@ -129,6 +130,7 @@ Other defaults that differ by template:
 |----------|-------------------------------|
 | `glm` | `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000`, `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=8000`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
 | `minimax` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=524288`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` |
+| `minimax-highspeed` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=524288`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` (2x input/output cost; pay-as-you-go keys only) |
 | `deepseek` | `CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000`, `CLAUDE_CODE_EFFORT_LEVEL=max`, `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`, `MAX_THINKING_TOKENS=32000` |
 | `mimo` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` |
 | `mimo-ultraspeed` | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000` (10x per-token cost; real-time API only) |

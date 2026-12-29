@@ -27,7 +27,7 @@ Requires Node.js 22+ or Bun 1+, and Claude Code installed globally.
 - `claude-multi info <name>`: Show instance details
 - `claude-multi doctor check`: Find wrapper, settings, and provider template issues
 - `claude-multi doctor fix`: Back up, apply pending instance migrations, and refresh provider template env vars
-- `claude-multi version`: Check for Claude Code updates
+- `claude-multi version`: Show the installed Claude Code version
 - `claude-multi update`: Update Claude Code to latest
 - `claude-multi auto-sync <name> <mode>`: Set plugin/skill sync mode (`auto`, `half-manual`, or `full-manual`)
 - `claude-multi fix-symlinks`: Fix broken symlinks (`-a` for all)
@@ -40,6 +40,7 @@ Requires Node.js 22+ or Bun 1+, and Claude Code installed globally.
 |----------|----------|--------|
 | GLM Coding Plan (`glm`) | api.z.ai | glm-5.4[1m], glm-5.3-flash[1m] |
 | MiniMax (`minimax`) | api.minimax.io | MiniMax-M4[1m] (primary/opus/sonnet/fable), MiniMax-M3.1-Flash[1m] (haiku/subagents) |
+| MiniMax Highspeed (`minimax-highspeed`) | api.minimax.io | MiniMax-M4-Highspeed[1m] (primary/opus/sonnet/fable, 2x input/output cost, pay-as-you-go keys only), MiniMax-M3.1-Flash[1m] (haiku/subagents) |
 | DeepSeek (`deepseek`) | api.deepseek.com | deepseek-flash[1m] (primary/opus/sonnet/fable), deepseek-flash (haiku/subagents), deepseek-v4-pro[1m] (optional) |
 | Xiaomi MiMo (`mimo`) | api.xiaomimimo.com | mimo-v2.6-pro[1m], mimo-v2.6-flash[1m] |
 | Xiaomi MiMo Ultraspeed (`mimo-ultraspeed`) | api.xiaomimimo.com | mimo-v2.6-pro-ultraspeed[1m] (primary/opus/sonnet/fable, 10x cost, real-time only), mimo-v2.6-flash[1m] (haiku/subagents) |
@@ -53,7 +54,7 @@ Requires Node.js 22+ or Bun 1+, and Claude Code installed globally.
 | Kimi Code (membership) (`kimi-code`) | api.kimi.ai | k3.1-pro |
 | StepFun Step Plan (`stepfun`) | api.stepfun.ai | step-5 |
 | BytePlus ModelArk Agent Plan (`byteplus`) | ark.ap-southeast.bytepluses.com | dola-seed-2.1-turbo, seed-2.0-mini |
-| OpenCode Go (`opencode-go`) | opencode.ai | qwen4-max, minimax-m3, qwen3.8-flash |
+| OpenCode Go (`opencode-go`) | opencode.ai | qwen4-max, minimax-m4, qwen3.8-flash |
 | OpenRouter (`openrouter`) | openrouter.ai | ~anthropic/claude-opus-latest[1m], ~anthropic/claude-sonnet-latest[1m], ~anthropic/claude-fable-latest[1m], ~anthropic/claude-haiku-latest |
 | Ollama Cloud (`ollama-cloud`) | ollama.com | glm-5.4, glm-5.3-flash |
 | Meituan LongCat (`longcat`) | api.longcat.chat | LongCat-2.5 |
@@ -85,7 +86,7 @@ Existing instances do not update their provider settings in the background. Afte
 
 ## Tech stack
 
-TypeScript (ESNext, strict, ESM) · Bun bundler · Commander.js CLI · Ink v7 TUI (React for terminals) · Unit, integration, and end-to-end tests · Cross-platform (macOS, Linux, Windows)
+TypeScript (ESNext, strict, ESM) · Bun bundler · Commander.js CLI · Ink v8 TUI (React for terminals) · Unit, integration, and end-to-end tests · Cross-platform (macOS, Linux, Windows)
 
 ## Links
 

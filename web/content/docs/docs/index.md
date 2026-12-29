@@ -16,12 +16,13 @@ Instances share the Claude Code executable, not its state. Upgrading Claude Code
 
 ## Providers and templates
 
-12 providers ship as 19 templates (including three highspeed and ultraspeed variants with cost warnings). `claude-multi add <name>` asks which template to use, then writes the base URL, model slots, and defaults into the new instance.
+12 providers ship as 20 templates (including four highspeed and ultraspeed variants with cost warnings). `claude-multi add <name>` asks which template to use, then writes the base URL, model slots, and defaults into the new instance.
 
 | Provider | Template | Models | Billing | Endpoint | Context | Best for |
 |----------|----------|--------|---------|----------|---------|----------|
 | GLM (Z.ai) | `glm` | `glm-5.4[1m]`, `glm-5.3-flash[1m]` | Coding Plan subscription | `https://api.z.ai/api/anthropic` | 1M, 128K cap | Predictable monthly budget, agentic coding |
 | MiniMax | `minimax` | `MiniMax-M4[1m]` (main), `MiniMax-M3.1-Flash[1m]` (fast) | Pay per token | `https://api.minimax.io/anthropic` | 1M, 128K cap | Large refactors that need a long window |
+| MiniMax Highspeed | `minimax-highspeed` | `MiniMax-M4-Highspeed[1m]` (main), `MiniMax-M3.1-Flash[1m]` (fast) | Pay per token (2x cost) | `https://api.minimax.io/anthropic` | 1M, 128K cap | Fast long generations when latency matters |
 | DeepSeek | `deepseek` | `deepseek-flash[1m]` (V4.1 Flash; unsuffixed in fast slots), `deepseek-v4-pro[1m]` optional | Pay per token | `https://api.deepseek.com/anthropic` | 1M, 128K cap | Routine work at low per-token cost |
 | Xiaomi MiMo | `mimo` | `mimo-v2.6-pro[1m]`, `mimo-v2.6-flash[1m]` | Pay per token | `https://api.xiaomimimo.com/anthropic` | 1M, 128K cap | Cost-sensitive coding |
 | Xiaomi MiMo Ultraspeed | `mimo-ultraspeed` | `mimo-v2.6-pro-ultraspeed[1m]`, `mimo-v2.6-flash[1m]` | Pay per token (10x cost) | `https://api.xiaomimimo.com/anthropic` | 1M, 128K cap | Latency-sensitive coding (real-time API only) |
@@ -35,12 +36,12 @@ Instances share the Claude Code executable, not its state. Upgrading Claude Code
 | Kimi Code (membership) | `kimi-code` | `k3.1-pro` | Kimi Code membership | `https://api.kimi.ai/coding/` | 256K (1M on Pro and up) | Kimi on a fixed budget |
 | StepFun Step Plan | `stepfun` | `step-5` | Step Plan subscription | `https://api.stepfun.ai/step_plan` | 1M, 64K cap | Long context on a fixed budget |
 | BytePlus ModelArk Agent Plan | `byteplus` | `dola-seed-2.1-turbo`, `seed-2.0-mini` | Agent Plan subscription | `https://ark.ap-southeast.bytepluses.com/api/plan` | 256K, 128K cap | ByteDance Seed models |
-| OpenCode Go | `opencode-go` | `qwen4-max`, `minimax-m3`, `qwen3.8-flash` | Subscription | `https://opencode.ai/inference/go/anthropic` | 1M, 128K cap | Several models with one key |
+| OpenCode Go | `opencode-go` | `qwen4-max`, `minimax-m4`, `qwen3.8-flash` | Subscription | `https://opencode.ai/inference/go/anthropic` | 1M, 128K cap | Several models with one key |
 | OpenRouter | `openrouter` | `~anthropic/claude-opus-latest[1m]`, `~anthropic/claude-sonnet-latest[1m]`, `~anthropic/claude-fable-latest[1m]`, `~anthropic/claude-haiku-latest` | Pay per token | `https://openrouter.ai/api` | 1M | Claude without an Anthropic account |
 | Ollama Cloud | `ollama-cloud` | `glm-5.4`, `glm-5.3-flash` | Pay per token or credits | `https://ollama.com` | 1M, 128K cap | Open models without a GPU |
 | Meituan LongCat | `longcat` | `LongCat-2.5` | Pay per token | `https://api.longcat.chat/anthropic` | 1M, 128K cap | Low-cost long context |
 
-All 19 templates match the current model lists. Every template except `openrouter` maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model, and the effort-capable templates set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Qwen coverage differs by plan, not by endpoint. The `qwen` template maps Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. The `qwen-coding` template uses Qwen3.7-Plus in every slot because the Coding Plan does not include Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash.
+All 20 templates match the current model lists. Every template except `openrouter` maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model, and the effort-capable templates set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Qwen coverage differs by plan, not by endpoint. The `qwen` template maps Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. The `qwen-coding` template uses Qwen3.7-Plus in every slot because the Coding Plan does not include Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash.
 
 Run `claude-multi doctor check` after upgrading claude-multi. It reports pending instance migrations, and `claude-multi doctor fix` refreshes model slots and known legacy defaults. Your API keys and values you changed yourself survive.
 
