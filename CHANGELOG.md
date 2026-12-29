@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reinstalling a plugin no longer adds a duplicate entry to `installed_plugins.json`.
 - Changing plugins or MCP servers on an instance with a corrupt `settings.json` fails with an error that names the file. It previously replaced the file and lost the API key.
 - Auto-sync and `add --copy-all` no longer delete a real `plugins` or `skills` directory. They move it to `<name>.backup-<timestamp>` next to the link.
+- `add --copy-all` no longer copies conversation transcripts and session files.
 - `add --copy-all` and `--copy-settings` no longer overwrite files left in the instance directory. A file that differs is renamed to `<file>.backup-<timestamp>` first.
 - `claude-multi add --config` refuses `~/.claude`, its parent directories, and anything inside it.
 - `claude-multi add` refuses a binary path that holds something other than a wrapper, and a config directory or binary path that another instance uses. `remove` deletes the binary path only when it is a wrapper.

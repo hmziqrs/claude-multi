@@ -426,11 +426,13 @@ describe("copySettingsFromDefault", () => {
 describe("copyAllFromDefault", () => {
   let helper: AutoSyncTestHelper;
   let instanceConfigDir: string;
+  let defaultClaudeDir: string;
 
   beforeEach(async () => {
     helper = new AutoSyncTestHelper();
     const setup = await helper.setup();
     instanceConfigDir = setup.instanceConfigDir;
+    defaultClaudeDir = setup.defaultClaudeDir;
   });
 
   afterEach(() => {
@@ -521,6 +523,13 @@ describe("copyAllFromDefault", () => {
     it("should not copy config.json", async () => {
       await copyAllFromDefault(instanceConfigDir, true);
       helper.assertNotExists(`${instanceConfigDir}/config.json`);
+    });
+
+    it("should not copy conversation transcripts", async () => {
+      await helper.createDirectory(`${defaultClaudeDir}/projects/app`);
+      await helper.createFile(`${defaultClaudeDir}/projects/app/session.jsonl`, "transcript");
+      await copyAllFromDefault(instanceConfigDir, true);
+      helper.assertNotExists(`${instanceConfigDir}/projects`);
     });
 
     it("should not copy history.jsonl", async () => {
