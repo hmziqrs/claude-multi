@@ -135,7 +135,7 @@ The two copy paths behave differently.
 
 They never copy the `env` block, which holds API keys.
 
-`--copy-all` and the TUI's **All files** option copy `settings.json` as a file. That includes its `env` block. If you use `--copy-all` together with `--provider`, the provider template merges its own env over the copied values, but unrelated keys from the default file remain. Open `~/.claude-<name>/settings.json` and remove any key you do not want the instance to inherit.
+`--copy-all` and the TUI's **All files** option apply the same filter to `settings.json`. Other files, such as `CLAUDE.md`, are copied as they are. If the instance directory already holds a different version of a file, claude-multi renames it to `<file>.backup-<timestamp>` first.
 
 ## Health monitoring
 

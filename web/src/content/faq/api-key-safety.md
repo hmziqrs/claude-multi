@@ -9,7 +9,7 @@ Your API keys stay on your machine. claude-multi has no backend and no telemetry
 
 #### Where keys end up
 
-Provider templates store the key in `~/.claude-<name>/settings.json` as `ANTHROPIC_AUTH_TOKEN` in the `env` block. When you launch that instance, Claude Code reads the key from the config file. claude-multi is not involved at runtime.
+Provider templates store the key in `~/.claude-<name>/settings.json` as `ANTHROPIC_AUTH_TOKEN` in the `env` block. The `kimi-code` template uses `ANTHROPIC_API_KEY`. When you launch that instance, Claude Code reads the key from the config file. claude-multi is not involved at runtime.
 
 Provider setup writes the key once, during instance creation. After that, the key is between you and Claude Code. It is plain text in the file, so normal file permissions are the protection. Keep backups of the instance directory private.
 

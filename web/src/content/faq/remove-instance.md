@@ -37,7 +37,7 @@ Run it only if you do not need the history. Skip it if you might recreate the in
 
 #### Scripts and CI
 
-`--force` skips the printed summary:
+`--force` skips the confirmation prompt:
 
 ```sh
 claude-multi remove deepseek --force

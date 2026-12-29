@@ -10,9 +10,9 @@ const whatItDoes = `claude-multi wraps the existing \`claude\` binary without fo
 This lets you run Claude Code against different providers (GLM/Z.ai, MiniMax, DeepSeek, Xiaomi MiMo, Moonshot Kimi, Alibaba Qwen) or different configurations without editing settings by hand.`;
 
 const installation = `\`\`\`bash
-bun install -g claude-multi
+bun add -g claude-multi
 # or: npm install -g claude-multi
-# or: pnpm install -g claude-multi
+# or: pnpm add -g claude-multi
 \`\`\`
 
 Requires Node.js 22+ or Bun 1+, and Claude Code installed globally.`;

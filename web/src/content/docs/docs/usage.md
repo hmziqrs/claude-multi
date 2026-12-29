@@ -75,7 +75,7 @@ This removes the instance from the registry and deletes the wrapper script. It l
 
 | Flag          | Description                  |
 | ------------- | ---------------------------- |
-| `-f, --force` | Skip the pre-removal summary |
+| `-f, --force` | Skip the confirmation prompt |
 
 ### `list`
 
@@ -278,7 +278,7 @@ Create one reference instance with your team's provider, plugins, MCP servers, a
 claude-multi add team --provider glm --api-key "$GLM_API_KEY" --copy-all --skip-prompts
 ```
 
-`--copy-all` copies settings, `CLAUDE.md`, plugins, and skills from `~/.claude`. It also copies the default `settings.json`, including its `env` block. Review `~/.claude-team/settings.json` after creation and remove keys you do not want to carry over. The provider template replaces the provider env keys with the values for the key passed on the command line. Store the non-secret parts of the setup in your dotfiles repo and let each person supply their own key.
+`--copy-all` copies `CLAUDE.md`, plugins, and skills from `~/.claude`. From `settings.json` it takes `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`, and leaves the `env` block behind. The provider template then writes its own env keys, with the API key passed on the command line. Store the non-secret parts of the setup in your dotfiles repo and let each person supply their own key.
 
 Reviewed 2026-12-04
 

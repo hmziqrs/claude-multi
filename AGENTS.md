@@ -5,7 +5,7 @@
 - The CLI runs on Node 22+ and on Bun, on macOS, Linux and Windows. Do not use Bun APIs in `src/`.
 - After every edit run `bun run lint`. Before you finish run `bun run check`. Fix what they report; never add a suppression or loosen a rule.
 - `src/` prints through `print` and `printError` in `src/output.ts`, never `console`.
-- Never use `../` imports: `@/*` in the CLI, `#brand/*`, `#src/*` and `#root/*` in the site.
+- Never use `../` imports: `@/*` is the CLI's `src/` in both workspaces, and the site adds `#brand/*`, `#src/*` and `#root/*`.
 - Provider templates live in `src/templates`. The site reads its provider tables from there.
 - Every site URL is permanent. A page that moves gets a rule in `web/public/_redirects`.
 - A new `version` in `package.json` publishes to npm on the next push to `master`. Put changelog entries under `## [Unreleased]` until a release is asked for.

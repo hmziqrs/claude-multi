@@ -35,7 +35,7 @@ bun install
 | `bun run build:web` | Build the site to `web/dist`          |
 | `bun run check`     | Run every check CI runs               |
 
-Tests set `CLAUDE_MULTI_HOME` to a temporary directory, so they do not touch your own instances.
+Tests work in temporary directories, so they do not touch your own instances.
 
 ## Rules the code follows
 
