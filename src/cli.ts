@@ -428,8 +428,19 @@ program
         console.log(chalk.gray(`  Config: ${instance.configDir}`));
         console.log();
         console.log(chalk.yellow("Note: Config directory will NOT be deleted automatically."));
-        console.log(chalk.gray("Run with --force to skip this confirmation, or Ctrl+C to cancel."));
         console.log();
+
+        const { confirmed } = await prompts({
+          type: "confirm",
+          name: "confirmed",
+          message: `Remove instance '${name}'?`,
+          initial: false,
+        });
+
+        if (!confirmed) {
+          console.log(chalk.gray("Removal cancelled."));
+          return;
+        }
       }
 
       await removeInstance(name);
@@ -961,7 +972,7 @@ async function handlePluginsInstall(instanceName: string, pluginIds: string[]): 
 
 async function handlePluginsRemove(instanceName: string, pluginIds: string[]): Promise<void> {
   requireNonEmptyArgs(
-    [instanceName],
+    instanceName ? [instanceName] : [],
     "✗ Instance name required",
     "Usage: claude-multi plugins remove <instance> <plugin-id>...",
   );
@@ -1132,6 +1143,9 @@ async function handleFixSymlinks(names: string[], fixAll: boolean): Promise<void
         value: i.name,
       })),
     });
+    if (!selected || selected.length === 0) {
+      return;
+    }
     instancesToFix = selected.flatMap((name: string) => {
       const found = instances.find((i) => i.name === name);
       return found ? [found] : [];
@@ -1195,17 +1209,16 @@ program
   .command("mcp")
   .description("Manage MCP server configurations")
   .argument("[action]", "Action to perform (list, copy, verify)", "list")
-  .argument("[instance]", "Instance name (for list/verify)", "")
-  .argument("[source]", "Source instance name (for copy)", "")
+  .argument("[instance]", "Instance name (for list/verify) or source (for copy)", "")
   .argument("[target]", "Target instance name (for copy)", "")
-  .action(async (action = "list", instance = "", source = "", target = "") => {
+  .action(async (action = "list", instance = "", target = "") => {
     try {
       switch (action) {
         case McpAction.List:
           await handleMcpList(instance);
           break;
         case McpAction.Copy:
-          await handleMcpCopy(source, target);
+          await handleMcpCopy(instance, target);
           break;
         case McpAction.Verify:
           await handleMcpVerify(instance);
@@ -1428,8 +1441,6 @@ program.action(async () => {
 
 let skipGlobalUpdateCheck = false;
 
-program.parse();
-
 async function runUpdateCheck() {
   try {
     const updateInfo = await checkForClaudeMultiUpdates();
@@ -1449,7 +1460,7 @@ async function runUpdateCheck() {
 
       if (shouldUpdate) {
         console.log(chalk.cyan("\nUpdating claude-multi...\n"));
-        await upgradeClaudeMulti();
+        upgradeClaudeMulti();
         console.log(chalk.green("\nUpdate complete! Please run your command again.\n"));
         exitWithCode(0);
       }
@@ -1457,6 +1468,8 @@ async function runUpdateCheck() {
   } catch {}
 }
 
+await program.parseAsync();
+
 if (!skipGlobalUpdateCheck && process.env.CLAUDE_MULTI_UPDATE_CHECK === "true") {
-  runUpdateCheck().catch(() => {});
+  await runUpdateCheck().catch(() => {});
 }

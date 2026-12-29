@@ -233,8 +233,8 @@ describe("Health Check", () => {
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
-      expect(content).toContain(`exec "${fakeClaudeBin}"`);
-      expect(content).toContain('CLAUDE_CONFIG_DIR="');
+      expect(content).toContain(`exec '${fakeClaudeBin}'`);
+      expect(content).toContain("CLAUDE_CONFIG_DIR='");
       expect(content).not.toContain("/usr/local/bin/claude");
     });
 
@@ -250,7 +250,7 @@ describe("Health Check", () => {
 
       const content = readFileSync(inst.binaryPath, "utf-8");
       expect(content).toContain("#!/bin/sh");
-      expect(content).toContain(`exec "${fakeClaudeBin}"`);
+      expect(content).toContain(`exec '${fakeClaudeBin}'`);
       expect(content).not.toContain("spawn");
       expect(content).not.toContain("child_process");
     });
@@ -267,7 +267,7 @@ describe("Health Check", () => {
       expect(fixed).toEqual(["test-inst"]);
 
       const content = readFileSync(inst.binaryPath, "utf-8");
-      expect(content).toContain(`CLAUDE_CONFIG_DIR="${customConfigDir}"`);
+      expect(content).toContain(`CLAUDE_CONFIG_DIR='${customConfigDir}'`);
     });
 
     test("skips wrapper already pointing to resolved claude path", async () => {

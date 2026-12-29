@@ -401,7 +401,7 @@ describe("Migration", () => {
         await runInstanceMigrations(config);
 
         const content = readFileSync(binaryPath, "utf-8");
-        expect(content).toContain(`exec "${claudePath}"`);
+        expect(content).toContain(`exec '${claudePath}'`);
       });
 
       test("does not regenerate wrapper when content is identical", async () => {
