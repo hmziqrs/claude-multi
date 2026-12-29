@@ -25,6 +25,7 @@ jobs:
       - run: bun run fmt:check
       - run: bun run lint
       - run: bun run brand:check:source
+      - run: bun run i18n:check
 
   types:
     runs-on: ubuntu-latest
@@ -74,7 +75,7 @@ jobs:
       - uses: ./.github/actions/setup
       - id: key
         run: |
-          inputs=$(git rev-parse HEAD:web HEAD:src HEAD:CHANGELOG.md HEAD:bun.lock HEAD:package.json)
+          inputs=$(git rev-parse HEAD:web HEAD:src HEAD:audio HEAD:CHANGELOG.md HEAD:bun.lock HEAD:package.json)
           echo "key=site-dist-$(sha256sum <<<"$inputs" | cut -c1-40)" >> "$GITHUB_OUTPUT"
       - id: cache
         uses: actions/cache/restore@v6
@@ -95,11 +96,11 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           changed=true
-          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet "$BEFORE" HEAD -- web src CHANGELOG.md bun.lock package.json; then
+          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet "$BEFORE" HEAD -- web src audio CHANGELOG.md bun.lock package.json; then
             changed=false
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
-      - if: github.ref == 'refs/heads/master' && steps.changed.outputs.changed == 'true'
+      - if: github.ref == 'refs/heads/master'
         uses: actions/upload-artifact@v7
         with:
           name: site
@@ -111,7 +112,7 @@ jobs:
 
   deploy:
     needs: [lint, types, site]
-    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && needs.site.outputs.changed == 'true'
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: prod
     concurrency:
@@ -138,7 +139,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - if: steps.tip.outputs.current == 'true'
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -148,7 +149,7 @@ jobs:
         with:
           bun-version-file: repo/package.json
           no-cache: true
-      - if: steps.tip.outputs.current == 'true'
+      - if: steps.tip.outputs.current == 'true' && needs.site.outputs.changed == 'true'
         name: Submit URLs to IndexNow
         continue-on-error: true
         working-directory: repo/web
