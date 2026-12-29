@@ -1,12 +1,6 @@
 # Contributing
 
-## Prerequisites
-
-- [Bun](https://bun.sh/) 1+ (primary runtime for development)
-- [Claude Code](https://code.claude.com/docs/en/setup) installed globally (`claude` on your `PATH`)
-- [Git](https://git-scm.com/)
-
-## Clone and install
+You need [Bun](https://bun.sh/) 1.5+, Git and [Claude Code](https://code.claude.com/docs/en/setup) with `claude` on your `PATH`.
 
 ```bash
 git clone https://github.com/hmziqrs/claude-multi.git
@@ -14,119 +8,49 @@ cd claude-multi
 bun install
 ```
 
-## Project structure
+## Layout
 
-```
-src/
-├── cli.ts
-├── config.ts
-├── templates.ts
-├── constants.ts
-├── errors.ts
-├── health.ts
-├── migration.ts
-├── wrapper.ts
-├── version.ts
-├── paths.ts
-├── util/
-│   ├── json-file.ts
-│   └── runtime.ts
-└── ink/
-    ├── App.tsx
-    ├── main.tsx
-    ├── components/
-    ├── screens/
-    └── hooks/
+| Path             | What it holds                                                                  |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `src/commands/`  | One file per CLI command                                                       |
+| `src/ink/`       | The terminal UI                                                                |
+| `src/config/`    | Instances, settings, plugin and MCP copying                                    |
+| `src/templates/` | Provider templates, read by the CLI and the site                               |
+| `bin/`           | The `sh` shim npm installs. It runs the bundle on Bun, or on Node without Bun. |
+| `test/`          | CLI tests                                                                      |
+| `web/`           | The Astro site at [claude-multi.hmziq.xyz](https://claude-multi.hmziq.xyz)     |
+| `audio/`         | Audio versions of blog posts                                                   |
 
-web/
-├── content/
-└── pages/
-```
+## Commands
 
-## Build
+| Command             | What it does                          |
+| ------------------- | ------------------------------------- |
+| `bun run dev`       | Run the CLI from source               |
+| `bun run dev:web`   | Run the site on port 4420             |
+| `bun run test`      | Run all tests                         |
+| `bun run lint`      | Lint with the limits in `bunfig.toml` |
+| `bun run fmt`       | Format                                |
+| `bun run typecheck` | Type-check the CLI and the site       |
+| `bun run build`     | Bundle the CLI to `build/cli.js`      |
+| `bun run build:web` | Build the site to `web/dist`          |
+| `bun run check`     | Run every check CI runs               |
 
-```bash
-bun run build
+Tests set `CLAUDE_MULTI_HOME` to a temporary directory, so they do not touch your own instances.
 
-bun run docs:build
-```
+## Rules the code follows
 
-## Test
+- Config files are written to a temporary file, checked and then renamed. See `src/util/json-file.ts`.
+- Copying settings from `~/.claude` uses an allowlist. The `env` block, which holds API keys, is never copied.
+- Errors are `ClaudeMultiError` with an `ErrorCode`.
+- The CLI must run on Node 22+ and Bun, on macOS, Linux and Windows.
 
-```bash
-bun run test
+## Add a provider template
 
-bun test test/config.test.ts
+1. Add the template in `src/templates/`. Set `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model. If it sets `CLAUDE_CODE_EFFORT_LEVEL`, also set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`.
+2. Add its page in `web/src/content/providers/` and its row in `README.md`.
+3. Update `web/src/content/docs/environment-variables.md` and `.github/workflows/model-review.yml`.
+4. Run `bun run check`.
 
-bun test --grep "symlink"
-```
+## Pull requests
 
-The test suite covers config management, plugin operations, health checks, migration, wrapper generation, Ink components, CLI commands, and end-to-end flows.
-
-Tests use `CLAUDE_MULTI_HOME` to isolate from your real config, they create temporary directories and clean up after themselves.
-
-## Lint, format, and typecheck
-
-```bash
-bun run typecheck
-
-bun run docs:typecheck
-
-bun run lint
-bun run lint:fix
-
-bun run format
-bun run format:check
-```
-
-## Run locally
-
-```bash
-bun src/cli.ts
-
-bun src/ink/main.tsx
-
-bun run docs:dev
-```
-
-## Architecture notes
-
-**Wrapper-based isolation:** Each instance gets a shell script that sets `CLAUDE_CONFIG_DIR` and `exec`s the real `claude` binary. No forking, no patching.
-
-**Atomic writes:** Config files are written using a temp-file-rename pattern with JSON verification. See `src/util/json-file.ts`.
-
-**Security:** Settings copy from `~/.claude` uses a whitelist, only safe fields are transferred. The `env` block (containing API keys) is never copied.
-
-**Error handling:** All thrown errors use `ClaudeMultiError` with a machine-readable `ErrorCode`. Catch blocks use `unknown` typing, no `(err as Error)` casts.
-
-**String constants:** Bare string literals used in comparisons are replaced with typed constants in `src/constants.ts`.
-
-## CI/CD
-
-The project uses GitHub Actions for:
-
-- **ci.yml**, Cross-platform build + test on push to master and PRs
-- **publish.yml**, npm publish with OIDC trusted publishing
-- **deploy-docs.yml**, Docs site deployment to Cloudflare Pages
-- **test-install.yml**, Cross-platform install verification for Bun and Node.js on Linux, Windows, and macOS
-- **model-review.yml**, Monthly GitHub issue with provider model sources and verification steps
-
-## Adding a provider template
-
-1. Open `src/templates.ts`
-2. Add a new entry to the `PROVIDER_TEMPLATES` object following the existing pattern
-3. Set `name`, `displayName`, `description`, and the `settings.env` block. Every template must set `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model; if it sets `CLAUDE_CODE_EFFORT_LEVEL`, also set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`
-4. Run tests: `bun test`
-5. Update the provider table in `web/pages/providers/index.astro`, add a matching entry to `web/content/providers/`, and refresh `public/llms.txt`, `.github/workflows/model-review.yml`, and `web/content/docs/docs/environment-variables.md`
-
-## Submitting changes
-
-1. Fork the repo
-2. Create a feature branch from `master`
-3. Make your changes
-4. Run `bun test` and `bun run typecheck`
-5. Open a PR against `master`
-
-## License
-
-MIT. See [LICENSE](https://github.com/hmziqrs/claude-multi/blob/master/LICENSE).
+Branch from `master`, add your change under `## [Unreleased]` in `CHANGELOG.md`, run `bun run check` and open the pull request against `master`. Leave the `version` in `package.json` alone: a new version publishes to npm.
