@@ -16,6 +16,7 @@
     "typecheck": "astro sync && bun check --no-script --runExternalCode",
     "brand:check": "bunx --bun hmziq-brand check",
     "brand:check:source": "bunx --bun hmziq-brand check --no-html",
+    "i18n:check": "bunx --bun hmziq-brand i18n --project project.inlang --outdir src/paraglide --strict",
     "doctor": "bunx --bun hmziq-brand doctor",
     "indexnow": "bun indexnow.ts"
   },

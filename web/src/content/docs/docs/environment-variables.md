@@ -9,7 +9,7 @@ These control claude-multi itself. Set them in your shell before launching.
 
 | Variable                    | Default        | Description                                                                                                                |
 | --------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to use the simpler prompts-based UI instead of the Ink TUI                                                  |
+| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to have `add` ask with plain prompts instead of the Ink TUI                                                 |
 | `CLAUDE_MULTI_HOME`         | home directory | Base directory for central state. Health status and migration backups resolve under `$CLAUDE_MULTI_HOME/.claude-multi/`    |
 | `CLAUDE_MULTI_CLAUDE_PATH`  | unset          | Absolute path to the `claude` binary. Overrides the PATH lookup when wrappers are created or repaired. The file must exist |
 | `CLAUDE_MULTI_UPDATE_CHECK` | `false`        | Set to `true` to check for claude-multi and Claude Code updates on launch                                                  |
@@ -17,8 +17,8 @@ These control claude-multi itself. Set them in your shell before launching.
 **Examples:**
 
 ```bash
-# Use the simpler UI
-CLAUDE_MULTI_INK=false claude-multi
+# Add an instance with plain prompts
+CLAUDE_MULTI_INK=false claude-multi add glm
 
 # Point wrapper creation at a specific Claude Code install
 CLAUDE_MULTI_CLAUDE_PATH=/opt/claude/bin/claude claude-multi add glm
@@ -120,7 +120,7 @@ Each template writes its own base URL, model slots, timeout, and tuning values. 
 | `ollama-cloud`          | [Ollama Cloud](/providers/ollama-cloud/)             | `https://ollama.com`                                                 | `glm-5.4`                           | `glm-5.4`                            | `glm-5.3-flash`                  | `3000000` |
 | `longcat`               | [Meituan LongCat](/providers/longcat/)               | `https://api.longcat.chat/anthropic`                                 | `LongCat-2.5`                       | `LongCat-2.5`                        | `LongCat-2.5`                    | `3000000` |
 
-The primary column shows `ANTHROPIC_MODEL`. The Fable column shows `ANTHROPIC_DEFAULT_FABLE_MODEL`. The fast column shows `ANTHROPIC_DEFAULT_HAIKU_MODEL`. Templates that set `CLAUDE_CODE_SUBAGENT_MODEL` point it at the fast model.
+The primary column shows `ANTHROPIC_MODEL`. The Fable column shows `ANTHROPIC_DEFAULT_FABLE_MODEL`. The fast column shows `ANTHROPIC_DEFAULT_HAIKU_MODEL`. Templates that set `CLAUDE_CODE_SUBAGENT_MODEL` point it at the fast model, except `openrouter`, which uses Claude Opus.
 
 Every template except `openrouter` maps the `fable` alias to its primary model. `openrouter` maps it to Claude Fable. Claude Code otherwise resolves `fable` to `claude-fable-5-2`, and a third-party Anthropic-compatible endpoint rejects that ID.
 
@@ -194,8 +194,6 @@ If you created an instance earlier, run `claude-multi doctor check`, then `claud
 claude-multi variables go in your shell profile (`.zshrc`, `.bashrc`, `.profile`) or in the environment before you run `claude-multi`.
 
 Instance variables go in `~/.claude-<name>/settings.json` under `env`. The provider template fills them when you create the instance, and they apply to that instance only. They do not affect other instances or your default `~/.claude` setup. See [Configuration](/docs/configuration/) for the file layout and [Plugins and MCP](/docs/plugins-mcp/) for MCP server settings.
-
-Reviewed 2026-12-04
 
 ## Related
 

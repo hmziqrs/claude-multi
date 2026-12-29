@@ -1,7 +1,6 @@
 ---
 title: Documentation
 description: "Install claude-multi, run Claude Code against GLM, MiniMax, DeepSeek, MiMo, Kimi, or Qwen, and keep each setup in its own config directory."
-template: doc
 ---
 
 ## What claude-multi does

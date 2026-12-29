@@ -54,8 +54,9 @@
     "test": "bun test --parallel",
     "brand:check": "bunx --bun hmziq-brand check && bun run --filter claude-multi-web brand:check",
     "brand:check:source": "bunx --bun hmziq-brand check --no-html && bun run --filter claude-multi-web brand:check:source",
+    "i18n:check": "bun run --filter claude-multi-web i18n:check",
     "doctor": "bun run --filter claude-multi-web doctor",
-    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test && bun run build && bun run build:web && bun run brand:check && bun run doctor",
+    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test && bun run build && bun run build:web && bun run brand:check && bun run i18n:check && bun run doctor",
     "tts-server": "bash scripts/start-tts-server.sh",
     "generate-audio": "bun scripts/generate-audio.ts",
     "prepack": "bun run build"

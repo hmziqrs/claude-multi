@@ -11,10 +11,10 @@ Running `claude-multi` with no arguments launches the interactive terminal UI. M
 claude-multi
 ```
 
-Use arrow keys to navigate, `Enter` to select, `ESC` to go back, `q` to quit. If the Ink-based TUI doesn't render on your terminal, force the simpler prompts UI:
+Use arrow keys to navigate, `Enter` to select, `ESC` to go back, `q` to quit. If the Ink-based TUI doesn't render on your terminal, use the subcommands below. To have `add` ask its questions with plain prompts, run:
 
 ```bash
-CLAUDE_MULTI_INK=false claude-multi
+CLAUDE_MULTI_INK=false claude-multi add <name>
 ```
 
 ## Instance management
@@ -206,7 +206,7 @@ Run `claude-multi mcp copy` with no extra arguments and answer the prompts. The 
 
 | Variable                    | Default        | Description                                                                                           |
 | --------------------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
-| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to use the simpler prompts-based UI instead of Ink                                     |
+| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to have `add` ask with plain prompts instead of Ink                                    |
 | `CLAUDE_MULTI_HOME`         | home directory | Base directory for central state such as migration backups and health status                          |
 | `CLAUDE_MULTI_CLAUDE_PATH`  | unset          | Absolute path to the `claude` binary. Overrides the PATH lookup when wrappers are created or repaired |
 | `CLAUDE_MULTI_UPDATE_CHECK` | `false`        | Set to `true` to check for updates on launch                                                          |

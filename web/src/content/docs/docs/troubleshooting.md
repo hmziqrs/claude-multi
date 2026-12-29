@@ -76,13 +76,11 @@ A yellow or red banner at the top of the main menu means claude-multi found prob
 
 Some terminals, including older SSH clients, do not handle the Ink-based React TUI well.
 
-Force the simpler prompts-based UI:
+Use the subcommands instead. `claude-multi --help` lists them. To have `add` ask its questions with plain prompts, run:
 
 ```bash
-CLAUDE_MULTI_INK=false claude-multi
+CLAUDE_MULTI_INK=false claude-multi add <name>
 ```
-
-The flows are the same. Only the rendering changes.
 
 ## API key not working
 
