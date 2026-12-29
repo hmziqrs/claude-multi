@@ -8,6 +8,10 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -37,7 +41,7 @@ jobs:
         run: echo "📦 Publishing version $VERSION"
 
       - name: Install dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Type check
         run: bun run typecheck
@@ -54,6 +58,11 @@ jobs:
             exit 1
           fi
           echo "package.json version matches: $CURRENT"
+
+      - name: Extract and validate release notes
+        run: |
+          bun run scripts/extract-changelog.ts "$VERSION" --out RELEASE_NOTES.md
+          test -s RELEASE_NOTES.md || { echo "::error::RELEASE_NOTES.md is empty"; exit 1; }
 
       - name: Build project
         run: bun run build
@@ -87,9 +96,6 @@ jobs:
             git tag -a "v$VERSION" -m "Release v$VERSION"
             git push origin "v$VERSION"
           fi
-
-      - name: Extract release notes
-        run: bun run scripts/extract-changelog.ts "$VERSION" --out RELEASE_NOTES.md
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
