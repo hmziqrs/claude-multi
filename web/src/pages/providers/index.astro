@@ -37,14 +37,11 @@ const columns = ["Template", "Display name", "Endpoint", "Opus model", "Sonnet m
   <div class="flex flex-col gap-24 py-16 md:py-24">
     <Section>
       <PageIntro
-        title="Every provider claude-multi supports."
         lede="claude-multi routes Claude Code to the provider you pick. Each provider exposes a native Anthropic-compatible endpoint, so setup is a single command. Each page below lists setup steps, pricing, and use cases."
         note={`${providers.length} providers, ${templateCount} templates. Last verified 2026-12-18.`}
-      />
-    </Section>
-
-    <Section title="How to choose" rule>
-      <RichBlocks blocks={howToChoose(providers.length)} class="max-w-[46rem]" />
+      >
+        <Fragment slot="title">Every provider <span class="whitespace-nowrap">claude-multi</span> supports.</Fragment>
+      </PageIntro>
     </Section>
 
     <Section>
@@ -54,7 +51,6 @@ const columns = ["Template", "Display name", "Endpoint", "Opus model", "Sonnet m
             <li class="flex">
               <OutlineCard href={`/providers/${id}/`} class="w-full">
                 <h2 class="text-base font-medium">{data.title}</h2>
-                <p class="text-muted-foreground">{data.provider}</p>
                 <p>{data.description}</p>
                 <code class="font-mono text-xs [overflow-wrap:anywhere]">{data.setupCommand}</code>
                 <p class="mt-auto text-muted-foreground">{data.pricing}</p>
@@ -63,6 +59,10 @@ const columns = ["Template", "Display name", "Endpoint", "Opus model", "Sonnet m
           ))
         }
       </ul>
+    </Section>
+
+    <Section title="How to choose" rule>
+      <RichBlocks blocks={howToChoose(providers.length)} class="max-w-[46rem]" />
     </Section>
 
     <Section title="Template reference" rule>
