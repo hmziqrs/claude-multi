@@ -15,7 +15,7 @@ describe("getClaudeMultiVersion", () => {
   test("returns a valid semver string regardless of cwd", () => {
     const originalCwd = process.cwd();
     try {
-      chdir("/tmp");
+      chdir(tmpdir());
       const version = getClaudeMultiVersion();
       expect(typeof version).toBe("string");
       expect(version).toMatch(/^\d+\.\d+\.\d+/);
@@ -42,7 +42,6 @@ describe("Claude Code version and update", () => {
   const originalOverride = process.env.CLAUDE_MULTI_CLAUDE_PATH;
   const dirs: string[] = [];
 
-  /** Writes an executable stand-in for `claude`. A function receives the argument log path. */
   function fakeClaude(script: string | ((log: string) => string)): { path: string } {
     const dir = mkdtempSync(join(tmpdir(), "claude-multi-version-"));
     dirs.push(dir);

@@ -12,18 +12,11 @@ import {
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-
-function restoreEnv(key: string, original: string | undefined): void {
-  if (original === undefined) {
-    delete process.env[key];
-  } else {
-    process.env[key] = original;
-  }
-}
+import { restoreEnv, withPlatform } from "./test-utils";
 
 describe("Wrapper Script Generation", () => {
   describe("Unix wrapper", () => {
-    it("should generate a shell script with single-quoted exec", () => {
+    it("should generate a shell script with single-quoted exec", async () => {
       const tmpDir = mkdtempSync(join(tmpdir(), "wrapper-gen-test-"));
       const fakeClaude = join(tmpDir, "claude");
       writeFileSync(fakeClaude, "#!/bin/sh");
@@ -32,11 +25,13 @@ describe("Wrapper Script Generation", () => {
       process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude;
 
       try {
-        const script = generateWrapperScript({
-          name: "test",
-          configDir: "/home/user/.claude-test",
-          binaryPath: "/usr/local/bin/claude-test",
-        });
+        const script = await withPlatform("linux", () =>
+          generateWrapperScript({
+            name: "test",
+            configDir: "/home/user/.claude-test",
+            binaryPath: "/usr/local/bin/claude-test",
+          }),
+        );
 
         expect(script).toContain("#!/bin/sh");
         expect(script).toContain("CLAUDE_CONFIG_DIR='/home/user/.claude-test'");
@@ -47,14 +42,16 @@ describe("Wrapper Script Generation", () => {
       }
     });
 
-    it("safely quotes shell metacharacters and single quotes in paths", () => {
-      const script = buildWrapperScript(
-        {
-          name: "test",
-          configDir: "/tmp/it's-$(whoami)",
-          binaryPath: "/usr/local/bin/claude-test",
-        },
-        "/opt/it's/claude",
+    it("safely quotes shell metacharacters and single quotes in paths", async () => {
+      const script = await withPlatform("linux", () =>
+        buildWrapperScript(
+          {
+            name: "test",
+            configDir: "/tmp/it's-$(whoami)",
+            binaryPath: "/usr/local/bin/claude-test",
+          },
+          "/opt/it's/claude",
+        ),
       );
 
       expect(script).toContain("CLAUDE_CONFIG_DIR='/tmp/it'\\''s-$(whoami)'");

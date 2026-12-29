@@ -12,10 +12,27 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTestDefaultClaudeDir, clearTestDefaultClaudeDir } from "@/config";
 
-/**
- * Temp-dir fixture mimicking production layout:
- * <base>/.claude/{plugins,skills,settings.json} + <base>/instances/test-instance/
- */
+export function restoreEnv(key: string, original: string | undefined): void {
+  if (original === undefined) {
+    delete process.env[key];
+  } else {
+    process.env[key] = original;
+  }
+}
+
+export async function withPlatform<T>(
+  platform: NodeJS.Platform,
+  run: () => T | Promise<T>,
+): Promise<T> {
+  const original = process.platform;
+  Object.defineProperty(process, "platform", { value: platform, writable: true });
+  try {
+    return await run();
+  } finally {
+    Object.defineProperty(process, "platform", { value: original, writable: true });
+  }
+}
+
 export class AutoSyncTestHelper {
   private tempDirs: string[] = [];
   private baseTempDir: string | null = null;
