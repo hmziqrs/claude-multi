@@ -62,7 +62,7 @@ const jsonLd = {
 
     <Section>
       <ReadingShell railAt="lg" measure={false} class="pt-0 pb-0">
-        <nav slot="start" aria-label="Questions" class="text-sm">
+        <div slot="start" class="text-sm">
           <Rail
             groups={topics.map((topic) => ({
               title: topic.name,
@@ -71,7 +71,7 @@ const jsonLd = {
             driver="scrollspy"
             label="Questions"
           />
-        </nav>
+        </div>
         <div class="flex min-w-0 flex-col gap-16">
           {
             topics.map((topic) => (
