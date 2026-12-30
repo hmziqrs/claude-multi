@@ -56,7 +56,7 @@ const stats = [
       blocks={[
         [
           "p",
-          "Claude Code stores settings, MCP servers, plugins, skills and history in `~/.claude`. Add a second provider and that one directory has to hold both setups. You end up editing settings by hand, swapping keys and keeping shell aliases.",
+          "Claude Code stores settings, plugins, skills and history in `~/.claude`, and MCP servers in `~/.claude.json`. Add a second provider and that one place has to hold both setups. You end up editing settings by hand, swapping keys and keeping shell aliases.",
         ],
         [
           "p",
@@ -100,7 +100,7 @@ const stats = [
             ],
             [
               "Reversible changes",
-              "Migrations back up config files first. Plugin operations rename to a backup before deleting. `claude-multi doctor check` finds broken symlinks and stale settings.",
+              "Migrations back up config files first. A failed plugin install or removal puts the old files back. `claude-multi doctor check` finds broken symlinks and stale settings.",
             ],
           ],
         ],

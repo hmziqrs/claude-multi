@@ -5,7 +5,7 @@ description: "Install claude-multi, run Claude Code against GLM, MiniMax, DeepSe
 
 ## What claude-multi does
 
-Claude Code reads its configuration from one directory, `~/.claude` by default. That directory holds your API credentials, model settings, plugins, skills, MCP servers, and conversation history. Point it at a different provider and all of it changes at once.
+Claude Code reads its configuration from one directory, `~/.claude` by default. That directory holds your API credentials, model settings, plugins, skills, and conversation history. MCP servers are next to it, in `~/.claude.json`. Point it at a different provider and all of it changes at once.
 
 claude-multi gives each provider its own directory and its own command. A `claude-glm` session reads `~/.claude-glm/`. A `claude-deepseek` session reads `~/.claude-deepseek/`. Your normal `~/.claude` setup keeps working, with the same Claude Code binary and the plugins you already installed.
 

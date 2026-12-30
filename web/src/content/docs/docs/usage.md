@@ -11,7 +11,7 @@ Running `claude-multi` with no arguments launches the interactive terminal UI. M
 claude-multi
 ```
 
-Use arrow keys to navigate, `Enter` to select, `ESC` to go back, `q` to quit. If the Ink-based TUI doesn't render on your terminal, use the subcommands below. To have `add` ask its questions with plain prompts, run:
+Use arrow keys to navigate, `Enter` to select, `ESC` to go back, `q` to quit. If the Ink-based TUI doesn't render on your terminal, use the subcommands below. To skip the TUI in `add`, run the command below. It asks only what to copy from your default config. Pass `--provider` and `--api-key` to set up a provider.
 
 ```bash
 CLAUDE_MULTI_INK=false claude-multi add <name>
@@ -34,7 +34,7 @@ claude-multi add <name> [options]
 | `-b, --binary <path>` | Custom wrapper path (default: `~/.local/bin/claude-<name>` on macOS and Linux, package manager bin on Windows)                                                                                                                                                                                    |
 | `--copy-settings`     | Copy `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins` from `~/.claude`. A provider template sets the first two to `false`                                                                                                                                                     |
 | `--copy-all`          | Copy the default config directory, including `settings.json`, `CLAUDE.md`, and plugins. History and session state are excluded                                                                                                                                                                    |
-| `--copy-mcp`          | Copy user-scope MCP servers from `~/.claude.json`                                                                                                                                                                                                                                                 |
+| `--copy-mcp`          | Copy user-scope MCP servers from `~/.claude.json`, and the default plugins if the instance has none                                                                                                                                                                                               |
 | `--skip-prompts`      | Skip interactive prompts and start fresh                                                                                                                                                                                                                                                          |
 | `--sync-mode <mode>`  | Set sync mode at creation: `auto`, `half-manual`, or `full-manual`                                                                                                                                                                                                                                |
 | `--auto-sync`         | Shortcut for `--sync-mode auto`                                                                                                                                                                                                                                                                   |
@@ -208,7 +208,7 @@ Run `claude-multi mcp copy` with no extra arguments and answer the prompts. The 
 
 | Variable                    | Default        | Description                                                                                           |
 | --------------------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
-| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to have `add` ask with plain prompts instead of Ink                                    |
+| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to skip the TUI in `add` and ask only what to copy                                     |
 | `CLAUDE_MULTI_HOME`         | home directory | Base directory for central state such as migration backups and health status                          |
 | `CLAUDE_MULTI_CLAUDE_PATH`  | unset          | Absolute path to the `claude` binary. Overrides the PATH lookup when wrappers are created or repaired |
 | `CLAUDE_MULTI_UPDATE_CHECK` | `false`        | Set to `true` to check for updates on launch                                                          |
@@ -277,10 +277,10 @@ claude-multi auto-sync personal full-manual
 Create one reference instance with your team's provider, plugins, MCP servers, and `CLAUDE.md`, then have each new hire recreate it from their own `~/.claude`:
 
 ```bash
-claude-multi add team --provider glm --api-key "$GLM_API_KEY" --copy-all --skip-prompts
+claude-multi add team --provider glm --api-key "$GLM_API_KEY" --copy-all --copy-mcp --skip-prompts
 ```
 
-`--copy-all` copies `CLAUDE.md`, plugins, and skills from `~/.claude`. From `settings.json` it takes `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`, and leaves the `env` block behind. The provider template then sets the first two to `false` and writes its own env keys, with the API key passed on the command line. Store the non-secret parts of the setup in your dotfiles repo and let each person supply their own key.
+`--copy-mcp` copies the MCP servers in `~/.claude.json`. `--copy-all` copies `CLAUDE.md`, plugins, and skills from `~/.claude`. From `settings.json` it takes `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`, and leaves the `env` block behind. The provider template then sets the first two to `false` and writes its own env keys, with the API key passed on the command line. Store the non-secret parts of the setup in your dotfiles repo and let each person supply their own key.
 
 Reviewed 2026-12-04
 

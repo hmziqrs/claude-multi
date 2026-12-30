@@ -9,7 +9,7 @@ These control claude-multi itself. Set them in your shell before launching.
 
 | Variable                    | Default        | Description                                                                                                                |
 | --------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to have `add` ask with plain prompts instead of the Ink TUI                                                 |
+| `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to skip the TUI in `add` and ask only what to copy                                                          |
 | `CLAUDE_MULTI_HOME`         | home directory | Base directory for central state. Health status and migration backups resolve under `$CLAUDE_MULTI_HOME/.claude-multi/`    |
 | `CLAUDE_MULTI_CLAUDE_PATH`  | unset          | Absolute path to the `claude` binary. Overrides the PATH lookup when wrappers are created or repaired. The file must exist |
 | `CLAUDE_MULTI_UPDATE_CHECK` | `false`        | Set to `true` to check for claude-multi updates on launch                                                                  |
@@ -17,7 +17,7 @@ These control claude-multi itself. Set them in your shell before launching.
 **Examples:**
 
 ```bash
-# Add an instance with plain prompts
+# Add an instance without the TUI
 CLAUDE_MULTI_INK=false claude-multi add glm
 
 # Point wrapper creation at a specific Claude Code install

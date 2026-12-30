@@ -99,7 +99,7 @@ Each instance has its own `settings.json` at `~/.claude-<name>/settings.json`. T
 
 ### `env` object
 
-`env` holds the environment variables Claude Code receives when it launches for this instance. Provider templates fill the provider-specific keys, and each instance's file has its own `ANTHROPIC_AUTH_TOKEN` entry. [Environment variables](/docs/environment-variables/) documents every key and the values each template ships with.
+`env` holds the environment variables Claude Code receives when it launches for this instance. Provider templates fill the provider-specific keys, and each instance's file has its own `ANTHROPIC_AUTH_TOKEN` entry (`ANTHROPIC_API_KEY` for Kimi Code). [Environment variables](/docs/environment-variables/) documents every key and the values each template ships with.
 
 ### `enabledPlugins` object
 
@@ -124,7 +124,7 @@ Map of MCP server names to their configuration. Claude Code reads it from `~/.cl
 }
 ```
 
-MCP entries are not symlinked. They stay in the instance's own settings file regardless of sync mode. See [Plugins and MCP](/docs/plugins-mcp/) for the management commands.
+MCP entries are not symlinked. They stay in the instance's own `.claude.json` regardless of sync mode. See [Plugins and MCP](/docs/plugins-mcp/) for the management commands.
 
 ---
 
