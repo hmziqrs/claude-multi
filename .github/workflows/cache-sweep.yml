@@ -5,8 +5,7 @@ on:
     - cron: "17 3 * * *"
   workflow_dispatch:
 
-permissions:
-  actions: write
+permissions: {}
 
 concurrency:
   group: cache-sweep
@@ -15,6 +14,8 @@ concurrency:
 jobs:
   sweep:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -22,8 +23,10 @@ jobs:
       KEEP_BUN_PER_OS: "2"
       KEEP_SITE_DIST: "3"
     steps:
-      - run: |
-          gh cache list --limit 1000 --json id,key,lastAccessedAt,sizeInBytes |
+      - shell: bash
+        run: |
+          set -euo pipefail
+          selected=$(gh cache list --limit 1000 --json id,key,lastAccessedAt,sizeInBytes |
             jq -r \
               --argjson days "$UNUSED_DAYS" \
               --argjson keep_bun "$KEEP_BUN_PER_OS" \
@@ -39,8 +42,17 @@ jobs:
               | unique_by(.id)
               | .[]
               | [.id, .key, .sizeInBytes]
-              | @tsv' |
-            while IFS=$'\t' read -r id key size; do
-              echo "Deleting $key ($size bytes)"
-              gh cache delete "$id" || true
-            done
+              | @tsv')
+          failed=0
+          while IFS=$'\t' read -r id key size; do
+            [[ -n "$id" ]] || continue
+            echo "Deleting $key ($size bytes)"
+            if error=$(gh cache delete "$id" 2>&1); then continue; fi
+            if [[ "$error" == *"HTTP 404"* || "$error" == *"Could not find a cache"* ]]; then
+              echo "Already gone: $key"
+            else
+              echo "::error::Could not delete $key: $error"
+              failed=1
+            fi
+          done <<< "$selected"
+          exit "$failed"

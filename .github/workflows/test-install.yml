@@ -43,6 +43,8 @@ jobs:
     name: Linux / bun (no node)
     needs: build
     runs-on: ubuntu-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: oven-sh/setup-bun@v2
@@ -56,29 +58,26 @@ jobs:
 
       - name: Install + verify
         run: |
-          CLEAN=$(echo "$PATH" | tr ':' '\n' | grep -vE '(node|nvm|nodenv)' | tr '\n' ':')
-          echo "PATH: $CLEAN"
-
-          env PATH="$CLEAN" bun --version
-          if env PATH="$CLEAN" command -v node 2>/dev/null; then
-            echo "ERROR: node still in PATH" && exit 1
-          fi
+          while node=$(command -v node); do sudo rm -f "$node"; hash -r; done
           echo "Good: no node"
+          bun --version
 
-          ABS_TGZ="$(pwd)/artifact/${{ needs.build.outputs.tgz }}"
-          env PATH="$CLEAN" bun install -g "$ABS_TGZ"
+          ABS_TGZ="$(pwd)/artifact/$TGZ"
+          bun install -g "$ABS_TGZ"
 
-          REAL=$(realpath "$(env PATH="$CLEAN" which claude-multi)")
+          REAL=$(realpath "$(which claude-multi)")
           head -2 "$REAL"
           grep -q '#!/usr/bin/env sh' "$REAL" || (echo "ERROR: wrong shebang" && exit 1)
 
-          env PATH="$CLEAN" claude-multi --version
-          env PATH="$CLEAN" claude-multi --help
+          claude-multi --version
+          claude-multi --help
 
   linux-node-only:
     name: Linux / node (no bun)
     needs: build
     runs-on: ubuntu-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: actions/setup-node@v7
@@ -97,7 +96,7 @@ jobs:
           fi
           echo "Good: no bun"
 
-          npm install -g "$(pwd)/artifact/${{ needs.build.outputs.tgz }}"
+          npm install -g "$(pwd)/artifact/$TGZ"
           claude-multi --version
           claude-multi --help
 
@@ -105,6 +104,8 @@ jobs:
     name: Linux / npm global (bun wins over node)
     needs: build
     runs-on: ubuntu-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: oven-sh/setup-bun@v2
@@ -121,7 +122,7 @@ jobs:
           path: artifact
 
       - name: npm install -g
-        run: npm install -g "$(pwd)/artifact/${{ needs.build.outputs.tgz }}"
+        run: npm install -g "$(pwd)/artifact/$TGZ"
 
       - name: Confirm shim + run (bun chosen over node)
         run: |
@@ -134,6 +135,8 @@ jobs:
     name: Windows / bun (cmd.exe)
     needs: build
     runs-on: windows-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: oven-sh/setup-bun@v2
@@ -147,7 +150,7 @@ jobs:
 
       - name: bun install -g
         run: |
-          $tgz = (Resolve-Path "artifact\${{ needs.build.outputs.tgz }}").Path
+          $tgz = (Resolve-Path "artifact\$env:TGZ").Path
           Write-Host "Installing: $tgz"
           bun install -g $tgz
         shell: pwsh
@@ -172,6 +175,8 @@ jobs:
     name: Windows / node via npm
     needs: build
     runs-on: windows-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: oven-sh/setup-bun@v2
@@ -189,7 +194,7 @@ jobs:
 
       - name: npm install -g
         run: |
-          $tgz = (Resolve-Path "artifact\${{ needs.build.outputs.tgz }}").Path
+          $tgz = (Resolve-Path "artifact\$env:TGZ").Path
           npm install -g $tgz
         shell: pwsh
 
@@ -201,6 +206,8 @@ jobs:
     name: Windows / local npm install
     needs: build
     runs-on: windows-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: oven-sh/setup-bun@v2
@@ -218,7 +225,7 @@ jobs:
 
       - name: Local npm install
         run: |
-          $tgz = (Resolve-Path "artifact\${{ needs.build.outputs.tgz }}").Path
+          $tgz = (Resolve-Path "artifact\$env:TGZ").Path
           npm install $tgz
         shell: pwsh
 
@@ -234,6 +241,8 @@ jobs:
     name: macOS / bun global
     needs: build
     runs-on: macos-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: oven-sh/setup-bun@v2
@@ -247,7 +256,7 @@ jobs:
 
       - name: bun install -g + run
         run: |
-          bun install -g "$(pwd)/artifact/${{ needs.build.outputs.tgz }}"
+          bun install -g "$(pwd)/artifact/$TGZ"
           claude-multi --version
           claude-multi --help
 
@@ -255,6 +264,8 @@ jobs:
     name: macOS / node via npm (no bun)
     needs: build
     runs-on: macos-latest
+    env:
+      TGZ: ${{ needs.build.outputs.tgz }}
 
     steps:
       - uses: actions/setup-node@v7
@@ -273,6 +284,6 @@ jobs:
           fi
           echo "Good: no bun"
 
-          npm install -g "$(pwd)/artifact/${{ needs.build.outputs.tgz }}"
+          npm install -g "$(pwd)/artifact/$TGZ"
           claude-multi --version
           claude-multi --help

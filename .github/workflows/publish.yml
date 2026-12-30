@@ -58,6 +58,12 @@ jobs:
 
       - name: Verify package.json matches input version
         run: |
+          case "$VERSION" in
+            *-*)
+              echo "::error::$VERSION is a prerelease. This workflow publishes to the npm latest tag."
+              exit 1
+              ;;
+          esac
           CURRENT=$(node -p "require('./package.json').version")
           if [ "$CURRENT" != "$VERSION" ]; then
             echo "::error::package.json version ($CURRENT) does not match requested version ($VERSION)."

@@ -2,6 +2,7 @@ import { readFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { semver } from "bun";
 
+const STABLE_VERSION_RE = /^\d+\.\d+\.\d+$/;
 const VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 interface PackageJson {
@@ -53,9 +54,13 @@ async function main() {
 
   console.log("\n" + "=".repeat(50));
 
-  const shouldPublish = comparison > 0;
+  const stable = STABLE_VERSION_RE.test(pkg.version);
+  const shouldPublish = comparison > 0 && stable;
 
-  if (comparison > 0) {
+  if (!stable) {
+    console.log("⏭️  SKIP PUBLISH");
+    console.log(`   ${pkg.version} is a prerelease, and publishing would make it the latest version on npm`);
+  } else if (comparison > 0) {
     console.log("✅ SHOULD PUBLISH");
     console.log(`   ${pkg.version} > ${npmVersion}`);
   } else if (comparison === 0) {

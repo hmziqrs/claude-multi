@@ -7,11 +7,17 @@ on:
 
 permissions:
   contents: read
-  issues: write
+
+concurrency:
+  group: model-review
+  cancel-in-progress: false
 
 jobs:
   create-review-issue:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
