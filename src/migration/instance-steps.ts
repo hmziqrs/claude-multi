@@ -2,6 +2,7 @@ import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Instance } from "@/config";
 import { printError } from "@/output";
+import { writeJsonFileAtomicSync } from "@/util/json-file";
 import { getClaudeMultiVersion } from "@/version";
 import { buildWrapperScript, isWrapperScript, tryGetClaudePath } from "@/wrapper";
 import { syncInstanceEnv } from "./provider-env";
@@ -73,7 +74,7 @@ function updateClaudeJson(configDir: string): void {
     if (typeof raw.migrationVersion !== "number" || raw.migrationVersion >= CLAUDE_STATE_MIGRATION_VERSION) return;
 
     raw.migrationVersion = CLAUDE_STATE_MIGRATION_VERSION;
-    writeFileSync(stateFile, JSON.stringify(raw, null, 2), "utf-8");
+    writeJsonFileAtomicSync(stateFile, raw);
   } catch {}
 }
 

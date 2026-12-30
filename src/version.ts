@@ -32,11 +32,11 @@ async function getLatestClaudeMultiVersion(): Promise<string> {
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) {
-    throw new Error(`Registry returned HTTP ${response.status}`);
+    throw new ClaudeMultiError(ErrorCode.UPDATE_FAILED, `Registry returned HTTP ${response.status}`);
   }
   const data = (await response.json()) as { version?: unknown };
   if (typeof data.version !== "string") {
-    throw new Error("Invalid version payload from npm registry");
+    throw new ClaudeMultiError(ErrorCode.UPDATE_FAILED, "Invalid version payload from npm registry");
   }
   return data.version;
 }

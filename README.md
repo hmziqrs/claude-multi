@@ -101,7 +101,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 
 **Broken plugin or skill symlinks.** Pick **Re-sync symlinks** in the menu.
 
-**The terminal UI renders wrong.** Use the subcommands instead. `claude-multi --help` lists them, and `CLAUDE_MULTI_INK=false claude-multi add <name>` asks its questions with plain prompts.
+**The terminal UI renders wrong.** Use the subcommands instead. `claude-multi --help` lists them, and `claude-multi add <name> --provider <template> --api-key <key>` needs no terminal UI.
 
 The [troubleshooting page](https://claude-multi.hmziq.xyz/docs/troubleshooting/) covers more. To work on claude-multi, see [CONTRIBUTING.md](https://github.com/hmziqrs/claude-multi/blob/master/CONTRIBUTING.md).
 

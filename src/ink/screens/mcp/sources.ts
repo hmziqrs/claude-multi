@@ -1,4 +1,5 @@
 import { getInstanceMcpServers, listInstancePlugins, type Instance, type McpServer } from "@/config";
+import { ClaudeMultiError, ErrorCode } from "@/errors";
 
 export interface McpSource {
   name: string;
@@ -41,7 +42,7 @@ export async function loadMcpSources(instance: Instance): Promise<McpSource[]> {
 export function parseServerConfig(value: string): McpServer {
   const raw = JSON.parse(value) as unknown;
   if (typeof raw !== "object" || raw === null || !("type" in raw)) {
-    throw new Error("Config must be a JSON object with a 'type' field");
+    throw new ClaudeMultiError(ErrorCode.INVALID_INPUT, "Config must be a JSON object with a 'type' field");
   }
   return raw as McpServer;
 }

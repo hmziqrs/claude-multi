@@ -531,7 +531,9 @@ describe("copyAllFromDefault", () => {
         await helper.createDirectory(`${defaultClaudeDir}/${dir}`);
         await helper.createFile(`${defaultClaudeDir}/${dir}/session.jsonl`, "transcript");
       }
+      await helper.createFile(`${defaultClaudeDir}/settings.local.json`, '{"env":{"ANTHROPIC_AUTH_TOKEN":"secret"}}');
       await copyAllFromDefault(instanceConfigDir, true);
+      helper.assertNotExists(`${instanceConfigDir}/settings.local.json`);
       for (const dir of privateDirs) helper.assertNotExists(`${instanceConfigDir}/${dir}`);
     });
 

@@ -25,7 +25,7 @@ export async function readClaudeSettings(configDir: string): Promise<ClaudeSetti
   }
 }
 
-export async function readSettingsForUpdate(configDir: string): Promise<ClaudeSettings> {
+async function readSettingsForUpdate(configDir: string): Promise<ClaudeSettings> {
   const settingsFile = join(configDir, "settings.json");
   if (!existsSync(settingsFile)) return {};
   try {

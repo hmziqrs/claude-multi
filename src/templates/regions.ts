@@ -1,3 +1,4 @@
+import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { MIMO_TOKEN_REGIONS } from "./mimo";
 import type { ProviderRegion, ProviderTemplate } from "./types";
 
@@ -34,7 +35,8 @@ export function resolveRegionTemplate(template: ProviderTemplate, region: string
   const regionMap = PROVIDER_REGION_MAPS[template.name];
   const regionConfig = regionMap?.[region];
   if (!regionConfig) {
-    throw new Error(
+    throw new ClaudeMultiError(
+      ErrorCode.INVALID_INPUT,
       `Unknown region '${region}' for ${template.name}. Available: ${regionMap ? Object.keys(regionMap).join(", ") : "none"}`,
     );
   }

@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { TUNABLE_ENV_VARS } from "@/constants/env";
+import { writeJsonFileAtomicSync } from "@/util/json-file";
 import { getAuthEnvVar, getProviderTemplate } from "./catalog";
 import { detectProvider } from "./detect";
 import { LEGACY_ENV_DEFAULTS } from "./legacy-defaults";
@@ -150,7 +151,7 @@ export function syncProviderEnvToSettings(
 
   const after = JSON.stringify(existing, null, 2);
   if (after !== before && !options.dryRun) {
-    writeFileSync(settingsFile, after, "utf-8");
+    writeJsonFileAtomicSync(settingsFile, existing);
   }
 
   return { status: after !== before ? "synced" : "unchanged", providerName, region };

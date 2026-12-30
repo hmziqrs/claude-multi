@@ -81,7 +81,7 @@ function printResult(result: RepairResult): void {
   print(`  Sync mode: ${syncModeLabel(mode)}`);
 
   if (diagnosis.all.length === 0) {
-    print(chalk.gray("  No symlinks found (full-manual mode)"));
+    print(chalk.gray("  No symlinks found"));
   } else if (diagnosis.broken.length > 0) {
     printBroken(result);
   } else {

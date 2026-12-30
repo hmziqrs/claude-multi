@@ -1,5 +1,6 @@
 import { getSyncMode, syncModeLabel, type Instance } from "@/config";
 import { SyncMode, availableSyncModeConversions } from "@/constants";
+import { ClaudeMultiError, ErrorCode } from "@/errors";
 import { resyncLinks } from "@/ink/util/resync-links";
 import { SYNC_MODE_ICONS } from "@/ink/util/sync-mode-style";
 
@@ -31,7 +32,7 @@ export async function applySyncChoice(
     return current;
   }
   const target = Object.values(SyncMode).find((mode) => mode === value);
-  if (target === undefined) throw new Error(`Invalid sync mode: ${value}`);
+  if (target === undefined) throw new ClaudeMultiError(ErrorCode.INVALID_INPUT, `Invalid sync mode: ${value}`);
   await toggleSyncMode(instance.name, target);
   return target;
 }

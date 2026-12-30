@@ -1,5 +1,6 @@
 import { getSyncMode, syncModeLabel, type Instance } from "@/config";
 import { SyncMode, availableSyncModeConversions } from "@/constants";
+import { ClaudeMultiError, ErrorCode } from "@/errors";
 import type { TemplateMismatchStatus, WrapperMismatchStatus } from "@/ink/util/instance-diagnostics";
 
 export const ACTION_VALUES = {
@@ -61,7 +62,7 @@ export function buildActionOptions(instance: Instance, diagnostics: Diagnostics)
 
 async function convertSyncMode(rawMode: string, instance: Instance, operations: InstanceOperations): Promise<string> {
   const mode = Object.values(SyncMode).find((candidate) => candidate === rawMode);
-  if (mode === undefined) throw new Error(`Invalid sync mode: ${rawMode}`);
+  if (mode === undefined) throw new ClaudeMultiError(ErrorCode.INVALID_INPUT, `Invalid sync mode: ${rawMode}`);
   await operations.toggleSyncMode(instance.name, mode);
   return `Sync mode set to ${syncModeLabel(mode)} for '${instance.name}'`;
 }

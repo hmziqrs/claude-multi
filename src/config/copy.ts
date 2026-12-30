@@ -21,6 +21,7 @@ import { copySettingsFromDefault } from "./settings";
 
 const PER_INSTANCE_ENTRIES = new Set([
   "settings.json",
+  "settings.local.json",
   "config.json",
   ".config.json",
   ".claude.json",
