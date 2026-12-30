@@ -8,6 +8,7 @@ import { headImage } from "#src/lib/head-image";
 import { docsPath, docsSite, docsSlug } from "#src/lib/docs";
 import { crumbsJsonLd, siteJsonLd } from "#src/lib/json-ld";
 import { footerStatus } from "#src/lib/release";
+import { twinsFor } from "#src/lib/twins";
 
 export async function getStaticPaths() {
   const entries = await getCollection("docs");
@@ -40,7 +41,10 @@ const trail = slug
   meta={{
     title: `${page.title} | claude-multi`,
     robots: "",
-    image: headImage(Astro.url.pathname, page.title), structuredData: [...siteJsonLd(), crumbsJsonLd(trail)] }}
+    image: headImage(Astro.url.pathname, page.title),
+    twins: await twinsFor(docsPath(slug)),
+    structuredData: [...siteJsonLd(), crumbsJsonLd(trail)],
+  }}
   footer={{ status: footerStatus }}
 >
   <meta slot="head" name="seznam-wmt" content="e9Kf235nZIkJ3433Jw66gSduJ2aZ6vkj" />

@@ -1,12 +1,12 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import type { SiteEntry } from "@hmziqrs/brand-core/site-index";
-import { pageMarkdown, twinEntries } from "@hmziqrs/brand-core/twins";
+import { pageMarkdown } from "@hmziqrs/brand-core/twins";
 import { site } from "#brand/site.ts";
-import { contentEntries } from "#src/lib/site-index";
+import { siteTwins, twinSlug } from "#src/lib/twins";
 
 export const getStaticPaths = (async () =>
-  twinEntries(await contentEntries()).map(({ entry, md }) => ({
-    params: { slug: md.replace(/^\//, "").replace(/\.md$/, "") },
+  (await siteTwins()).map(({ entry, md }) => ({
+    params: { slug: twinSlug(md) },
     props: { entry },
   }))) satisfies GetStaticPaths;
 

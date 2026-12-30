@@ -1,6 +1,6 @@
 ---
 title: "GLM-5.4, Qwen4-Max, and highspeed provider templates in claude-multi"
-description: "claude-multi now ships GLM-5.4 and Qwen4-Max in the default templates, plus three new highspeed and ultraspeed templates for Kimi and Xiaomi MiMo with built-in cost warnings."
+description: "claude-multi now ships GLM-5.4 and Qwen4-Max by default, plus three highspeed and ultraspeed templates for Kimi and MiMo with cost warnings."
 date: 2026-12-02
 updated: 2026-12-02
 tags: [providers, models, glm, qwen, kimi, mimo, claude-code]

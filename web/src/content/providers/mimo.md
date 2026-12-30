@@ -1,6 +1,6 @@
 ---
 title: "Xiaomi MiMo V2.6 Provider for Claude Code"
-description: "Run Claude Code with MiMo-V2.6-Pro, V2.6-Pro-Ultraspeed, and V2.6-Flash via platform.xiaomimimo.com. 1M context, 128K output, multimodal input, pay-per-token or Token Plan."
+description: "Run Claude Code with MiMo-V2.6-Pro, Pro-Ultraspeed and V2.6-Flash. 1M context, 128K output, multimodal input, pay-per-token or Token Plan."
 provider: "mimo"
 tagline: "1M context, multimodal input, standard or ultraspeed tiers"
 setupCommand: "claude-multi add mimo"

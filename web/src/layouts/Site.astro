@@ -5,6 +5,7 @@ import type { Props as SiteHeadProps } from "#brand/blocks/site/site-head.astro"
 import { headImage } from "#src/lib/head-image";
 import { siteJsonLd } from "#src/lib/json-ld";
 import { footerStatus } from "#src/lib/release";
+import { twinsFor } from "#src/lib/twins";
 
 interface Props {
   head: SiteHeadProps;
@@ -13,10 +14,11 @@ interface Props {
 
 const { head, rhythm = "page" } = Astro.props;
 const extra = head.structuredData === undefined ? [] : [head.structuredData].flat();
+const twins = await twinsFor(Astro.url.pathname);
 ---
 
 <SiteLayout
-  head={{ robots: "", image: headImage(Astro.url.pathname, head.title ?? "claude-multi"), ...head, structuredData: [...siteJsonLd(), ...extra] }}
+  head={{ robots: "", image: headImage(Astro.url.pathname, head.title ?? "claude-multi"), twins, ...head, structuredData: [...siteJsonLd(), ...extra] }}
   rhythm={rhythm}
   footer={{ status: footerStatus }}
 >

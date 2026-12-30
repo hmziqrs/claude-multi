@@ -98,7 +98,8 @@ This is what the `deepseek` template writes into `settings.json` in 0.16.0, with
     "CLAUDE_CODE_ALWAYS_ENABLE_EFFORT": "1",
     "MAX_THINKING_TOKENS": "32000"
   },
-  "includeCoAuthoredBy": false
+  "includeCoAuthoredBy": false,
+  "alwaysThinkingEnabled": false
 }
 ```
 

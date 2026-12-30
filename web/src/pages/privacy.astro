@@ -11,7 +11,7 @@ const issues = `${GITHUB}/issues`;
 const doc: LegalDocumentProps["doc"] = {
   title: "Privacy Policy.",
   accent: "Policy.",
-  updated: "2026-05-20",
+  updated: "2026-12-30",
   close: { label: "Open an issue", href: issues, external: true },
   sections: [
     {
@@ -21,7 +21,7 @@ const doc: LegalDocumentProps["doc"] = {
         ["p", "This privacy policy covers **the claude-multi marketing website** hosted at `claude-multi.hmziq.xyz`."],
         [
           "p",
-          "It does not cover the claude-multi command-line tool itself. The CLI runs entirely on your machine, makes no outbound connections of its own, and collects no telemetry. Any data sent by the CLI is sent to the AI providers you configure (Anthropic, GLM, MiniMax, DeepSeek, etc.) and is governed by their privacy policies, not ours.",
+          "It does not cover the claude-multi command-line tool itself. The CLI runs entirely on your machine and collects no telemetry. Its only outbound connection of its own is an npm version check, which runs when you choose it in the menu or set `CLAUDE_MULTI_UPDATE_CHECK=true`. Any data sent by the CLI is sent to the AI providers you configure (Anthropic, GLM, MiniMax, DeepSeek, etc.) and is governed by their privacy policies, not ours.",
         ],
       ],
     },
@@ -85,12 +85,8 @@ const doc: LegalDocumentProps["doc"] = {
               "Page and session analytics. See [Firebase Privacy](https://firebase.google.com/support/privacy).",
             ],
             [
-              "Google Fonts",
-              "We load Inter and JetBrains Mono from Google's CDN. See the [Google Fonts privacy FAQ](https://developers.google.com/fonts/faq/privacy).",
-            ],
-            [
               "GitHub",
-              "External links to [github.com](https://github.com/hmziqrs/claude-multi) redirect there; GitHub's privacy practices apply once you leave this site.",
+              "One blog post loads its audio file from `raw.githubusercontent.com`, and links to [github.com](https://github.com/hmziqrs/claude-multi) leave this site. GitHub's privacy practices apply to both.",
             ],
           ],
         ],

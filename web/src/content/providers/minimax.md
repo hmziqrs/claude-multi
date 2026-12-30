@@ -1,6 +1,6 @@
 ---
 title: "MiniMax M4 Provider for Claude Code"
-description: "Run Claude Code with MiniMax-M4 or the 2-3x faster MiniMax-M4-Highspeed template, with M3.1-Flash in haiku and subagents. 1M context, always-on thinking, and flat per-token pricing."
+description: "Run Claude Code with MiniMax-M4 or the 2-3x faster M4-Highspeed, and M3.1-Flash for haiku and subagents. 1M context and flat per-token pricing."
 provider: "minimax"
 tagline: "M4 for main work, M3.1 Flash for background tasks"
 setupCommand: "claude-multi add minimax"

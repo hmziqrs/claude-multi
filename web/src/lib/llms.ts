@@ -54,6 +54,8 @@ const locations = `| Path | Purpose |
 
 const stack = `TypeScript (ESNext, strict, ESM) · Bun bundler · Commander.js CLI · Ink v8 TUI (React for terminals) · Unit, integration, and end-to-end tests · Cross-platform (macOS, Linux, Windows)`;
 
+const twinPages = `Docs, provider and blog pages also exist as Markdown and plain text: replace the trailing slash with \`.md\` or \`.txt\`, as in ${SITE_URL}/docs/usage.md.`;
+
 export function llmsIndex(): string {
   return llmsText({
     name: "claude-multi",
@@ -68,6 +70,7 @@ export function llmsIndex(): string {
       { title: "Key concepts", note: concepts },
       { title: "File locations", note: locations },
       { title: "Tech stack", note: stack },
+      { title: "Markdown and text pages", note: twinPages },
       {
         title: "Links",
         links: [
