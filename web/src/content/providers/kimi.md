@@ -1,6 +1,6 @@
 ---
 title: "Moonshot Kimi K3.1 Pro Provider for Claude Code"
-description: "Run Claude Code with Kimi K3.1 Pro or the 2-3x faster Kimi Highspeed template. 1M context, always-on thinking, pay-per-token pricing, and the K2 retirement timeline."
+description: "Run Claude Code with Kimi K3.1 Pro or the 2-3x faster Highspeed template. 1M context, always-on thinking, pay-per-token pricing and the K2 retirement timeline."
 provider: "kimi"
 tagline: "1M context, standard or 2-3x faster highspeed template"
 setupCommand: "claude-multi add kimi"
