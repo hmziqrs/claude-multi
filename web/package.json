@@ -22,9 +22,9 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
-    "@hmziqrs/brand-astro": "0.7.0",
-    "@hmziqrs/brand-core": "0.7.0",
-    "@hmziqrs/brand-textures": "0.7.0",
+    "@hmziqrs/brand-astro": "0.7.1",
+    "@hmziqrs/brand-core": "0.7.1",
+    "@hmziqrs/brand-textures": "0.7.1",
     "@lucide/astro": "^1.48.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "^0.2.1",
-    "@hmziqrs/brand-check": "0.7.0",
+    "@hmziqrs/brand-check": "0.7.1",
     "@inlang/paraglide-js": "3.5.1",
     "@resvg/resvg-js": "2.6.2",
     "pagefind": "^1.6.0",
