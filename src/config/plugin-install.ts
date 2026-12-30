@@ -7,7 +7,7 @@ import type { PluginCategory } from "@/constants";
 import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
 import { printError } from "@/output";
 import { getDefaultClaudeDir } from "./claude-dir";
-import { copyDirRecursive, ensureDir } from "./fs";
+import { copyDirRecursive, ensureDir, lstatSafe } from "./fs";
 import { isPluginsSymlinked } from "./inspect";
 import { isPluginRegistered, readInstalledPlugins, registerPlugin, unregisterPlugin } from "./plugin-registry";
 import { MARKETPLACE_REL, pluginCategoryDir } from "./plugin-scan";
@@ -60,7 +60,7 @@ async function copyMarketplaceMetadata(defaultDir: string, targetConfigDir: stri
   }
 }
 
-async function replacePluginFiles(source: string, target: string): Promise<void> {
+async function stagePluginFiles(source: string, target: string): Promise<string> {
   const staging = `${target}.installing`;
   rmSync(staging, { force: true, recursive: true });
   try {
@@ -69,8 +69,25 @@ async function replacePluginFiles(source: string, target: string): Promise<void>
     rmSync(staging, { force: true, recursive: true });
     throw err;
   }
-  rmSync(target, { force: true, recursive: true });
-  renameSync(staging, target);
+  return staging;
+}
+
+async function replacePluginFiles(source: string, target: string, register: () => Promise<void>): Promise<void> {
+  const staging = await stagePluginFiles(source, target);
+  const previous = `${target}.previous`;
+  rmSync(previous, { force: true, recursive: true });
+  const replacesInstall = lstatSafe(target) !== null;
+  if (replacesInstall) renameSync(target, previous);
+  try {
+    renameSync(staging, target);
+    await register();
+  } catch (err) {
+    rmSync(staging, { force: true, recursive: true });
+    rmSync(target, { force: true, recursive: true });
+    if (replacesInstall) restoreStagedPlugin(previous, target);
+    throw err;
+  }
+  rmSync(previous, { force: true, recursive: true });
 }
 
 export async function copySinglePlugin(
@@ -90,8 +107,7 @@ export async function copySinglePlugin(
   readInstalledPlugins(targetConfigDir);
   ensureDir(pluginCategoryDir(targetConfigDir, category));
   await copyMarketplaceMetadata(defaultDir, targetConfigDir);
-  await replacePluginFiles(sourcePlugin, targetPlugin);
-  await registerPlugin(targetConfigDir, pluginId);
+  await replacePluginFiles(sourcePlugin, targetPlugin, () => registerPlugin(targetConfigDir, pluginId));
 }
 
 function estimatePluginSize(pluginPath: string): number {

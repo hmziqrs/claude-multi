@@ -39,7 +39,7 @@ describe("handleAddInstance (component-level tests)", () => {
   });
 
   describe("createWrapper", () => {
-    it("should create binary wrapper at specified path", async () => {
+    it("should create binary wrapper at specified path", () => {
       const binDir = join(helper.createTempDir(), "bin");
       const claudePath = join(helper.createTempDir(), "claude");
       const binaryPath = join(binDir, "claude-test");
@@ -47,7 +47,7 @@ describe("handleAddInstance (component-level tests)", () => {
       writeFileSync(claudePath, "");
       process.env.CLAUDE_MULTI_CLAUDE_PATH = claudePath;
       try {
-        await createWrapper({
+        createWrapper({
           name: "test",
           configDir: defined(helper.getInstanceConfigDir()),
           binaryPath,

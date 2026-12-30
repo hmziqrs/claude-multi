@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `opencode-go` template uses `minimax-m4` for sonnet. Run `claude-multi doctor fix` to update an existing instance.
 - `claude-multi mcp copy` takes `<source> <target>`.
+- Subcommands start faster, because the terminal UI is a separate file that loads only when it opens.
 
 ### Fixed
 
@@ -52,6 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `add` names the file when a `settings.json` it has to read is corrupt.
 - In the terminal UI, a failed add keeps its error on screen, and you can retry with the same name.
 - Removing the last instance in the terminal UI shows the success message.
+- A plugin reinstall that fails while it is being registered puts the previous copy back.
+- claude-multi recognises an npm or pnpm install when it runs on Bun. Updating from the terminal UI uses the package manager that installed it, and on Windows new wrappers go to that package manager's directory.
+- Wrapper scripts are replaced atomically, so an interrupted write cannot leave a broken command.
+- The PATH hint after `claude-multi add` names the directory of the wrapper, and no longer prints shell commands on Windows.
+- A `claude --version` that hangs no longer blocks claude-multi for more than 10 seconds.
 - A corrupt `installed_plugins.json` now stops a plugin install or removal with an error that names the file. It was previously overwritten.
 
 ## [0.16.0] - 2026-12-11

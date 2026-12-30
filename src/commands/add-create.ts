@@ -1,4 +1,5 @@
 import chalk from "chalk";
+import { homedir } from "node:os";
 import { delimiter, dirname } from "node:path";
 import type { CopySelection } from "@/commands/add-copy";
 import type { ProviderSelection } from "@/commands/add-provider";
@@ -68,7 +69,7 @@ async function applyProvider(configDir: string, { template, apiKey }: ProviderSe
 }
 
 async function populateInstance(instance: Instance, { copy, syncMode, provider }: InstanceContents): Promise<void> {
-  await createWrapper(instance);
+  createWrapper(instance);
   await initializeInstanceState(instance.configDir);
   await copyFromDefault(instance.configDir, copy, syncMode);
   if (provider) await applyProvider(instance.configDir, provider);
@@ -85,6 +86,18 @@ export async function createInstance(instance: Instance, contents: InstanceConte
   }
 }
 
+function printPathHint(binDir: string): void {
+  if (process.platform === "win32") {
+    print(chalk.gray("Add that directory to your user PATH and open a new terminal."));
+    return;
+  }
+  const home = homedir();
+  const shellDir = binDir.startsWith(`${home}/`) ? `$HOME${binDir.slice(home.length)}` : binDir;
+  print(chalk.gray(`Add to PATH by running:`));
+  print(chalk.cyan(`  echo 'export PATH="${shellDir}:$PATH"' >> ~/.zshrc`));
+  print(chalk.cyan(`  source ~/.zshrc`));
+}
+
 function printRunHint({ name, binaryPath }: Instance): void {
   const binDir = dirname(binaryPath);
   if ((process.env.PATH ?? "").split(delimiter).includes(binDir)) {
@@ -92,9 +105,7 @@ function printRunHint({ name, binaryPath }: Instance): void {
     return;
   }
   print(chalk.yellow(`⚠ Warning: ${binDir} is not in your PATH`));
-  print(chalk.gray(`Add to PATH by running:`));
-  print(chalk.cyan(`  echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`));
-  print(chalk.cyan(`  source ~/.zshrc`));
+  printPathHint(binDir);
   print();
   print(chalk.gray(`Or run directly: ${binaryPath} --help`));
 }

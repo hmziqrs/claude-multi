@@ -77,7 +77,7 @@ export function useConfig() {
 
   const regenerateWrapper = useCallback(
     async (instance: Instance) => {
-      await createWrapper({
+      createWrapper({
         name: instance.name,
         configDir: instance.configDir,
         binaryPath: instance.binaryPath,

@@ -316,9 +316,13 @@ describe("Health Check", () => {
         const inst = makeInstance();
         mkdirSync(join(testDir, "bin"), { recursive: true });
         writeShellWrapper(inst.binaryPath, "/usr/local/bin/claude");
-        chmodSync(inst.binaryPath, 0o444);
+        chmodSync(join(testDir, "bin"), 0o500);
 
-        expect(fixWrapperVersions([inst])).toEqual({ fixed: [], failed: ["test-inst"] });
+        try {
+          expect(fixWrapperVersions([inst])).toEqual({ fixed: [], failed: ["test-inst"] });
+        } finally {
+          chmodSync(join(testDir, "bin"), 0o700);
+        }
       },
     );
 

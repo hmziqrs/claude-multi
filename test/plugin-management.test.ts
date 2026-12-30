@@ -1,5 +1,15 @@
 import { describe, test, expect, beforeAll, afterAll, beforeEach, afterEach } from "bun:test";
-import { mkdtempSync, rmSync, existsSync, mkdirSync, writeFileSync, readFileSync, symlinkSync } from "node:fs";
+import {
+  chmodSync,
+  mkdtempSync,
+  rmSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  writeFileSync,
+  readFileSync,
+  symlinkSync,
+} from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -422,6 +432,23 @@ describe("Plugin install safety", () => {
     expect(registered("kept")).toHaveLength(1);
     expect(listDefaultPlugins().map((p) => p.id)).toEqual(["kept"]);
     expect(scanPluginsFromDir(instanceDir).map((p) => p.id)).toEqual(["kept"]);
+  });
+
+  test.skipIf(process.platform === "win32")("a failed registration restores the previous copy", async () => {
+    addPlugin("kept");
+    await copySinglePlugin(instanceDir, "kept", "external");
+    writeFileSync(join(installedDir("kept"), "local.txt"), "mine");
+    const pluginsDir = join(instanceDir, "plugins");
+    chmodSync(pluginsDir, 0o500);
+
+    try {
+      await expect(copySinglePlugin(instanceDir, "kept", "external")).rejects.toThrow();
+    } finally {
+      chmodSync(pluginsDir, 0o700);
+    }
+
+    expect(readFileSync(join(installedDir("kept"), "local.txt"), "utf-8")).toBe("mine");
+    expect(readdirSync(join(installedDir("kept"), ".."))).toEqual(["kept"]);
   });
 
   test("reinstalling replaces the entry for the same scope", async () => {

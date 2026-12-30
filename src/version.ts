@@ -73,12 +73,15 @@ export function upgradeClaudeMulti(): void {
   }
 }
 
+const VERSION_CHECK_TIMEOUT_MS = 10_000;
+
 function runClaude(claudePath: string, args: string[], stdio: "pipe" | "inherit"): SpawnSyncReturns<string> {
+  const timeout = stdio === "pipe" ? VERSION_CHECK_TIMEOUT_MS : undefined;
   if (process.platform === "win32") {
     // why: Windows cannot spawn .cmd shims directly without a shell.
-    return spawnSync(`"${claudePath}"`, args, { shell: true, stdio, encoding: "utf-8" });
+    return spawnSync(`"${claudePath}"`, args, { shell: true, stdio, timeout, encoding: "utf-8" });
   }
-  return spawnSync(claudePath, args, { stdio, encoding: "utf-8" });
+  return spawnSync(claudePath, args, { stdio, timeout, encoding: "utf-8" });
 }
 
 export function parseClaudeVersion(output: string): string | null {

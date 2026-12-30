@@ -1,10 +1,11 @@
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Instance } from "@/config";
+import { toMessage } from "@/errors";
 import { printError } from "@/output";
 import { writeJsonFileAtomicSync } from "@/util/json-file";
 import { getClaudeMultiVersion } from "@/version";
-import { buildWrapperScript, isWrapperScript, tryGetClaudePath } from "@/wrapper";
+import { buildWrapperScript, isWrapperScript, tryGetClaudePath, writeWrapperScript } from "@/wrapper";
 import { syncInstanceEnv } from "./provider-env";
 import { LEGACY_INSTANCE_VERSION } from "./versions";
 
@@ -40,12 +41,7 @@ function instanceMigration(
 function rewriteIfStale(binaryPath: string, expected: string): void {
   const current = readFileSync(binaryPath, "utf-8");
   if (current === expected || !isWrapperScript(current)) return;
-  if (process.platform === "win32" || binaryPath.endsWith(".cmd")) {
-    writeFileSync(binaryPath, expected);
-    return;
-  }
-  writeFileSync(binaryPath, expected, { mode: 0o755 });
-  chmodSync(binaryPath, 0o755);
+  writeWrapperScript(binaryPath, expected);
 }
 
 function regenerateWrapper(instance: Instance): void {
@@ -62,7 +58,9 @@ function regenerateWrapper(instance: Instance): void {
   const expected = buildWrapperScript(instance, claudePath);
   try {
     rewriteIfStale(instance.binaryPath, expected);
-  } catch {}
+  } catch (err: unknown) {
+    printError(`[migration] Could not rewrite ${instance.binaryPath}: ${toMessage(err)}`);
+  }
 }
 
 function updateClaudeJson(configDir: string): void {
@@ -75,7 +73,9 @@ function updateClaudeJson(configDir: string): void {
 
     raw.migrationVersion = CLAUDE_STATE_MIGRATION_VERSION;
     writeJsonFileAtomicSync(stateFile, raw);
-  } catch {}
+  } catch (err: unknown) {
+    printError(`[migration] Could not update ${stateFile}: ${toMessage(err)}`);
+  }
 }
 
 function refreshProviderEnv(instance: Instance): void {

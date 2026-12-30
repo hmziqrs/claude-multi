@@ -3,7 +3,6 @@ import {
   buildWrapperScript,
   extractClaudePathFromWrapper,
   generateWrapperScript,
-  generateWindowsWrapperScript,
   getDefaultBinaryPath,
   getClaudePath,
   tryGetClaudePath,
@@ -91,7 +90,7 @@ describe("Wrapper Script Generation", () => {
       process.env.CLAUDE_MULTI_CLAUDE_PATH = fakeClaude;
 
       try {
-        const script = generateWindowsWrapperScript({
+        const script = generateWrapperScript({
           name: "test",
           configDir: "C:\\Users\\user\\.claude-test",
           binaryPath: "C:\\Users\\user\\AppData\\npm\\claude-test.cmd",

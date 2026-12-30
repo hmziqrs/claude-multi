@@ -1,10 +1,12 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { resolve, dirname } from "node:path";
 import { execSync } from "node:child_process";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
+import { writeFileAtomicSync } from "@/util/atomic-file";
 import { detectPackageManager } from "@/util/runtime";
+
+const EXECUTABLE = 0o755;
 
 interface WrapperOptions {
   name: string;
@@ -110,11 +112,6 @@ exec ${quotePosixShell(claudePath)} "$@"
 `;
 }
 
-export function generateWindowsWrapperScript(options: WrapperOptions): string {
-  const claudePath = getClaudePath();
-  return buildWindowsWrapperScript(options, claudePath);
-}
-
 const WRAPPER_FIRST_LINE = /^(?:#!\/bin\/sh|#!\/usr\/bin\/env (?:node|bun)|@echo off)\r?\n/;
 const WRAPPER_CONFIG_LINE =
   /^(?:export CLAUDE_CONFIG_DIR=|process\.env\.CLAUDE_CONFIG_DIR = |set "CLAUDE_CONFIG_DIR=)/m;
@@ -149,7 +146,12 @@ function isWrapper(path: string): boolean {
   }
 }
 
-export async function createWrapper(options: WrapperOptions): Promise<void> {
+export function writeWrapperScript(binaryPath: string, script: string): void {
+  writeFileAtomicSync(binaryPath, script, { newFileMode: EXECUTABLE });
+  if (process.platform !== "win32" && !binaryPath.endsWith(".cmd")) chmodSync(binaryPath, EXECUTABLE);
+}
+
+export function createWrapper(options: WrapperOptions): void {
   const { binaryPath, configDir } = options;
   if (existsSync(binaryPath) && !isWrapper(binaryPath)) {
     throw new ClaudeMultiError(
@@ -167,14 +169,7 @@ export async function createWrapper(options: WrapperOptions): Promise<void> {
     mkdirSync(configDir, { recursive: true });
   }
 
-  if (process.platform === "win32") {
-    const script = generateWindowsWrapperScript(options);
-    await writeFile(binaryPath, script);
-  } else {
-    const script = generateWrapperScript(options);
-    await writeFile(binaryPath, script, { mode: 0o755 });
-    chmodSync(binaryPath, 0o755);
-  }
+  writeWrapperScript(binaryPath, generateWrapperScript(options));
 }
 
 export function removeWrapper(binaryPath: string): void {

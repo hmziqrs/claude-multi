@@ -86,7 +86,7 @@ export async function createFromWizard(
   try {
     await addInstance(instance);
     addedToConfig = true;
-    await createWrapper(instance);
+    createWrapper(instance);
     createdWrapper = true;
     await initializeInstanceState(instance.configDir);
     await copyDefaults(instance.configDir, choice, state.selectedPluginIds);

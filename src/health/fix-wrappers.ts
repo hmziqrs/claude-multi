@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { Instance } from "@/config";
-import { buildWrapperScript, extractClaudePathFromWrapper, tryGetClaudePath } from "@/wrapper";
+import { buildWrapperScript, extractClaudePathFromWrapper, tryGetClaudePath, writeWrapperScript } from "@/wrapper";
 
 interface WrapperRepairs {
   fixed: string[];
@@ -16,13 +16,7 @@ function repointWrapper(inst: Instance, claudePath: string): "fixed" | "failed" 
     if (!currentBin || currentBin === claudePath) return "unchanged";
 
     const newContent = buildWrapperScript(inst, claudePath);
-    if (content !== newContent) {
-      if (process.platform === "win32" || inst.binaryPath.endsWith(".cmd")) {
-        writeFileSync(inst.binaryPath, newContent);
-      } else {
-        writeFileSync(inst.binaryPath, newContent, { mode: 0o755 });
-      }
-    }
+    if (content !== newContent) writeWrapperScript(inst.binaryPath, newContent);
     return "fixed";
   } catch {
     return "failed";
