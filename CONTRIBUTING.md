@@ -23,17 +23,17 @@ bun install
 
 ## Commands
 
-| Command             | What it does                          |
-| ------------------- | ------------------------------------- |
-| `bun run dev`       | Run the CLI from source               |
-| `bun run dev:web`   | Run the site on port 4420             |
-| `bun run test`      | Run all tests                         |
-| `bun run lint`      | Lint with the limits in `bunfig.toml` |
-| `bun run fmt`       | Format                                |
-| `bun run typecheck` | Type-check the CLI and the site       |
-| `bun run build`     | Bundle the CLI to `build/cli.js`      |
-| `bun run build:web` | Build the site to `web/dist`          |
-| `bun run check`     | Run every check CI runs               |
+| Command             | What it does                                             |
+| ------------------- | -------------------------------------------------------- |
+| `bun run dev`       | Run the CLI from source                                  |
+| `bun run dev:web`   | Run the site on port 4420                                |
+| `bun run test`      | Run all tests                                            |
+| `bun run lint`      | Lint with the limits in `bunfig.toml`                    |
+| `bun run fmt`       | Format                                                   |
+| `bun run typecheck` | Type-check the CLI and the site                          |
+| `bun run build`     | Bundle the CLI to `build/`                               |
+| `bun run build:web` | Build the site to `web/dist`                             |
+| `bun run check`     | Run the format, lint, type, test, build and brand checks |
 
 Tests work in temporary directories, so they do not touch your own instances.
 

@@ -8,7 +8,7 @@
   },
   "files": [
     "bin/",
-    "build/cli.js",
+    "build/",
     "CHANGELOG.md"
   ],
   "keywords": [
@@ -41,7 +41,7 @@
     "web"
   ],
   "scripts": {
-    "build": "bun build src/cli.ts --outdir build --target node --format esm",
+    "build": "rm -rf build && bun build src/cli.ts --outdir build --target node --format esm --splitting",
     "dev": "bun run src/cli.ts",
     "dev:web": "bun run --filter claude-multi-web dev",
     "build:web": "bun run --filter claude-multi-web build",
