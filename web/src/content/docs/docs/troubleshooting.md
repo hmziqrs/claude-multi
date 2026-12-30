@@ -16,7 +16,7 @@ The wrapper directory depends on the platform and, on Windows, the package manag
 | Windows with pnpm | `%LOCALAPPDATA%\pnpm`    |
 | Windows with Bun  | `%USERPROFILE%\.bun\bin` |
 
-With pnpm, `PNPM_HOME` takes precedence when it is set. A custom `--binary` path overrides these defaults.
+On Windows with pnpm, `PNPM_HOME` takes precedence when it is set. A custom `--binary` path overrides these defaults.
 
 Add the directory printed by `claude-multi list` to your `PATH`. For a quick test in the current shell:
 
