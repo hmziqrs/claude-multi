@@ -9,13 +9,16 @@ export interface McpServer {
   headers?: Record<string, string>;
 }
 
-export interface McpConfiguration {
-  mcpServers: Record<string, McpServer>;
+export type McpServers = Record<string, McpServer>;
+
+export interface McpLookup {
+  servers: McpServers;
+  unloadedFile: string | null;
+  stateFile: string;
 }
 
 export interface ClaudeSettings {
   enabledPlugins?: Record<string, boolean>;
-  mcpServers?: Record<string, McpServer>;
 }
 
 export interface Instance {

@@ -1,5 +1,5 @@
 import chalk from "chalk";
-import { nameOrPrompt } from "@/commands/mcp-select";
+import { nameOrPrompt, printUnloadedNotice } from "@/commands/mcp-select";
 import { findMcpProblem, listInstances, listMcpServers, type McpServer } from "@/config";
 import { print } from "@/output";
 
@@ -26,12 +26,13 @@ export async function verifyServers(instanceName: string): Promise<void> {
 
   print(chalk.bold(`\n🔍 Verifying MCP configuration in '${name}'\n`));
 
-  const servers = await listMcpServers(name);
-  if (!servers) {
+  const lookup = await listMcpServers(name);
+  if (!lookup || Object.keys(lookup.servers).length === 0) {
     print(chalk.yellow("⚠ No MCP configuration found"));
     return;
   }
 
-  print(chalk.green(`✓ Found ${Object.keys(servers).length} MCP server(s)`));
-  for (const [serverName, server] of Object.entries(servers)) printVerdict(serverName, server);
+  print(chalk.green(`✓ Found ${Object.keys(lookup.servers).length} MCP server(s)`));
+  for (const [serverName, server] of Object.entries(lookup.servers)) printVerdict(serverName, server);
+  printUnloadedNotice(lookup);
 }

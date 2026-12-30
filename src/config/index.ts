@@ -40,4 +40,4 @@ export { clearTestConfigDir, setTestConfigDir } from "./location";
 export { loadConfig, retryFailedMigration, saveConfigAtomic } from "./store";
 export { halfSyncPluginsAndSkills, syncPluginsAndSkills, unsyncPluginsAndSkills } from "./sync";
 export { getSyncMode, syncModeLabel } from "./sync-mode";
-export type { Config, Instance, McpServer, MigrationMeta, PluginInfo } from "./types";
+export type { Config, Instance, McpLookup, McpServer, MigrationMeta, PluginInfo } from "./types";

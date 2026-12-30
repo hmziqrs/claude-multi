@@ -115,7 +115,16 @@ export function generateWindowsWrapperScript(options: WrapperOptions): string {
   return buildWindowsWrapperScript(options, claudePath);
 }
 
+const WRAPPER_FIRST_LINE = /^(?:#!\/bin\/sh|#!\/usr\/bin\/env (?:node|bun)|@echo off)\r?\n/;
+const WRAPPER_CONFIG_LINE =
+  /^(?:export CLAUDE_CONFIG_DIR=|process\.env\.CLAUDE_CONFIG_DIR = |set "CLAUDE_CONFIG_DIR=)/m;
+
+export function isWrapperScript(content: string): boolean {
+  return WRAPPER_FIRST_LINE.test(content) && WRAPPER_CONFIG_LINE.test(content);
+}
+
 export function extractClaudePathFromWrapper(content: string): string | null {
+  if (!isWrapperScript(content)) return null;
   const singleQuotedMatch = content.match(/exec\s+'((?:[^']|'\\'')*)'/);
   if (singleQuotedMatch?.[1] !== undefined) {
     return singleQuotedMatch[1].replace(/'\\''/g, "'");
@@ -134,7 +143,7 @@ export function extractClaudePathFromWrapper(content: string): string | null {
 
 function isWrapper(path: string): boolean {
   try {
-    return readFileSync(path, "utf-8").includes("CLAUDE_CONFIG_DIR");
+    return isWrapperScript(readFileSync(path, "utf-8"));
   } catch {
     return false;
   }

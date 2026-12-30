@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
@@ -37,7 +37,7 @@ export async function initializeInstanceState(configDir: string): Promise<void> 
     migrationVersion: 13,
   };
 
-  await writeFile(stateFile, JSON.stringify(onboardedState, null, 2), "utf-8");
+  await writeJsonFileAtomic(stateFile, onboardedState);
 }
 
 export async function mergeProviderEnv(configDir: string, template: ProviderTemplate, apiKey: string): Promise<void> {

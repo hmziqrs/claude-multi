@@ -365,7 +365,7 @@ describe("copySettingsFromDefault", () => {
         plugin1: true,
         plugin2: false,
       });
-      expect(settings?.mcpServers).toBeUndefined();
+      expect(settings).not.toHaveProperty("mcpServers");
       expect(settings).not.toHaveProperty("env");
     });
   });
@@ -526,10 +526,13 @@ describe("copyAllFromDefault", () => {
     });
 
     it("should not copy conversation transcripts", async () => {
-      await helper.createDirectory(`${defaultClaudeDir}/projects/app`);
-      await helper.createFile(`${defaultClaudeDir}/projects/app/session.jsonl`, "transcript");
+      const privateDirs = ["projects", "sessions", "paste-cache"];
+      for (const dir of privateDirs) {
+        await helper.createDirectory(`${defaultClaudeDir}/${dir}`);
+        await helper.createFile(`${defaultClaudeDir}/${dir}/session.jsonl`, "transcript");
+      }
       await copyAllFromDefault(instanceConfigDir, true);
-      helper.assertNotExists(`${instanceConfigDir}/projects`);
+      for (const dir of privateDirs) helper.assertNotExists(`${instanceConfigDir}/${dir}`);
     });
 
     it("should not copy history.jsonl", async () => {

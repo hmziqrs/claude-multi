@@ -1,51 +1,74 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ClaudeMultiError, ErrorCode } from "@/errors";
+import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
+import { writeJsonFileAtomic } from "@/util/json-file";
 import { getDefaultClaudeDir } from "./claude-dir";
 import { copyDirRecursive, ensureDir } from "./fs";
+import { initializeInstanceState } from "./instance-setup";
 import { getInstance } from "./instances";
 import { getMcpServersFromPlugins } from "./plugin-scan";
-import { readClaudeSettings, readSettingsForUpdate, writeClaudeSettings } from "./settings";
-import type { McpConfiguration, McpServer } from "./types";
+import type { McpLookup, McpServer, McpServers } from "./types";
 
-const STANDALONE_MCP_FILES = ["mcp.json", "mcp-servers.json", "claude-mcp.json"];
+const LEGACY_MCP_FILES = ["settings.json", "mcp.json", "mcp-servers.json", "claude-mcp.json"];
 
-async function readMcpConfigFile(path: string): Promise<McpConfiguration | null> {
-  if (!existsSync(path)) return null;
-  try {
-    const parsed = JSON.parse(await readFile(path, "utf-8")) as Partial<McpConfiguration>;
-    if (parsed.mcpServers && typeof parsed.mcpServers === "object") return parsed as McpConfiguration;
-  } catch {}
-  return null;
+function instanceStateFile(configDir: string): string {
+  return join(configDir, ".claude.json");
 }
 
-async function detectMcpConfigurations(configDir: string): Promise<McpConfiguration | null> {
-  const fromSettings = await readMcpConfigFile(join(configDir, "settings.json"));
-  if (fromSettings) return { mcpServers: fromSettings.mcpServers };
+function defaultStateFile(): string {
+  return `${getDefaultClaudeDir()}.json`;
+}
 
-  for (const mcpFile of STANDALONE_MCP_FILES) {
-    const config = await readMcpConfigFile(join(configDir, mcpFile));
-    if (config) return config;
+async function readServersFrom(path: string): Promise<McpServers | null> {
+  if (!existsSync(path)) return null;
+  try {
+    const { mcpServers } = JSON.parse(await readFile(path, "utf-8")) as { mcpServers?: McpServers };
+    return mcpServers && typeof mcpServers === "object" ? mcpServers : null;
+  } catch {
+    return null;
+  }
+}
+
+async function findMcpServers(configDir: string, stateFile: string): Promise<McpLookup | null> {
+  const loaded = await readServersFrom(stateFile);
+  if (loaded) return { servers: loaded, unloadedFile: null, stateFile };
+
+  for (const name of LEGACY_MCP_FILES) {
+    const unloadedFile = join(configDir, name);
+    const servers = await readServersFrom(unloadedFile);
+    if (servers) return { servers, unloadedFile, stateFile };
   }
   return null;
 }
 
-async function mergeIntoSettings(configDir: string, mcpConfig: McpConfiguration): Promise<boolean> {
-  if (!existsSync(join(configDir, "settings.json"))) return false;
-  const settings = await readSettingsForUpdate(configDir);
-  settings.mcpServers = mcpConfig.mcpServers;
-  await writeClaudeSettings(configDir, settings);
-  return true;
+function findInstanceServers(configDir: string): Promise<McpLookup | null> {
+  return findMcpServers(configDir, instanceStateFile(configDir));
 }
 
-async function writeMcpConfiguration(targetConfigDir: string, mcpConfig: McpConfiguration): Promise<void> {
-  if (await mergeIntoSettings(targetConfigDir, mcpConfig)) return;
-  await writeFile(join(targetConfigDir, "mcp.json"), JSON.stringify(mcpConfig, null, 2), "utf-8");
+async function findDefaultServers(): Promise<McpServers | null> {
+  const lookup = await findMcpServers(getDefaultClaudeDir(), defaultStateFile());
+  return lookup && Object.keys(lookup.servers).length > 0 ? lookup.servers : null;
+}
+
+async function readStateForUpdate(stateFile: string): Promise<Record<string, unknown>> {
+  try {
+    return JSON.parse(await readFile(stateFile, "utf-8")) as Record<string, unknown>;
+  } catch (err: unknown) {
+    throw new ClaudeMultiError(ErrorCode.CONFIG_CORRUPTED, `${stateFile} is corrupted: ${toMessage(err)}`, {
+      cause: err,
+    });
+  }
+}
+
+async function writeMcpServers(configDir: string, mcpServers: McpServers): Promise<void> {
+  await initializeInstanceState(configDir);
+  const stateFile = instanceStateFile(configDir);
+  await writeJsonFileAtomic(stateFile, { ...(await readStateForUpdate(stateFile)), mcpServers });
 }
 
 export async function hasDefaultMcpConfig(): Promise<boolean> {
-  return (await detectMcpConfigurations(getDefaultClaudeDir())) !== null;
+  return (await findDefaultServers()) !== null;
 }
 
 export async function copyMcpServersFromDefault(targetConfigDir: string): Promise<boolean> {
@@ -58,12 +81,11 @@ export async function copyMcpServersFromDefault(targetConfigDir: string): Promis
     await copyDirRecursive(defaultPluginsDir, pluginsDir);
   }
 
-  const mcpConfig = await detectMcpConfigurations(defaultDir);
-  if (!mcpConfig) return false;
+  const defaults = await findDefaultServers();
+  if (!defaults) return false;
 
-  const existing = await detectMcpConfigurations(targetConfigDir);
-  const merged = existing ? { mcpServers: { ...mcpConfig.mcpServers, ...existing.mcpServers } } : mcpConfig;
-  await writeMcpConfiguration(targetConfigDir, merged);
+  const existing = await findInstanceServers(targetConfigDir);
+  await writeMcpServers(targetConfigDir, { ...defaults, ...existing?.servers });
   return true;
 }
 
@@ -83,48 +105,44 @@ export async function copyMcpServersBetweenInstances(
     throw new ClaudeMultiError(ErrorCode.INSTANCE_NOT_FOUND, `Target instance '${targetInstanceName}' not found`);
   }
 
-  const sourceMcpConfig = await detectMcpConfigurations(sourceInstance.configDir);
-  if (!sourceMcpConfig) {
+  const source = await findInstanceServers(sourceInstance.configDir);
+  if (!source) {
     throw new ClaudeMultiError(
       ErrorCode.MCP_NOT_FOUND,
       `No MCP configurations found in instance '${sourceInstanceName}'`,
     );
   }
 
-  await writeMcpConfiguration(targetInstance.configDir, sourceMcpConfig);
+  await writeMcpServers(targetInstance.configDir, source.servers);
 }
 
-export async function listMcpServers(instanceName: string): Promise<Record<string, McpServer> | null> {
+export async function listMcpServers(instanceName: string): Promise<McpLookup | null> {
   const instance = await getInstance(instanceName);
   if (!instance) {
     throw new ClaudeMultiError(ErrorCode.INSTANCE_NOT_FOUND, `Instance '${instanceName}' not found`);
   }
 
-  const mcpConfig = await detectMcpConfigurations(instance.configDir);
-  return mcpConfig?.mcpServers ?? null;
+  return findInstanceServers(instance.configDir);
 }
 
 export async function getInstanceMcpServers(configDir: string): Promise<{
-  fromPlugins: Record<string, McpServer>;
-  fromSettings: Record<string, McpServer>;
-  all: Record<string, McpServer>;
+  fromPlugins: McpServers;
+  fromUser: McpServers;
+  all: McpServers;
 }> {
   const fromPlugins = getMcpServersFromPlugins(configDir);
-  const settings = await readClaudeSettings(configDir);
-  const fromSettings = settings?.mcpServers ?? {};
-  return { fromPlugins, fromSettings, all: { ...fromSettings, ...fromPlugins } };
+  const fromUser = (await findInstanceServers(configDir))?.servers ?? {};
+  return { fromPlugins, fromUser, all: { ...fromUser, ...fromPlugins } };
 }
 
 export async function setCustomMcpServer(configDir: string, name: string, config: McpServer): Promise<void> {
-  const settings = await readSettingsForUpdate(configDir);
-  settings.mcpServers ??= {};
-  settings.mcpServers[name] = config;
-  await writeClaudeSettings(configDir, settings);
+  const current = await findInstanceServers(configDir);
+  await writeMcpServers(configDir, { ...current?.servers, [name]: config });
 }
 
 export async function removeCustomMcpServer(configDir: string, name: string): Promise<void> {
-  const settings = await readClaudeSettings(configDir);
-  if (!settings?.mcpServers || !(name in settings.mcpServers)) return;
-  delete settings.mcpServers[name];
-  await writeClaudeSettings(configDir, settings);
+  const current = await findInstanceServers(configDir);
+  if (!current || !(name in current.servers)) return;
+  const remaining = Object.entries(current.servers).filter(([server]) => server !== name);
+  await writeMcpServers(configDir, Object.fromEntries(remaining));
 }

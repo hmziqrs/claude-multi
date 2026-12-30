@@ -30,7 +30,7 @@ function binaryMissingIssue(inst: Instance): IssueDraft | null {
     message: `Wrapper script missing: ${inst.binaryPath}`,
     detail: inst.binaryPath,
     instanceName: inst.name,
-    resolutionHint: "Re-create the instance or run 'claude-multi doctor fix'",
+    resolutionHint: "Remove the instance and add it again. The config directory is kept",
   };
 }
 

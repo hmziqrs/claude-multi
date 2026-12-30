@@ -386,7 +386,9 @@ describe("Migration", () => {
         const instDir = join(testDir, ".claude-global");
         mkdirSync(instDir, { recursive: true });
         const binaryPath = join(testDir, "bin", "global");
-        writeFileSync(binaryPath, '#!/bin/sh\nexec /old/claude "$@"\n', { mode: 0o755 });
+        writeFileSync(binaryPath, '#!/bin/sh\nexport CLAUDE_CONFIG_DIR="/old"\nexec "/old/claude" "$@"\n', {
+          mode: 0o755,
+        });
 
         const config = makeConfig({
           instanceMigrationVersion: "0.1.0",
@@ -405,6 +407,31 @@ describe("Migration", () => {
 
         const content = readFileSync(binaryPath, "utf-8");
         expect(content).toContain(`exec '${claudePath}'`);
+      });
+
+      test("keeps a file at the binary path that is not a wrapper", async () => {
+        const { runInstanceMigrations } = await import("@/migration");
+        const binaryPath = join(testDir, "bin", "real-program");
+        mkdirSync(join(testDir, ".claude-multi"), { recursive: true });
+        mkdirSync(join(testDir, "bin"), { recursive: true });
+        const program = "\u007fELF binary reading CLAUDE_CONFIG_DIR\n";
+        writeFileSync(binaryPath, program);
+
+        await runInstanceMigrations(
+          makeConfig({
+            instanceMigrationVersion: "0.1.0",
+            instances: [
+              {
+                name: "real-program",
+                configDir: join(testDir, ".claude-real-program"),
+                binaryPath,
+                createdAt: new Date().toISOString(),
+                createdWithVersion: "0.5.0",
+              },
+            ],
+          }),
+        );
+        expect(readFileSync(binaryPath, "utf-8")).toBe(program);
       });
 
       test("does not regenerate wrapper when content is identical", async () => {

@@ -48,7 +48,7 @@ async function readInfo(configDir: string): Promise<InfoData> {
       pluginCount: plugins.length,
       enabledCount: plugins.filter((p) => p.enabled).length,
       mcpPluginCount: Object.keys(mcp.fromPlugins).length,
-      mcpCustomCount: Object.keys(mcp.fromSettings).length,
+      mcpCustomCount: Object.keys(mcp.fromUser).length,
       mcpCount: Object.keys(mcp.all).length,
     };
   } catch {

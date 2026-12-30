@@ -35,12 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `add --copy-all` no longer copies conversation transcripts and session files.
 - `add --copy-all` and `--copy-settings` no longer overwrite files left in the instance directory. A file that differs is renamed to `<file>.backup-<timestamp>` first.
 - `claude-multi add --config` refuses `~/.claude`, its parent directories, and anything inside it.
-- `claude-multi add` refuses a binary path that holds something other than a wrapper, and a config directory or binary path that another instance uses. `remove` deletes the binary path only when it is a wrapper.
+- `claude-multi add` refuses a binary path that holds something other than a wrapper, and a config directory or binary path that another instance uses. `remove`, `doctor fix`, and migrations change a file at the binary path only when it is a wrapper.
 - `claude-multi add --copy-mcp` links plugins and skills in auto and half-manual mode, and works together with `--copy-all`.
 - New `settings.json` files are readable only by their owner, because they can hold an API key.
 - `claude-multi mcp verify` reports a server with an unknown type, or with no command or URL.
 - `claude-multi fix-symlinks` checks the links again after a repair and prints the reason when a repair fails.
 - `claude-multi plugins enable` and `disable` accept an ID without `@claude-plugins-official`. An ID without it previously had no effect.
+- `claude-multi mcp`, `add --copy-mcp`, and the MCP screens read and write `mcpServers` in `.claude.json`, where Claude Code loads them. They previously used `settings.json` or `mcp.json`, so Claude Code never saw the copied servers. `mcp list` and `mcp verify` name servers that are still in the old place.
 - `claude-multi doctor` reports a failed config migration, and `doctor fix` retries it. `doctor fix` exits 1 when a wrapper or a migration could not be fixed.
 - `claude-multi doctor` no longer reports pending migrations on a fresh install.
 - The terminal UI shows the error when the instance registry is corrupt. It previously showed an empty menu.

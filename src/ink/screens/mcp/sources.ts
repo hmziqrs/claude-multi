@@ -21,21 +21,21 @@ function mapServersToPlugins(configDir: string): Record<string, string> {
 
 export function mergeMcpSources(
   fromPlugins: Record<string, McpServer>,
-  fromSettings: Record<string, McpServer>,
+  fromUser: Record<string, McpServer>,
   serverToPlugin: Record<string, string>,
 ): McpSource[] {
   const pluginSources = Object.entries(fromPlugins).map(([name, config]): McpSource => {
     return { name, config, source: "plugin", pluginName: serverToPlugin[name] ?? "unknown" };
   });
-  const customSources = Object.entries(fromSettings)
+  const customSources = Object.entries(fromUser)
     .filter(([name]) => !fromPlugins[name])
     .map(([name, config]): McpSource => ({ name, config, source: "custom" }));
   return [...pluginSources, ...customSources].toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function loadMcpSources(instance: Instance): Promise<McpSource[]> {
-  const { fromPlugins, fromSettings } = await getInstanceMcpServers(instance.configDir);
-  return mergeMcpSources(fromPlugins, fromSettings, mapServersToPlugins(instance.configDir));
+  const { fromPlugins, fromUser } = await getInstanceMcpServers(instance.configDir);
+  return mergeMcpSources(fromPlugins, fromUser, mapServersToPlugins(instance.configDir));
 }
 
 export function parseServerConfig(value: string): McpServer {

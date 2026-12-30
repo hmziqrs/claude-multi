@@ -272,11 +272,23 @@ describe("Health Check", () => {
       expect(content).toContain(`CLAUDE_CONFIG_DIR='${customConfigDir}'`);
     });
 
+    test("leaves a program that only mentions CLAUDE_CONFIG_DIR alone", async () => {
+      const { fixWrapperVersions, runHealthChecks } = await import("@/health");
+      const inst = makeInstance();
+      mkdirSync(join(testDir, "bin"), { recursive: true });
+      const program = '\u007fELF binary\nexport CLAUDE_CONFIG_DIR="/x"\nexec "/opt/elsewhere/tool" "$@"\n';
+      writeFileSync(inst.binaryPath, program);
+
+      expect(fixWrapperVersions([inst])).toEqual({ fixed: [], failed: [] });
+      expect(readFileSync(inst.binaryPath, "utf-8")).toBe(program);
+      expect(runHealthChecks([inst]).map((issue) => issue.id)).not.toContain("wrong-claude-version-test-inst");
+    });
+
     test("regenerates a batch wrapper on Windows", async () => {
       const { fixWrapperVersions } = await import("@/health");
       const inst = makeInstance({ binaryPath: join(testDir, "bin", "claude-test-inst.cmd") });
       mkdirSync(join(testDir, "bin"), { recursive: true });
-      writeFileSync(inst.binaryPath, '@echo off\n\n"C:\\old\\claude.cmd" %*\n');
+      writeFileSync(inst.binaryPath, '@echo off\n\nset "CLAUDE_CONFIG_DIR=C:\\old"\n"C:\\old\\claude.cmd" %*\n');
 
       const { fixed } = await withPlatform("win32", () => fixWrapperVersions([inst]));
       expect(fixed).toEqual(["test-inst"]);

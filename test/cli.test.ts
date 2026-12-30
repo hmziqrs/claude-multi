@@ -166,11 +166,13 @@ describe("cli", () => {
     "add keeps a file that is not a wrapper and refuses paths of another instance",
     () => {
       const file = join(home, "precious.txt");
-      writeFileSync(file, "user data");
+      const program = "\u007fELF reads CLAUDE_CONFIG_DIR";
+      writeFileSync(file, program);
       expect(run("add", "clobber", "--binary", file, "--skip-prompts").stderr).toContain(
         "is not a claude-multi wrapper",
       );
-      expect(readFileSync(file, "utf-8")).toBe("user data");
+      expect(run("add", "clobber", "--binary", file, "--copy-all").exitCode).toBe(1);
+      expect(readFileSync(file, "utf-8")).toBe(program);
 
       expect(run("add", "first", "--skip-prompts").exitCode).toBe(0);
       const shared = run("add", "second", "--config", join(home, ".claude-first"), "--skip-prompts");
@@ -186,13 +188,15 @@ describe("cli", () => {
     () => {
       const claudeDir = join(home, ".claude");
       mkdirSync(join(claudeDir, "plugins"), { recursive: true });
-      writeFileSync(join(claudeDir, "settings.json"), JSON.stringify({ mcpServers: { a: { command: "a" } } }));
+      writeFileSync(join(home, ".claude.json"), JSON.stringify({ mcpServers: { a: { command: "a" } } }));
       expect(run("add", "linked", "--copy-mcp", "--auto-sync").exitCode).toBe(0);
 
       const instanceDir = join(home, ".claude-linked");
       expect(realpathSync(join(instanceDir, "plugins"))).toBe(realpathSync(join(claudeDir, "plugins")));
-      expect(readFileSync(join(instanceDir, "mcp.json"), "utf-8")).toContain('"a"');
+      expect(readFileSync(join(instanceDir, ".claude.json"), "utf-8")).toContain('"a"');
+      expect(run("mcp", "verify", "linked").stdout).not.toContain("does not load");
       expect(run("remove", "linked", "--force").exitCode).toBe(0);
+      rmSync(join(home, ".claude.json"));
       rmSync(claudeDir, { recursive: true, force: true });
     },
     SPAWN_TIMEOUT_MS * 2,
@@ -212,7 +216,7 @@ describe("cli", () => {
   );
 
   test(
-    "mcp copy stops at a corrupt settings.json",
+    "mcp verify names a file Claude Code does not load, and mcp copy stops at a corrupt .claude.json",
     () => {
       for (const name of ["mcp-source", "mcp-target"]) {
         expect(run("add", name, "--skip-prompts").exitCode).toBe(0);
@@ -222,12 +226,13 @@ describe("cli", () => {
         join(home, ".claude-mcp-source", "settings.json"),
         JSON.stringify({ mcpServers: { a: { type: "stdio", command: "a" } } }),
       );
-      writeFileSync(join(targetDir, "settings.json"), "{ broken");
+      expect(run("mcp", "verify", "mcp-source").stdout).toContain("Claude Code does not load MCP servers from");
+      writeFileSync(join(targetDir, ".claude.json"), "{ broken");
       const { exitCode, stderr } = run("mcp", "copy", "mcp-source", "mcp-target");
 
       expect(exitCode).toBe(1);
-      expect(stderr).toContain("settings.json is corrupted");
-      expect(readdirSync(targetDir)).not.toContain("mcp.json");
+      expect(stderr).toContain(".claude.json is corrupted");
+      expect(readFileSync(join(targetDir, ".claude.json"), "utf-8")).toBe("{ broken");
       for (const name of ["mcp-source", "mcp-target"]) {
         expect(run("remove", name, "--force").exitCode).toBe(0);
       }

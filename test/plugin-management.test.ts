@@ -293,7 +293,7 @@ describe("Plugin Management", () => {
 
       const result = await getInstanceMcpServers(combinedDir);
       expect(result.fromPlugins["plugin-server"]).toBeDefined();
-      expect(result.fromSettings["custom-server"]).toBeDefined();
+      expect(result.fromUser["custom-server"]).toBeDefined();
       expect(result.all["plugin-server"]).toBeDefined();
       expect(result.all["custom-server"]).toBeDefined();
 

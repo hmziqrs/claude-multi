@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Instance } from "@/config";
 import { printError } from "@/output";
 import { getClaudeMultiVersion } from "@/version";
-import { buildWrapperScript, tryGetClaudePath } from "@/wrapper";
+import { buildWrapperScript, isWrapperScript, tryGetClaudePath } from "@/wrapper";
 import { syncInstanceEnv } from "./provider-env";
 import { LEGACY_INSTANCE_VERSION } from "./versions";
 
@@ -37,7 +37,8 @@ function instanceMigration(
 }
 
 function rewriteIfStale(binaryPath: string, expected: string): void {
-  if (readFileSync(binaryPath, "utf-8") === expected) return;
+  const current = readFileSync(binaryPath, "utf-8");
+  if (current === expected || !isWrapperScript(current)) return;
   if (process.platform === "win32" || binaryPath.endsWith(".cmd")) {
     writeFileSync(binaryPath, expected);
     return;
