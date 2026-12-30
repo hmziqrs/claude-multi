@@ -78,6 +78,7 @@ export async function removePlugins(instanceName: string, pluginIds: string[]): 
     await removeSinglePlugin(instance.configDir, id, plugin.category);
     print(chalk.green(`✓ Removed plugin '${id}' from '${instanceName}'`));
   }
+  if (!pluginIds.every((id) => installed.has(id))) exitWithCode(1);
 }
 
 export async function checkPluginCollisions(instanceName: string, pluginIds: string[]): Promise<void> {

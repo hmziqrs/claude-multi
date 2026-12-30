@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Doctor Fix screen lists wrappers and migrations that could not be fixed.
 - Migration backups contain the config file when `CLAUDE_MULTI_HOME` is set.
 - `claude-multi fix-symlinks <name>` fails when no instance has that name.
+- `claude-multi mcp copy` and the terminal UI add the source's servers to the target instead of replacing the target's `mcpServers` block. When both use one name for different configs, the target keeps its own and the name is printed.
+- `claude-multi fix-symlinks` exits 1 when a link stays broken, `plugins remove` exits 1 when an ID is not installed, and claude-multi exits 1 when its own update fails.
+- `claude-multi doctor` rejects an unknown action and exits 1.
 - A failed update of claude-multi prints the reason.
 - `add` names the file when a `settings.json` it has to read is corrupt.
 - In the terminal UI, a failed add keeps its error on screen, and you can retry with the same name.

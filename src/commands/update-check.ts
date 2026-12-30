@@ -1,8 +1,8 @@
 import chalk from "chalk";
 import prompts from "prompts";
-import { exitWithCode } from "@/commands/shared";
+import { exitWithCode, failWith } from "@/commands/shared";
 import { toMessage } from "@/errors";
-import { print, printError } from "@/output";
+import { print } from "@/output";
 import { checkForClaudeMultiUpdates, upgradeClaudeMulti } from "@/version";
 
 let hasChecked = false;
@@ -36,6 +36,6 @@ export async function checkForUpdatesOnce(): Promise<void> {
   try {
     await offerUpdate();
   } catch (error: unknown) {
-    printError(chalk.yellow(`⚠ ${toMessage(error)}`));
+    failWith(`✗ ${toMessage(error)}`);
   }
 }

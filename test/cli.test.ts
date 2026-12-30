@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -7,6 +8,7 @@ import {
   realpathSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -238,6 +240,119 @@ describe("cli", () => {
       }
     },
     SPAWN_TIMEOUT_MS * 5,
+  );
+
+  test(
+    "mcp copy adds the source's servers and keeps every server of the target",
+    () => {
+      for (const name of ["merge-source", "merge-target"]) {
+        expect(run("add", name, "--skip-prompts").exitCode).toBe(0);
+      }
+      const server = (command: string) => ({ type: "stdio", command });
+      const sourceFile = join(home, ".claude-merge-source", ".claude.json");
+      const targetFile = join(home, ".claude-merge-target", ".claude.json");
+      writeFileSync(
+        sourceFile,
+        JSON.stringify({ mcpServers: { added: server("new"), same: server("same"), clash: server("source") } }),
+      );
+      writeFileSync(
+        targetFile,
+        JSON.stringify({
+          userID: "kept",
+          mcpServers: { own: server("own"), same: server("same"), clash: server("target") },
+        }),
+      );
+
+      const { exitCode, stdout } = run("mcp", "copy", "merge-source", "merge-target");
+
+      expect(exitCode).toBe(0);
+      expect(stdout).toContain("'merge-target' keeps its own version of: clash\n");
+      expect(JSON.parse(readFileSync(targetFile, "utf-8"))).toEqual({
+        userID: "kept",
+        mcpServers: { added: server("new"), own: server("own"), same: server("same"), clash: server("target") },
+      });
+
+      writeFileSync(sourceFile, JSON.stringify({ mcpServers: {} }));
+      expect(run("mcp", "copy", "merge-source", "merge-target").exitCode).toBe(0);
+      expect(readFileSync(targetFile, "utf-8")).toContain('"own"');
+      for (const name of ["merge-source", "merge-target"]) {
+        expect(run("remove", name, "--force").exitCode).toBe(0);
+      }
+    },
+    SPAWN_TIMEOUT_MS * 6,
+  );
+
+  test(
+    "fix-symlinks exits 1 when a link stays broken",
+    () => {
+      expect(run("add", "dangling", "--skip-prompts", "--auto-sync").exitCode).toBe(0);
+      const link = join(home, ".claude-dangling", "skills");
+      rmSync(link, { recursive: true, force: true });
+      symlinkSync(join(home, "missing-skills"), link, "junction");
+
+      const { exitCode, stderr } = run("fix-symlinks", "dangling");
+
+      expect(exitCode).toBe(1);
+      expect(stderr).toContain("Could not repair: dangling");
+      expect(run("remove", "dangling", "--force").exitCode).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS * 3,
+  );
+
+  test(
+    "plugins remove exits 1 for an unknown ID and still removes the known ones",
+    () => {
+      expect(run("add", "pruned", "--skip-prompts").exitCode).toBe(0);
+      const plugin = join(home, ".claude-pruned", "plugins/marketplaces/claude-plugins-official/plugins/known");
+      mkdirSync(plugin, { recursive: true });
+
+      const { exitCode, stderr } = run("plugins", "remove", "pruned", "unknown", "known");
+
+      expect(exitCode).toBe(1);
+      expect(stderr).toContain("Plugin 'unknown' not installed in 'pruned'");
+      expect(existsSync(plugin)).toBe(false);
+      expect(run("remove", "pruned", "--force").exitCode).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS * 3,
+  );
+
+  test(
+    "doctor rejects an unknown action",
+    () => {
+      const { exitCode, stderr } = run("doctor", "fxi");
+
+      expect(exitCode).toBe(1);
+      expect(stderr).toContain("Unknown action: fxi");
+    },
+    SPAWN_TIMEOUT_MS,
+  );
+
+  test.skipIf(process.platform === "win32")(
+    "a failed self-update exits 1",
+    () => {
+      const fakeBin = join(home, "failing-package-managers");
+      mkdirSync(fakeBin);
+      for (const name of ["bun", "npm", "pnpm"]) {
+        writeFileSync(join(fakeBin, name), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+      }
+      const preload = join(home, "accept-update.ts");
+      writeFileSync(
+        preload,
+        `import prompts from ${JSON.stringify(Bun.resolveSync("prompts", import.meta.dir))};
+globalThis.fetch = (() => Promise.resolve(Response.json({ version: "999.0.0" }))) as unknown as typeof fetch;
+prompts.inject([true]);
+`,
+      );
+
+      const result = Bun.spawnSync([process.execPath, "--preload", preload, CLI, "list"], {
+        env: { ...env, PATH: `${fakeBin}:/usr/bin:/bin`, CLAUDE_MULTI_UPDATE_CHECK: "true" },
+        cwd: home,
+      });
+
+      expect(result.stderr.toString()).toContain("Failed to update claude-multi");
+      expect(result.exitCode).toBe(1);
+    },
+    SPAWN_TIMEOUT_MS,
   );
 
   test(

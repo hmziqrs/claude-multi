@@ -24,6 +24,9 @@ export async function copyMcpServers(sourceName: string, targetName: string): Pr
   }
 
   print(chalk.bold(`\n🔄 Copying MCP servers from '${source}' to '${target}'\n`));
-  await copyMcpServersBetweenInstances(source, target);
+  const kept = await copyMcpServersBetweenInstances(source, target);
   print(chalk.green(`✓ MCP servers copied successfully!`));
+  if (kept.length > 0) {
+    print(chalk.yellow(`⚠ Not copied, '${target}' keeps its own version of: ${kept.join(", ")}`));
+  }
 }

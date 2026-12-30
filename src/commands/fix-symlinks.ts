@@ -10,7 +10,7 @@ import {
   syncPluginsAndSkills,
   type Instance,
 } from "@/config";
-import { requireInstance, runGuarded } from "@/commands/shared";
+import { failWith, requireInstance, runGuarded } from "@/commands/shared";
 import { SyncMode } from "@/constants";
 import { toMessage } from "@/errors";
 import { print } from "@/output";
@@ -102,6 +102,9 @@ async function fixSymlinksCommand(names: string[], fixAll: boolean): Promise<voi
 
   const results = await Promise.all(targets.map(repair));
   for (const result of results) printResult(result);
+
+  const failed = results.filter((result) => result.failure !== null).map((result) => result.instance.name);
+  if (failed.length > 0) failWith(`\n✗ Could not repair: ${failed.join(", ")}`);
 
   print(chalk.bold("\n✨ Done!"));
 }

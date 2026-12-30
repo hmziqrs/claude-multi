@@ -200,7 +200,7 @@ claude-multi mcp <action> [args]
 | `copy`              | Copy MCP server configs between instances, with prompts for source and target |
 | `verify [instance]` | Check that each server entry has the fields its transport needs               |
 
-Run `claude-multi mcp copy` with no extra arguments and answer the prompts. The command replaces the target instance's `mcpServers` block in `.claude.json` with the source instance's block. It does not merge them.
+Run `claude-multi mcp copy` with no extra arguments and answer the prompts. The command adds the source instance's servers to the `mcpServers` block in the target's `.claude.json`. The target keeps its own config for any name both instances use.
 
 `mcp verify` checks config shape, not whether a server process starts. It confirms that stdio entries have a `command` and that HTTP and SSE entries have a `url`. Use `/mcp` inside a session to check the live connection.
 

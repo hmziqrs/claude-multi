@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import type { Command } from "commander";
 import prompts from "prompts";
-import { failWith, runGuarded } from "@/commands/shared";
+import { failWith, failWithHint, runGuarded } from "@/commands/shared";
 import { listInstances, loadConfig, retryFailedMigration, saveConfigAtomic, type Instance } from "@/config";
 import { fixWrapperVersions, runHealthChecks, type HealthIssue } from "@/health";
 import { getMigrationStatus, needsInstanceMigration, runInstanceMigrations } from "@/migration";
@@ -98,6 +98,9 @@ async function reportIssues(instances: Instance[]): Promise<void> {
 }
 
 async function doctorCommand(action: string): Promise<void> {
+  if (action !== "fix" && action !== "check") {
+    failWithHint(`✗ Unknown action: ${action}`, "Available actions: check, fix");
+  }
   const instances = await listInstances();
   if (action === "fix") {
     await fixIssues(instances);

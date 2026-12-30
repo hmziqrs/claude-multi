@@ -203,7 +203,7 @@ The output shows each server's transport type and, for stdio servers, the comman
 claude-multi mcp copy
 ```
 
-The command prompts for a source and a target. It replaces the target's `mcpServers` block in `.claude.json` with the source's block. It does not merge the two.
+The command prompts for a source and a target. It adds the source's servers to the `mcpServers` block in the target's `.claude.json` and keeps every server the target already has. When both use one name for different configs, the target keeps its own and the command names it. claude-multi 0.16.0 and older replace the target's servers instead.
 
 From the TUI, select **MCP servers**, then **Copy between instances**.
 

@@ -90,8 +90,9 @@ function serverChanges({ state, findInstance, update, finish, failTo }: ServerCh
     if (!sourceInstance) return;
     update({ step: "copying" });
     try {
-      await copyMcpServersBetweenInstances(sourceInstance, target);
-      finish(`Copied MCP servers from '${sourceInstance}' to '${target}'`);
+      const kept = await copyMcpServersBetweenInstances(sourceInstance, target);
+      const skipped = kept.length > 0 ? `. '${target}' keeps its own version of: ${kept.join(", ")}` : "";
+      finish(`Copied MCP servers from '${sourceInstance}' to '${target}'${skipped}`);
     } catch (err: unknown) {
       failTo("action", err);
     }

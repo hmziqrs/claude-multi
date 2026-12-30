@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
 import { writeJsonFileAtomic } from "@/util/json-file";
 import { getDefaultClaudeDir } from "./claude-dir";
@@ -92,7 +93,7 @@ export async function copyMcpServersFromDefault(targetConfigDir: string): Promis
 export async function copyMcpServersBetweenInstances(
   sourceInstanceName: string,
   targetInstanceName: string,
-): Promise<void> {
+): Promise<string[]> {
   const [sourceInstance, targetInstance] = await Promise.all([
     getInstance(sourceInstanceName),
     getInstance(targetInstanceName),
@@ -113,7 +114,11 @@ export async function copyMcpServersBetweenInstances(
     );
   }
 
-  await writeMcpServers(targetInstance.configDir, source.servers);
+  const existing = (await findInstanceServers(targetInstance.configDir))?.servers ?? {};
+  await writeMcpServers(targetInstance.configDir, { ...source.servers, ...existing });
+  return Object.entries(source.servers)
+    .filter(([name, server]) => Object.hasOwn(existing, name) && !isDeepStrictEqual(existing[name], server))
+    .map(([name]) => name);
 }
 
 export async function listMcpServers(instanceName: string): Promise<McpLookup | null> {

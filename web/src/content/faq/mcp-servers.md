@@ -8,7 +8,7 @@ order: 7
 MCP servers let Claude Code talk to external tools such as Jira, GitHub, Slack, and databases. Each instance can have its own set. claude-multi has three commands for them:
 
 - `claude-multi mcp list`: show MCP server configs across all instances
-- `claude-multi mcp copy <source> <target>`: replace the target's MCP server entries with the source's
+- `claude-multi mcp copy <source> <target>`: add the source's MCP servers to the target, which keeps its own when both use a name
 - `claude-multi mcp verify`: check that each server config has a command (stdio) or a URL (HTTP and SSE)
 
 With no arguments, `mcp copy` asks for the source and target instances.
