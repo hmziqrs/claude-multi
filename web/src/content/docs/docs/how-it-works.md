@@ -36,8 +36,8 @@ The wrapper records the resolved `claude` path at creation time. If you move or 
 └── .migration.lock          # PID-based migration lock
 
 ~/.claude-deepseek/          # one instance
-├── settings.json            # provider env, enabled plugins, MCP servers
-├── .claude.json             # Claude Code state (onboarding, user ID, migration version)
+├── settings.json            # provider env, enabled plugins
+├── .claude.json             # Claude Code state (onboarding, user ID, MCP servers)
 ├── plugins/                 # symlinked, half-symlinked, or copied
 ├── skills/                  # symlinked, half-symlinked, or copied
 └── projects/                # conversation history per project
@@ -53,16 +53,16 @@ The wrapper records the resolved `claude` path at creation time. If you move or 
 | `~/.claude-multi/backups/`           | Migration backups, up to three sets                                                                                                               |
 | `~/.claude-multi/.migration.lock`    | PID-based lock so two migrations cannot run at once                                                                                               |
 | `~/.claude-<name>/`                  | Per-instance config directory. Mirrors Claude Code's `~/.claude` structure                                                                        |
-| `~/.claude-<name>/settings.json`     | Provider environment variables, `enabledPlugins`, and `mcpServers`                                                                                |
-| `~/.claude-<name>/.claude.json`      | Onboarding state, user ID, and Claude Code migration version                                                                                      |
+| `~/.claude-<name>/settings.json`     | Provider environment variables and `enabledPlugins`                                                                                               |
+| `~/.claude-<name>/.claude.json`      | Onboarding state, user ID, `mcpServers`, and Claude Code migration version                                                                        |
 | `~/.claude-<name>/projects/`         | Conversation history for that instance                                                                                                            |
 | `~/.local/bin/claude-<name>`         | Generated wrapper on macOS and Linux                                                                                                              |
 
-On Windows, the wrapper is `claude-<name>.cmd` and lives in the package manager's global bin directory: `%APPDATA%\npm` for npm and pnpm, or `%USERPROFILE%\.bun\bin` for Bun.
+On Windows, the wrapper is `claude-<name>.cmd` and lives in the package manager's global bin directory: `%APPDATA%\npm` for npm, `%PNPM_HOME%` or `%LOCALAPPDATA%\pnpm` for pnpm, or `%USERPROFILE%\.bun\bin` for Bun.
 
 ## Instance isolation
 
-Each instance is independent. It has its own `settings.json` holding provider env vars, enabled plugins, and MCP servers. It has its own `.claude.json` holding onboarding state, migration version, and user ID. Its `plugins/` and `skills/` directories are symlinked back to `~/.claude` in `auto` mode, per-item symlinked in `half-manual` mode, or kept as separate copies in `full-manual` mode. Its `projects/` directory holds a conversation history that no other instance can see.
+Each instance is independent. It has its own `settings.json` holding provider env vars and enabled plugins. It has its own `.claude.json` holding onboarding state, MCP servers, migration version, and user ID. Its `plugins/` and `skills/` directories are symlinked back to `~/.claude` in `auto` mode, per-item symlinked in `half-manual` mode, or kept as separate copies in `full-manual` mode. Its `projects/` directory holds a conversation history that no other instance can see.
 
 Two instances can run at the same time in different terminals. They share no state, take no lock files, and bind no ports.
 
@@ -70,7 +70,7 @@ Two instances can run at the same time in different terminals. They share no sta
 
 Sync has three modes: `auto`, `half-manual`, and `full-manual`. In `auto` mode, an instance's `plugins/` and `skills/` are symlinked to `~/.claude/`, so a change there is immediately visible to every synced instance. The other modes trade that immediacy for per-instance control.
 
-Only `plugins/` and `skills/` are symlinked. MCP servers are entries in each instance's `settings.json` and stay with that instance. A plugin can still carry its own MCP server in a `.mcp.json` file, and that server arrives with the plugin directory when the plugin is symlinked.
+Only `plugins/` and `skills/` are symlinked. MCP servers are entries in each instance's `.claude.json` and stay with that instance. A plugin can still carry its own MCP server in a `.mcp.json` file, and that server arrives with the plugin directory when the plugin is symlinked.
 
 See [Sync modes](/docs/usage/#sync-modes) for the full comparison and [Plugins and MCP](/docs/plugins-mcp/) for the operational detail, including `claude-multi fix-symlinks` for broken links.
 
@@ -133,9 +133,9 @@ The two copy paths behave differently.
 - `alwaysThinkingEnabled`
 - `enabledPlugins`
 
-They never copy the `env` block, which holds API keys.
+They never copy the `env` block, which holds API keys. If you also pick a provider, its template sets the first two fields to `false`.
 
-`--copy-all` and the TUI's **All files** option apply the same filter to `settings.json`. Other files, such as `CLAUDE.md`, are copied as they are. If the instance directory already holds a different version of a file, claude-multi renames it to `<file>.backup-<timestamp>` first.
+`--copy-all` and the TUI's **All files** option apply the same filter to `settings.json`. Other files, such as `CLAUDE.md`, are copied as they are. That includes `.credentials.json`, where Claude Code keeps your login on Linux and Windows. If the instance directory already holds a different version of a file, claude-multi renames it to `<file>.backup-<timestamp>` first.
 
 ## Health monitoring
 

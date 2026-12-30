@@ -12,7 +12,7 @@ These control claude-multi itself. Set them in your shell before launching.
 | `CLAUDE_MULTI_INK`          | `true`         | Set to `false` to have `add` ask with plain prompts instead of the Ink TUI                                                 |
 | `CLAUDE_MULTI_HOME`         | home directory | Base directory for central state. Health status and migration backups resolve under `$CLAUDE_MULTI_HOME/.claude-multi/`    |
 | `CLAUDE_MULTI_CLAUDE_PATH`  | unset          | Absolute path to the `claude` binary. Overrides the PATH lookup when wrappers are created or repaired. The file must exist |
-| `CLAUDE_MULTI_UPDATE_CHECK` | `false`        | Set to `true` to check for claude-multi and Claude Code updates on launch                                                  |
+| `CLAUDE_MULTI_UPDATE_CHECK` | `false`        | Set to `true` to check for claude-multi updates on launch                                                                  |
 
 **Examples:**
 

@@ -9,9 +9,9 @@ Plugins and MCP servers are different things, and claude-multi handles them diff
 
 A plugin is a directory of skills, commands, agents, hooks, or MCP server definitions. It lives under the instance's `plugins/` directory. Depending on the sync mode, that directory is a symlink to `~/.claude/plugins`, a directory of per-item symlinks, or a real copy.
 
-An MCP server is a single entry in the instance's `settings.json` under `mcpServers`. It describes how Claude Code starts or connects to a server: a command and args for stdio, or a URL for HTTP and SSE. claude-multi does not symlink individual MCP entries. It edits the settings file.
+An MCP server is a single entry in the instance's `.claude.json` under `mcpServers`. It describes how Claude Code starts or connects to a server: a command and args for stdio, or a URL for HTTP and SSE. claude-multi does not symlink individual MCP entries. It edits `.claude.json`.
 
-A plugin can carry its own MCP server in a `.mcp.json` file. That server arrives with the plugin. Servers you add yourself live only in the instance whose settings file you edited.
+A plugin can carry its own MCP server in a `.mcp.json` file. That server arrives with the plugin. Servers you add yourself live only in the instance you added them to.
 
 ## Plugin storage
 
@@ -203,7 +203,7 @@ The output shows each server's transport type and, for stdio servers, the comman
 claude-multi mcp copy
 ```
 
-The command prompts for a source and a target. It replaces the target's `mcpServers` block with the source's block. It does not merge the two.
+The command prompts for a source and a target. It replaces the target's `mcpServers` block in `.claude.json` with the source's block. It does not merge the two.
 
 From the TUI, select **MCP servers**, then **Copy between instances**.
 
@@ -219,7 +219,13 @@ This checks config shape. A stdio entry needs a `command`; an HTTP or SSE entry 
 
 From the TUI, select **MCP servers**, pick an instance, then **Add custom MCP server**. Enter a name and the JSON config.
 
-From the CLI or an editor, add the entry to `~/.claude-<name>/settings.json`:
+From the CLI, use Claude Code's own command through the wrapper:
+
+```bash
+claude-deepseek mcp add --scope user filesystem -- npx -y @modelcontextprotocol/server-filesystem /Users/you/projects/my-app
+```
+
+Or close the instance and add the entry to the `mcpServers` block of `~/.claude-<name>/.claude.json`. Keep the other keys in that file:
 
 ```json
 {
@@ -237,11 +243,13 @@ From the CLI or an editor, add the entry to `~/.claude-<name>/settings.json`:
 }
 ```
 
-MCP servers load when a Claude Code session starts. Save the file, then restart the instance.
+MCP servers load when a Claude Code session starts. Save the file, then start the instance.
+
+claude-multi 0.16.0 and older wrote servers to `settings.json`, which Claude Code does not read for MCP servers. Move that `mcpServers` block to `.claude.json`.
 
 ### End-to-end: add a server and check it
 
-1. Add the server entry to `~/.claude-deepseek/settings.json` as shown above, or use **Add custom MCP server** in the TUI.
+1. Add the server with `claude-deepseek mcp add --scope user` as shown above, or use **Add custom MCP server** in the TUI.
 2. Check that the entry has the fields its transport needs.
 
    ```bash
@@ -260,17 +268,17 @@ If the server is missing from `/mcp`, the problem is usually the command path, a
 
 ### Keeping servers per instance
 
-Some servers should reach only specific instances. A production database server has no business being reachable from a sandbox instance. Configure it in that instance's `settings.json` only. Sync mode does not change this, since MCP entries are never symlinked.
+Some servers should reach only specific instances. A production database server has no business being reachable from a sandbox instance. Configure it in that instance's `.claude.json` only. Sync mode does not change this, since MCP entries are never symlinked.
 
 ## Troubleshooting
 
-| Problem                   | Fix                                                                                  |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| Server not loading        | Check the command path in `settings.json` and confirm the command runs in your shell |
-| Permission denied         | Make the MCP binary executable (`chmod +x`)                                          |
-| Connection refused        | Verify the server is running and the port is correct                                 |
-| Server loads but no tools | Check the server's own logs for startup errors                                       |
-| Plugin install blocked    | Switch the instance to `full-manual` and close any open session                      |
+| Problem                   | Fix                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| Server not loading        | Check the command path in `.claude.json` and confirm the command runs in your shell |
+| Permission denied         | Make the MCP binary executable (`chmod +x`)                                         |
+| Connection refused        | Verify the server is running and the port is correct                                |
+| Server loads but no tools | Check the server's own logs for startup errors                                      |
+| Plugin install blocked    | Switch the instance to `full-manual` and close any open session                     |
 
 See [Troubleshooting](/docs/troubleshooting/) for PATH, auth, and migration issues. See [Configuration](/docs/configuration/) for the full `settings.json` layout.
 

@@ -38,7 +38,7 @@ Put a `.mcp.json` at the repo root:
 
 Claude Code expands `${GITHUB_TOKEN}` from the environment it starts with. Do not put the literal token in a file you commit. Project scope is the right default for a token that can write to one repo.
 
-For a server that should exist in every session, put the same `mcpServers` object in `~/.claude-<name>/settings.json`. claude-multi stores MCP config there, and it does not symlink MCP servers the way it symlinks plugins and skills. The [plugin and MCP docs](/docs/plugins-mcp/) cover the per-instance commands.
+For a server that should exist in every session, put the same `mcpServers` object in `~/.claude-<name>/.claude.json`. Claude Code keeps user-scope servers there, and claude-multi does not symlink MCP servers the way it symlinks plugins and skills. The [plugin and MCP docs](/docs/plugins-mcp/) cover the per-instance commands.
 
 ## The terminal check
 
@@ -105,7 +105,7 @@ If the process starts and exits, run the command outside Claude Code and read st
 
 ### Tool name collisions
 
-Claude Code namespaces tools as `mcp__<server>__<tool>`, so two servers with different names can expose the same tool name without a conflict. The collision that bites is two configs registered under the same server name, usually one from a plugin and one from `settings.json`.
+Claude Code namespaces tools as `mcp__<server>__<tool>`, so two servers with different names can expose the same tool name without a conflict. The collision that bites is two configs registered under the same server name, usually one from a plugin and one from `.claude.json`.
 
 claude-multi checks plugin collisions on install. The manual check takes an instance and one or more plugin IDs:
 
@@ -126,10 +126,10 @@ ghp_
 
 Token scopes matter more than the token itself. A read-only token will list issues and fail on `create_pull_request`. Start with read access, confirm the tools you need, then add write access.
 
-Values in `settings.json` are stored in the file, so a token there is only as safe as the file. Keep the directory private and set the file mode:
+Values in `.claude.json` are stored in the file, so a token there is only as safe as the file. Keep the directory private and set the file mode:
 
 ```text
-chmod 600 ~/.claude-glm/settings.json
+chmod 600 ~/.claude-glm/.claude.json
 ```
 
 For a remote server that uses OAuth, `/mcp` starts the browser flow. On a headless machine there may be no browser to open. Use a token header instead, or run the auth flow on a local machine and copy the resulting config.

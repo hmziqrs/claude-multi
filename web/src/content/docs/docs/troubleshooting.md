@@ -9,11 +9,12 @@ Your global binary directory is not on `PATH`, or the wrapper is missing.
 
 The wrapper directory depends on the platform and, on Windows, the package manager:
 
-| Platform                 | Wrapper directory        |
-| ------------------------ | ------------------------ |
-| macOS and Linux          | `~/.local/bin/`          |
-| Windows with npm or pnpm | `%APPDATA%\npm`          |
-| Windows with Bun         | `%USERPROFILE%\.bun\bin` |
+| Platform          | Wrapper directory        |
+| ----------------- | ------------------------ |
+| macOS and Linux   | `~/.local/bin/`          |
+| Windows with npm  | `%APPDATA%\npm`          |
+| Windows with pnpm | `%LOCALAPPDATA%\pnpm`    |
+| Windows with Bun  | `%USERPROFILE%\.bun\bin` |
 
 A custom `--binary` path overrides these defaults.
 
@@ -25,7 +26,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```powershell
-# Windows, npm or pnpm
+# Windows, npm
 $env:Path = "$env:APPDATA\npm;$env:Path"
 ```
 
@@ -134,7 +135,7 @@ If an MCP server fails to connect:
 
 1. Check the config shape with `claude-multi mcp verify <instance>`. A stdio entry needs a `command`; an HTTP or SSE entry needs a `url`.
 2. Check for name collisions with `claude-multi plugins check-collisions <instance> <plugin-id>`.
-3. Open `~/.claude-<name>/settings.json` and inspect the `mcpServers` field.
+3. Open `~/.claude-<name>/.claude.json` and inspect the `mcpServers` field. If the servers are in `settings.json`, move them: Claude Code does not read them there, and claude-multi 0.16.0 and older wrote them there.
 4. Start the instance and run `/mcp` to see whether the server connected and which tools it exposes.
 
 `mcp verify` reads the config only. It does not start the server or test the port. If the command path is wrong or the server crashes on startup, `/mcp` and the server's own logs are the places to look.

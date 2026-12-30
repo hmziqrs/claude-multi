@@ -46,7 +46,7 @@ The generated wrapper is a `.cmd` file, and its directory depends on the package
 | Package manager | Wrapper directory        |
 | --------------- | ------------------------ |
 | npm             | `%APPDATA%\npm`          |
-| pnpm            | `%APPDATA%\npm`          |
+| pnpm            | `%LOCALAPPDATA%\pnpm`    |
 | Bun             | `%USERPROFILE%\.bun\bin` |
 
 If `claude-glm` is not found after creation, add the directory to your user `PATH` and open a new terminal:
@@ -56,7 +56,7 @@ $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 [Environment]::SetEnvironmentVariable("Path", "$userPath;$env:APPDATA\npm", "User")
 ```
 
-Replace `$env:APPDATA\npm` with `$env:USERPROFILE\.bun\bin` if you installed with Bun.
+Replace `$env:APPDATA\npm` with `$env:LOCALAPPDATA\pnpm` if you installed with pnpm, or `$env:USERPROFILE\.bun\bin` if you installed with Bun. If `PNPM_HOME` is set, the wrapper goes there.
 
 If wrapper creation cannot find `claude`, set `CLAUDE_MULTI_CLAUDE_PATH` to the full path of `claude.exe` or `claude.cmd` before you run `claude-multi add`:
 
@@ -83,7 +83,7 @@ Select **Add new instance** and follow the wizard:
 6. Choose what to copy from your default `~/.claude`: nothing, settings, selected plugins, or everything.
 7. If you chose to copy plugins or all files, choose a sync mode: `auto`, `half-manual`, or `full-manual`.
 
-From `~/.claude/settings.json`, claude-multi copies only `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`. The `env` block, which can hold API keys, stays behind.
+From `~/.claude/settings.json`, claude-multi copies only `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`. The `env` block, which can hold API keys, stays behind. If you picked a provider, its template sets the first two to `false`.
 
 When the wizard finishes:
 

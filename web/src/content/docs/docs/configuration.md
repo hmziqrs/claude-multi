@@ -93,13 +93,6 @@ Each instance has its own `settings.json` at `~/.claude-<name>/settings.json`. T
   "enabledPlugins": {
     "some-plugin@claude-plugins-official": true,
     "another-plugin@claude-plugins-official": false
-  },
-  "mcpServers": {
-    "my-server": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["path/to/server.js"]
-    }
   }
 }
 ```
@@ -114,7 +107,7 @@ Map of plugin keys to enabled or disabled state. Claude Code uses the `plugin-id
 
 ### `mcpServers` object
 
-Map of MCP server names to their configuration. The `type` field accepts `stdio`, `http`, and `sse`.
+Map of MCP server names to their configuration. Claude Code reads it from `~/.claude-<name>/.claude.json`, not from `settings.json`. The `type` field accepts `stdio`, `http`, and `sse`.
 
 ```json
 {
@@ -238,18 +231,18 @@ The directory name includes the timestamp, a short random suffix, and the source
 
 ## File locations summary
 
-| Path                                 | Purpose                                    |
-| ------------------------------------ | ------------------------------------------ |
-| `~/.claude-multi/config.json`        | Instance registry                          |
-| `~/.claude-multi/health-status.json` | Health issue tracking                      |
-| `~/.claude-multi/backups/`           | Migration backups, newest three kept       |
-| `~/.claude-multi/.migration.lock`    | PID-based migration lock                   |
-| `~/.claude-<name>/settings.json`     | Per-instance env, plugins, and MCP servers |
-| `~/.claude-<name>/.claude.json`      | Per-instance Claude Code state             |
-| `~/.claude-<name>/plugins/`          | Plugins, symlinked or copied               |
-| `~/.claude-<name>/skills/`           | Skills, symlinked or copied                |
-| `~/.claude-<name>/projects/`         | Conversation history                       |
-| `~/.local/bin/claude-<name>`         | Wrapper script on macOS and Linux          |
+| Path                                 | Purpose                                     |
+| ------------------------------------ | ------------------------------------------- |
+| `~/.claude-multi/config.json`        | Instance registry                           |
+| `~/.claude-multi/health-status.json` | Health issue tracking                       |
+| `~/.claude-multi/backups/`           | Migration backups, newest three kept        |
+| `~/.claude-multi/.migration.lock`    | PID-based migration lock                    |
+| `~/.claude-<name>/settings.json`     | Per-instance env and enabled plugins        |
+| `~/.claude-<name>/.claude.json`      | Per-instance Claude Code state, MCP servers |
+| `~/.claude-<name>/plugins/`          | Plugins, symlinked or copied                |
+| `~/.claude-<name>/skills/`           | Skills, symlinked or copied                 |
+| `~/.claude-<name>/projects/`         | Conversation history                        |
+| `~/.local/bin/claude-<name>`         | Wrapper script on macOS and Linux           |
 
 See [How it works](/docs/how-it-works/) for the full layout, including Windows paths.
 

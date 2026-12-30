@@ -32,9 +32,9 @@ claude-multi add <name> [options]
 | `--region <region>`   | Region for `mimo-token` and `mimo-token-ultraspeed`: `cn`, `sgp`, or `ams`. Defaults to `cn` with a warning                                                                                                                                                                                       |
 | `-c, --config <path>` | Custom config directory (default: `~/.claude-<name>/`)                                                                                                                                                                                                                                            |
 | `-b, --binary <path>` | Custom wrapper path (default: `~/.local/bin/claude-<name>` on macOS and Linux, package manager bin on Windows)                                                                                                                                                                                    |
-| `--copy-settings`     | Copy `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins` from `~/.claude`                                                                                                                                                                                                        |
+| `--copy-settings`     | Copy `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins` from `~/.claude`. A provider template sets the first two to `false`                                                                                                                                                     |
 | `--copy-all`          | Copy the default config directory, including `settings.json`, `CLAUDE.md`, and plugins. History and session state are excluded                                                                                                                                                                    |
-| `--copy-mcp`          | Copy MCP server configs from `~/.claude`                                                                                                                                                                                                                                                          |
+| `--copy-mcp`          | Copy user-scope MCP servers from `~/.claude.json`                                                                                                                                                                                                                                                 |
 | `--skip-prompts`      | Skip interactive prompts and start fresh                                                                                                                                                                                                                                                          |
 | `--sync-mode <mode>`  | Set sync mode at creation: `auto`, `half-manual`, or `full-manual`                                                                                                                                                                                                                                |
 | `--auto-sync`         | Shortcut for `--sync-mode auto`                                                                                                                                                                                                                                                                   |
@@ -156,6 +156,8 @@ claude-multi doctor fix
 
 `doctor fix` does two things. It rewrites wrappers that point at a stale Claude binary, then asks whether to run pending instance migrations. Migrations create a backup, refresh provider env from the current template, and record the migration version. API keys and custom tunable values survive, except for documented legacy defaults that the migration replaces.
 
+Any command, `doctor check` included, upgrades a `config.json` in an older format when it loads the file, and backs it up first.
+
 The TUI shows **Run instance migrations** when the same work is pending.
 
 ## Plugin management
@@ -198,7 +200,7 @@ claude-multi mcp <action> [args]
 | `copy`              | Copy MCP server configs between instances, with prompts for source and target |
 | `verify [instance]` | Check that each server entry has the fields its transport needs               |
 
-Run `claude-multi mcp copy` with no extra arguments and answer the prompts. The command replaces the target instance's `mcpServers` block with the source instance's block. It does not merge them.
+Run `claude-multi mcp copy` with no extra arguments and answer the prompts. The command replaces the target instance's `mcpServers` block in `.claude.json` with the source instance's block. It does not merge them.
 
 `mcp verify` checks config shape, not whether a server process starts. It confirms that stdio entries have a `command` and that HTTP and SSE entries have a `url`. Use `/mcp` inside a session to check the live connection.
 
@@ -238,7 +240,7 @@ claude-budget "add error handling to all fetch calls"   # routine
 claude-power "redesign the auth module to support SAML" # needs judgment
 ```
 
-Auto-sync both if you want them to share plugins and skills with `~/.claude`. MCP servers stay per-instance in each `settings.json`; auto-sync does not copy them.
+Auto-sync both if you want them to share plugins and skills with `~/.claude`. MCP servers stay per-instance in each `.claude.json`; auto-sync does not copy them.
 
 ### Benchmark providers on your codebase
 
@@ -278,7 +280,7 @@ Create one reference instance with your team's provider, plugins, MCP servers, a
 claude-multi add team --provider glm --api-key "$GLM_API_KEY" --copy-all --skip-prompts
 ```
 
-`--copy-all` copies `CLAUDE.md`, plugins, and skills from `~/.claude`. From `settings.json` it takes `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`, and leaves the `env` block behind. The provider template then writes its own env keys, with the API key passed on the command line. Store the non-secret parts of the setup in your dotfiles repo and let each person supply their own key.
+`--copy-all` copies `CLAUDE.md`, plugins, and skills from `~/.claude`. From `settings.json` it takes `includeCoAuthoredBy`, `alwaysThinkingEnabled`, and `enabledPlugins`, and leaves the `env` block behind. The provider template then sets the first two to `false` and writes its own env keys, with the API key passed on the command line. Store the non-secret parts of the setup in your dotfiles repo and let each person supply their own key.
 
 Reviewed 2026-12-04
 

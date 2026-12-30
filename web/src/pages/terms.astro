@@ -171,10 +171,7 @@ const doc: LegalDocumentProps["doc"] = {
     structuredData: crumbsJsonLd([{ name: "Terms", path: "/terms/" }]),
   }}
 >
-  <LegalDocument
-    doc={doc}
-    lede="The short version: claude-multi is free, open source under MIT, and provided as-is. You're responsible for how you use it and for any third-party services it connects to."
-  >
+  <LegalDocument doc={doc}>
     <Button slot="aside" href="/privacy/" variant="ghost">Read the privacy policy</Button>
   </LegalDocument>
 </Site>
