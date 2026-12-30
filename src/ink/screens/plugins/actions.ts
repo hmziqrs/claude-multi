@@ -9,7 +9,7 @@ import {
 } from "@/config";
 import { PluginAction, PluginCategory } from "@/constants";
 
-type ChangeAction =
+export type ChangeAction =
   typeof PluginAction.Install | typeof PluginAction.Remove | typeof PluginAction.Enable | typeof PluginAction.Disable;
 
 export type MenuAction = ChangeAction | typeof PluginAction.List;

@@ -16,7 +16,8 @@ export function loadHealthStatus(): HealthStatus {
   const healthFile = getHealthFile();
   if (!existsSync(healthFile)) return emptyStatus();
   try {
-    return JSON.parse(readFileSync(healthFile, "utf-8")) as HealthStatus;
+    const status = JSON.parse(readFileSync(healthFile, "utf-8")) as HealthStatus | null;
+    return Array.isArray(status?.issues) ? status : emptyStatus();
   } catch {
     return emptyStatus();
   }

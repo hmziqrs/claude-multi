@@ -174,7 +174,7 @@ claude-multi plugins <action> [args]
 | `enable <instance> <plugin-key>...`          | Enable one or more plugins for an instance. A bare plugin ID means the official marketplace |
 | `disable <instance> <plugin-key>...`         | Disable one or more plugins                                                                 |
 | `install <instance> <plugin-id>...`          | Copy plugins from `~/.claude` into the instance. Full-manual only                           |
-| `remove <instance> <plugin-id>...`           | Remove installed plugins. Full-manual only                                                  |
+| `remove <instance> <plugin-id>...`           | Remove installed plugins after you confirm, or at once with `--force`. Full-manual only     |
 | `copy <instance>`                            | Copy the enabled plugin map from `~/.claude/settings.json` into one instance                |
 | `list-defaults`                              | List plugins available in `~/.claude`, with category and MCP badges                         |
 | `list-installed [instance]`                  | List plugin files installed in one instance, or in every instance                           |

@@ -98,7 +98,7 @@ It does not copy plugin files, and there is no instance-to-instance form. Use `p
 claude-multi plugins remove deepseek some-plugin
 ```
 
-Removal works only in `full-manual` mode. claude-multi renames the plugin directory to a temporary `.removing` path, deletes it, and restores it if the delete fails. It also removes the plugin from `installed_plugins.json`.
+Removal works only in `full-manual` mode. claude-multi asks before it removes anything, so a script has to pass `--force`. It then renames the plugin directory to a temporary `.removing` path, deletes it, and restores it if the delete fails. It also removes the plugin from `installed_plugins.json`.
 
 ## Collision detection
 

@@ -1,4 +1,5 @@
 import chalk from "chalk";
+import prompts from "prompts";
 import { exitWithCode, failWith, failWithHint, requireInstance } from "@/commands/shared";
 import {
   copySelectedPlugins,
@@ -63,22 +64,37 @@ export async function installPlugins(instanceName: string, pluginIds: string[]):
   print(chalk.green(`✓ Installed ${selections.length} plugin(s) to '${instanceName}'`));
 }
 
-export async function removePlugins(instanceName: string, pluginIds: string[]): Promise<void> {
+async function confirmRemoval(instanceName: string, pluginIds: string[]): Promise<boolean> {
+  if (!process.stdin.isTTY) failWithHint("✗ Confirmation required", "Pass --force to remove without a prompt");
+  const { confirmed } = await prompts({
+    type: "confirm",
+    name: "confirmed",
+    message: `Remove ${pluginIds.join(", ")} from '${instanceName}'?`,
+    initial: false,
+  });
+  return Boolean(confirmed);
+}
+
+export async function removePlugins(instanceName: string, pluginIds: string[], force: boolean): Promise<void> {
   const instance = await requireNamedInstance(instanceName, REMOVE_USAGE);
   requireIsolatedPlugins(instance.configDir);
   if (pluginIds.length === 0) failWithHint("✗ No plugins specified", REMOVE_USAGE);
 
   const installed = new Map(listInstancePlugins(instance.configDir).map((plugin) => [plugin.id, plugin]));
-  for (const id of pluginIds) {
-    const plugin = installed.get(id);
-    if (!plugin) {
-      printError(chalk.red(`✗ Plugin '${id}' not installed in '${instanceName}'`));
-      continue;
+  const unknown = pluginIds.filter((id) => !installed.has(id));
+  for (const id of unknown) printError(chalk.red(`✗ Plugin '${id}' not installed in '${instanceName}'`));
+
+  const known = pluginIds.flatMap((id) => installed.get(id) ?? []);
+  const knownIds = known.map((plugin) => plugin.id);
+  if (known.length > 0 && !force && !(await confirmRemoval(instanceName, knownIds))) {
+    print(chalk.gray("Removal cancelled."));
+  } else {
+    for (const { id, category } of known) {
+      await removeSinglePlugin(instance.configDir, id, category);
+      print(chalk.green(`✓ Removed plugin '${id}' from '${instanceName}'`));
     }
-    await removeSinglePlugin(instance.configDir, id, plugin.category);
-    print(chalk.green(`✓ Removed plugin '${id}' from '${instanceName}'`));
   }
-  if (!pluginIds.every((id) => installed.has(id))) exitWithCode(1);
+  if (unknown.length > 0) exitWithCode(1);
 }
 
 export async function checkPluginCollisions(instanceName: string, pluginIds: string[]): Promise<void> {

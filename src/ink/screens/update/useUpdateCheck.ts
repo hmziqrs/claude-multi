@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApp, useInput } from "ink";
 import { useMessage } from "@/ink/hooks/useMessage";
+import { print } from "@/output";
 import {
   checkForClaudeMultiUpdates,
   upgradeClaudeMulti,
@@ -76,21 +77,31 @@ function useVersionCheck() {
   };
 }
 
+function useInstaller() {
+  const { suspendTerminal } = useApp();
+  return async (target: UpdateTarget, install: () => void) => {
+    print(`Updating ${TARGET_LABELS[target]}...`);
+    await suspendTerminal(install);
+  };
+}
+
 function useUpdater(check: ReturnType<typeof useVersionCheck>) {
   const [updatingTarget, setUpdatingTarget] = useState<UpdateTarget | null>(null);
   const { claudeInfo, setMultiInfo, setClaudeInfo, setStep, setSuccess, setError } = check;
+  const runInstaller = useInstaller();
 
   const updateMulti = async () => {
-    upgradeClaudeMulti();
+    await runInstaller("multi", upgradeClaudeMulti);
+    process.exitCode = 0;
     setSuccess(`${TARGET_LABELS.multi} updated successfully`);
     const updated = await checkForClaudeMultiUpdates();
     setMultiInfo(updated);
     if (updated.latest) setSuccess(`claude-multi updated to v${updated.latest}`);
   };
 
-  const updateClaude = () => {
+  const updateClaude = async () => {
     const before = claudeInfo?.current ?? null;
-    updateClaudeCode();
+    await runInstaller("claude", updateClaudeCode);
     const current = getClaudeCodeVersion();
     setClaudeInfo({ current });
     setSuccess(claudeUpdateMessage(before, current));
@@ -101,8 +112,9 @@ function useUpdater(check: ReturnType<typeof useVersionCheck>) {
     setStep("updating");
     try {
       if (target === "multi") await updateMulti();
-      else updateClaude();
+      else await updateClaude();
     } catch (err) {
+      if (target === "multi") process.exitCode = 1;
       setError(`${TARGET_LABELS[target]}: ${err instanceof Error ? err.message : "Update failed"}`);
     }
     setUpdatingTarget(null);
@@ -119,7 +131,7 @@ export function useUpdateCheck(onBack: () => void) {
 
   useInput((input, key) => {
     if (key.escape && check.step === "result") onBack();
-    else if (input === "q") exit();
+    else if (input === "q" && check.step !== "updating") exit();
   });
 
   return { ...check, ...updater };

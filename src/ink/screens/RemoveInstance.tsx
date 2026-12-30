@@ -72,10 +72,13 @@ function useRemoveFlow(onBack: () => void) {
     setSelected(null);
   };
 
-  useNavigation(() => {
-    if (step === "confirm") cancel();
-    else onBack();
-  });
+  useNavigation(
+    () => {
+      if (step === "confirm") cancel();
+      else onBack();
+    },
+    { isActive: step !== "removing" },
+  );
 
   const select = (name: string) => {
     const instance = instances.find((i) => i.name === name);
@@ -126,7 +129,7 @@ export const RemoveInstance: FC<{ onBack: () => void }> = ({ onBack }) => {
           <Text dimColor>To delete config: rm -rf {selected.configDir}</Text>
         </Box>
       )}
-      <QuitHint />
+      {step !== "removing" && <QuitHint />}
     </ScreenFrame>
   );
 };

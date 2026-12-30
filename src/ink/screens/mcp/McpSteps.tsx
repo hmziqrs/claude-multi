@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from "react";
 import { Box, Text } from "ink";
-import { Select, TextInput } from "@inkjs/ui";
+import { ConfirmInput, Select, TextInput } from "@inkjs/ui";
 import { InstanceSelectMenu } from "@/ink/components/InstanceSelectMenu";
 import { StatusBar } from "@/ink/components/StatusBar";
 import { McpAction } from "@/constants";
@@ -77,10 +77,21 @@ const RemoveStep: StepView = ({ wizard }) => (
     <Select
       options={wizard.mcpSources.map((s) => ({ label: s.name, value: s.name }))}
       visibleOptionCount={Math.min(wizard.mcpSources.length, 10)}
-      onChange={wizard.removeServer}
+      onChange={wizard.askToRemove}
     />
   </Prompted>
 );
+
+const ConfirmRemoveStep: StepView = ({ wizard }) => (
+  <Box flexDirection="column" gap={1}>
+    <Text bold color="red">
+      Remove MCP server '{wizard.pendingServer}' from '{wizard.selectedInstance}'?
+    </Text>
+    <ConfirmInput defaultChoice="cancel" onConfirm={wizard.confirmRemoval} onCancel={wizard.cancelRemoval} />
+  </Box>
+);
+
+const RemovingStep: StepView = () => <Text dimColor>Removing…</Text>;
 
 const DoneStep: StepView = ({ wizard }) =>
   wizard.success ? <StatusBar message={wizard.success} type="success" /> : null;
@@ -95,5 +106,7 @@ export const MCP_STEP_VIEWS: Record<McpStep, StepView> = {
   "add-name": AddNameStep,
   "add-config": AddConfigStep,
   "remove-select": RemoveStep,
+  "confirm-remove": ConfirmRemoveStep,
+  removing: RemovingStep,
   done: DoneStep,
 };

@@ -5,7 +5,11 @@ import { showDefaultPlugins, showEnabledPlugins, showInstalledPlugins } from "@/
 import { failWithHint, runGuarded } from "@/commands/shared";
 import { PluginAction } from "@/constants";
 
-type PluginHandler = (instanceName: string, pluginIds: string[]) => void | Promise<void>;
+interface PluginOptions {
+  force?: boolean;
+}
+
+type PluginHandler = (instanceName: string, pluginIds: string[], options: PluginOptions) => void | Promise<void>;
 
 const HANDLERS: Record<PluginAction, PluginHandler> = {
   [PluginAction.List]: showEnabledPlugins,
@@ -13,7 +17,7 @@ const HANDLERS: Record<PluginAction, PluginHandler> = {
   [PluginAction.Disable]: (instanceName, pluginIds) => setPluginsEnabled(instanceName, pluginIds, false),
   [PluginAction.Copy]: copyDefaultPlugins,
   [PluginAction.Install]: installPlugins,
-  [PluginAction.Remove]: removePlugins,
+  [PluginAction.Remove]: (instanceName, pluginIds, { force }) => removePlugins(instanceName, pluginIds, Boolean(force)),
   [PluginAction.ListDefaults]: showDefaultPlugins,
   [PluginAction.ListInstalled]: showInstalledPlugins,
   [PluginAction.CheckCollisions]: checkPluginCollisions,
@@ -23,14 +27,19 @@ function isPluginAction(action: string): action is PluginAction {
   return Object.values<string>(PluginAction).includes(action);
 }
 
-function pluginsCommand(action: string, instanceName: string, pluginIds: string[]): void | Promise<void> {
+function pluginsCommand(
+  action: string,
+  instanceName: string,
+  pluginIds: string[],
+  options: PluginOptions,
+): void | Promise<void> {
   if (!isPluginAction(action)) {
     failWithHint(
       `✗ Unknown action: ${action}`,
       "Available actions: list, enable, disable, copy, install, remove, list-defaults, list-installed, check-collisions",
     );
   }
-  return HANDLERS[action](instanceName, pluginIds);
+  return HANDLERS[action](instanceName, pluginIds, options);
 }
 
 export function registerPlugins(program: Command): void {
@@ -44,7 +53,8 @@ export function registerPlugins(program: Command): void {
     )
     .argument("[instance]", "Instance name (for list/enable/disable/install/remove)", "")
     .argument("[plugins...]", "Plugin IDs", [])
-    .action((action: string, instanceName: string, pluginIds: string[]) =>
-      runGuarded(() => pluginsCommand(action, instanceName, pluginIds)),
+    .option("-f, --force", "Skip the confirmation prompt of remove")
+    .action((action: string, instanceName: string, pluginIds: string[], options: PluginOptions) =>
+      runGuarded(() => pluginsCommand(action, instanceName, pluginIds, options)),
     );
 }

@@ -17,6 +17,8 @@ export type McpStep =
   | "add-name"
   | "add-config"
   | "remove-select"
+  | "confirm-remove"
+  | "removing"
   | "done";
 
 interface McpState {
@@ -26,6 +28,7 @@ interface McpState {
   sourceInstance: string | null;
   mcpSources: McpSource[];
   customName: string;
+  pendingServer: string;
 }
 
 const INITIAL_STATE: McpState = {
@@ -35,6 +38,7 @@ const INITIAL_STATE: McpState = {
   sourceInstance: null,
   mcpSources: [],
   customName: "",
+  pendingServer: "",
 };
 
 const BACK_STEPS: Partial<Record<McpStep, McpStep>> = {
@@ -45,6 +49,7 @@ const BACK_STEPS: Partial<Record<McpStep, McpStep>> = {
   "add-name": "action",
   "add-config": "add-name",
   "select-target": "select-source",
+  "confirm-remove": "remove-select",
 };
 
 function patchState(state: McpState, patch: Partial<McpState>): McpState {
@@ -60,7 +65,7 @@ interface ServerChangeContext {
 }
 
 function serverChanges({ state, findInstance, update, finish, failTo }: ServerChangeContext) {
-  const { selectedInstance, sourceInstance, customName } = state;
+  const { selectedInstance, sourceInstance, customName, pendingServer } = state;
 
   const submitConfig = async (value: string) => {
     if (!selectedInstance) return;
@@ -75,12 +80,13 @@ function serverChanges({ state, findInstance, update, finish, failTo }: ServerCh
     }
   };
 
-  const removeServer = async (serverName: string) => {
+  const removeServer = async () => {
     const instance = findInstance(selectedInstance);
     if (!instance) return;
+    update({ step: "removing" });
     try {
-      await removeCustomMcpServer(instance.configDir, serverName);
-      finish(`Removed custom MCP server '${serverName}' from '${selectedInstance}'`);
+      await removeCustomMcpServer(instance.configDir, pendingServer);
+      finish(`Removed custom MCP server '${pendingServer}' from '${selectedInstance}'`);
     } catch (err: unknown) {
       failTo("action", err);
     }
@@ -100,7 +106,9 @@ function serverChanges({ state, findInstance, update, finish, failTo }: ServerCh
 
   return {
     submitConfig: (value: string) => void submitConfig(value),
-    removeServer: (name: string) => void removeServer(name),
+    confirmRemoval: () => void removeServer(),
+    askToRemove: (name: string) => update({ pendingServer: name, step: "confirm-remove" }),
+    cancelRemoval: () => update({ step: "remove-select" }),
     copyTo: (name: string) => void copyTo(name),
   };
 }
@@ -117,7 +125,7 @@ export function useMcpWizard(onBack: () => void) {
       if (previous) update({ step: previous });
       else onBack();
     },
-    { allowQuit: step !== "add-name" && step !== "add-config" },
+    { allowQuit: step !== "add-name" && step !== "add-config", isActive: step !== "removing" },
   );
 
   const findInstance = (name: string | null) => instances.find((i) => i.name === name);

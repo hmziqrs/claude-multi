@@ -83,6 +83,22 @@ const PickerStep: StepView = ({ wizard }) => {
   );
 };
 
+const ConfirmRemoveStep: StepView = ({ wizard }) => (
+  <Box flexDirection="column" gap={1}>
+    <Text bold color="red">
+      Remove {wizard.pendingIds.length} plugin(s) from '{wizard.selectedInstance}'?
+    </Text>
+    <Box flexDirection="column" marginLeft={2}>
+      {wizard.pendingIds.map((id) => (
+        <Text key={id}>{id}</Text>
+      ))}
+    </Box>
+    <ConfirmInput defaultChoice="cancel" onConfirm={wizard.confirmRemoval} onCancel={wizard.cancelRemoval} />
+  </Box>
+);
+
+const RemovingStep: StepView = () => <Text dimColor>Removing…</Text>;
+
 const PluginListStep: StepView = ({ wizard }) => (
   <Box flexDirection="column" gap={1}>
     <Text bold>
@@ -106,6 +122,8 @@ export const PLUGIN_STEP_VIEWS: Record<PluginStep, StepView> = {
   action: ActionStep,
   "select-instance": SelectInstanceStep,
   "select-plugins": PickerStep,
+  "confirm-remove": ConfirmRemoveStep,
+  removing: RemovingStep,
   "symlink-warning": SymlinkWarningStep,
   "plugin-list": PluginListStep,
   done: DoneStep,

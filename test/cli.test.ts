@@ -306,7 +306,7 @@ describe("cli", () => {
       const plugin = join(home, ".claude-pruned", "plugins/marketplaces/claude-plugins-official/plugins/known");
       mkdirSync(plugin, { recursive: true });
 
-      const { exitCode, stderr } = run("plugins", "remove", "pruned", "unknown", "known");
+      const { exitCode, stderr } = run("plugins", "remove", "pruned", "unknown", "known", "--force");
 
       expect(exitCode).toBe(1);
       expect(stderr).toContain("Plugin 'unknown' not installed in 'pruned'");
@@ -314,6 +314,40 @@ describe("cli", () => {
       expect(run("remove", "pruned", "--force").exitCode).toBe(0);
     },
     SPAWN_TIMEOUT_MS * 3,
+  );
+
+  test(
+    "plugins remove asks first and keeps the plugin without a yes",
+    () => {
+      expect(run("add", "guarded", "--skip-prompts").exitCode).toBe(0);
+      const plugin = join(home, ".claude-guarded", "plugins/marketplaces/claude-plugins-official/plugins/known");
+      mkdirSync(plugin, { recursive: true });
+
+      const unattended = run("plugins", "remove", "guarded", "known");
+      expect(unattended.exitCode).toBe(1);
+      expect(unattended.stderr).toContain("Confirmation required");
+      expect(existsSync(plugin)).toBe(true);
+
+      const preload = join(home, "decline-removal.ts");
+      writeFileSync(
+        preload,
+        `import prompts from ${JSON.stringify(Bun.resolveSync("prompts", import.meta.dir))};
+process.stdin.isTTY = true;
+prompts.inject([false]);
+`,
+      );
+      const declined = Bun.spawnSync(
+        [process.execPath, "--preload", preload, CLI, "plugins", "remove", "guarded", "known"],
+        { env, cwd: home },
+      );
+      expect(declined.stdout.toString()).toContain("Removal cancelled.");
+      expect(existsSync(plugin)).toBe(true);
+
+      expect(run("plugins", "remove", "guarded", "known", "--force").exitCode).toBe(0);
+      expect(existsSync(plugin)).toBe(false);
+      expect(run("remove", "guarded", "--force").exitCode).toBe(0);
+    },
+    SPAWN_TIMEOUT_MS * 5,
   );
 
   test(

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import type { Instance, MigrationMeta } from "@/config";
+import { toMessage } from "@/errors";
 import {
   runHealthChecks,
   loadHealthStatus,
@@ -8,6 +9,22 @@ import {
   dismissAllIssues as dismissAllIssuesAction,
   type HealthIssue,
 } from "@/health";
+
+function checkFailedIssue(err: unknown): HealthIssue {
+  return {
+    id: "health-check-failed",
+    severity: "error",
+    category: "config",
+    title: "Health check failed",
+    message: toMessage(err),
+    detail: null,
+    instanceName: null,
+    timestamp: new Date().toISOString(),
+    dismissed: false,
+    resolved: false,
+    resolutionHint: "Run 'claude-multi doctor' to see the error, or press r to retry",
+  };
+}
 
 function withPreviousDismissals(found: HealthIssue[]): HealthIssue[] {
   const dismissedIds = new Set(
@@ -28,9 +45,15 @@ export function useHealthCheck(
 
   const runChecks = useCallback(() => {
     if (!enabled) return;
+    let merged: HealthIssue[];
     try {
-      const merged = withPreviousDismissals(runHealthChecks(instances, migrationStatus, instanceMigrationsPending));
-      setIssues(merged.filter((i) => !i.resolved && !i.dismissed));
+      merged = withPreviousDismissals(runHealthChecks(instances, migrationStatus, instanceMigrationsPending));
+    } catch (err: unknown) {
+      setIssues([checkFailedIssue(err)]);
+      return;
+    }
+    setIssues(merged.filter((i) => !i.resolved && !i.dismissed));
+    try {
       saveHealthStatus({ lastChecked: new Date().toISOString(), issues: merged });
     } catch {}
   }, [instances, migrationStatus, instanceMigrationsPending, enabled]);

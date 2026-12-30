@@ -5,11 +5,25 @@ import { toMessage } from "@/errors";
 import { useConfig } from "@/ink/hooks/useConfig";
 import { useMessage } from "@/ink/hooks/useMessage";
 import { useNavigation } from "@/ink/hooks/useNavigation";
-import { applyPluginChange, loadPlugins, type MenuAction } from "./actions";
+import { applyPluginChange, loadPlugins, type ChangeAction, type MenuAction } from "./actions";
 
-export type PluginStep = "action" | "select-instance" | "select-plugins" | "symlink-warning" | "plugin-list" | "done";
+export type PluginStep =
+  | "action"
+  | "select-instance"
+  | "select-plugins"
+  | "confirm-remove"
+  | "removing"
+  | "symlink-warning"
+  | "plugin-list"
+  | "done";
 
-const STEPS_UNDER_MENU: PluginStep[] = ["select-instance", "select-plugins", "plugin-list", "symlink-warning"];
+const BACK_STEPS: Partial<Record<PluginStep, PluginStep>> = {
+  "select-instance": "action",
+  "select-plugins": "action",
+  "plugin-list": "action",
+  "symlink-warning": "action",
+  "confirm-remove": "select-plugins",
+};
 
 export function usePluginWizard(onBack: () => void) {
   const { instances, reload } = useConfig();
@@ -17,12 +31,17 @@ export function usePluginWizard(onBack: () => void) {
   const [action, setAction] = useState<MenuAction | null>(null);
   const [selectedInstance, setSelectedInstance] = useState<string | null>(null);
   const [plugins, setPlugins] = useState<PluginInfo[]>([]);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
   const { error, setError, success, setSuccess } = useMessage();
 
-  useNavigation(() => {
-    if (STEPS_UNDER_MENU.includes(step)) setStep("action");
-    else onBack();
-  });
+  useNavigation(
+    () => {
+      const previous = BACK_STEPS[step];
+      if (previous) setStep(previous);
+      else onBack();
+    },
+    { isActive: step !== "removing" },
+  );
 
   const findInstance = (name: string) => instances.find((i) => i.name === name);
 
@@ -61,22 +80,34 @@ export function usePluginWizard(onBack: () => void) {
     openPlugins(action, instance.configDir);
   };
 
-  const submit = async (selectedIds: string[]) => {
-    if (!selectedInstance || !action || action === PluginAction.List) return;
-    const instance = findInstance(selectedInstance);
+  const apply = async (chosen: ChangeAction, selectedIds: string[]) => {
+    const instance = selectedInstance ? findInstance(selectedInstance) : undefined;
     if (!instance) return;
-    if (selectedIds.length === 0) {
-      failToMenu("Select at least one plugin.");
-      return;
-    }
     try {
-      const change = { configDir: instance.configDir, instanceName: selectedInstance, selectedIds, plugins };
-      setSuccess(await applyPluginChange(action, change));
+      const change = { configDir: instance.configDir, instanceName: instance.name, selectedIds, plugins };
+      setSuccess(await applyPluginChange(chosen, change));
       await reload();
       setStep("done");
     } catch (err: unknown) {
       failToMenu(toMessage(err));
     }
+  };
+
+  const submit = (selectedIds: string[]) => {
+    if (!action || action === PluginAction.List) return;
+    if (selectedIds.length === 0) {
+      failToMenu("Select at least one plugin.");
+    } else if (action === PluginAction.Remove) {
+      setPendingIds(selectedIds);
+      setStep("confirm-remove");
+    } else {
+      void apply(action, selectedIds);
+    }
+  };
+
+  const confirmRemoval = () => {
+    setStep("removing");
+    void apply(PluginAction.Remove, pendingIds);
   };
 
   return {
@@ -85,11 +116,14 @@ export function usePluginWizard(onBack: () => void) {
     action,
     selectedInstance,
     plugins,
+    pendingIds,
     error,
     success,
     chooseAction,
     selectInstance,
-    submit: (selectedIds: string[]) => void submit(selectedIds),
+    submit,
+    confirmRemoval,
+    cancelRemoval: () => setStep("select-plugins"),
     returnToMenu: () => setStep("action"),
   };
 }

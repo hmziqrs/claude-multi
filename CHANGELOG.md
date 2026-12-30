@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `opencode-go` template uses `minimax-m4` for sonnet. Run `claude-multi doctor fix` to update an existing instance.
 - `claude-multi mcp copy` takes `<source> <target>`.
+- `claude-multi plugins remove` asks for confirmation unless you pass `--force`. Without a terminal it exits 1 and asks for the flag, so scripts need `--force`.
+- The terminal UI asks for confirmation before it removes plugins or an MCP server.
 - Subcommands start faster, because the terminal UI is a separate file that loads only when it opens.
 
 ### Fixed
@@ -62,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The PATH hint after `claude-multi add` names the directory of the wrapper, and no longer prints shell commands on Windows.
 - A `claude --version` that hangs no longer blocks claude-multi for more than 10 seconds.
 - A corrupt `installed_plugins.json` now stops a plugin install or removal with an error that names the file. It was previously overwritten.
+- The health screen reports a check that could not run. It previously said all systems were healthy.
+- Updating claude-multi or Claude Code from the terminal UI gives the installer the whole terminal, then redraws the screen with the result.
+- Esc and `q` do nothing while the terminal UI removes an instance, plugins or an MCP server.
+- A failed self-update in the terminal UI exits 1 when you quit.
 
 ## [0.16.0] - 2026-12-11
 

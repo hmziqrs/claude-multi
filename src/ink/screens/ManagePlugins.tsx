@@ -16,7 +16,7 @@ export const ManagePlugins: FC<{ onBack: () => void }> = ({ onBack }) => {
     <ScreenFrame title={TITLE}>
       {wizard.error && <StatusBar message={wizard.error} type="error" />}
       <StepView wizard={wizard} />
-      <QuitHint />
+      {wizard.step !== "removing" && <QuitHint />}
     </ScreenFrame>
   );
 };
