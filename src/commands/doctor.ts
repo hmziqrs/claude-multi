@@ -2,9 +2,9 @@ import chalk from "chalk";
 import type { Command } from "commander";
 import prompts from "prompts";
 import { failWith, failWithHint, runGuarded } from "@/commands/shared";
-import { listInstances, loadConfig, retryFailedMigration, saveConfigAtomic, type Instance } from "@/config";
+import { listInstances, loadConfig, migrateStoredInstances, retryFailedMigration, type Instance } from "@/config";
 import { fixWrapperVersions, runHealthChecks, type HealthIssue } from "@/health";
-import { getMigrationStatus, needsInstanceMigration, runInstanceMigrations } from "@/migration";
+import { getMigrationStatus, needsInstanceMigration } from "@/migration";
 import { print, printError } from "@/output";
 import { getClaudeMultiVersion } from "@/version";
 import { tryGetClaudePath } from "@/wrapper";
@@ -50,13 +50,12 @@ async function offerInstanceMigrations(): Promise<boolean> {
   });
   if (!response.confirm) return true;
 
-  const migrated = await runInstanceMigrations(config);
-  if (needsInstanceMigration(migrated)) {
+  const migratedCount = await migrateStoredInstances();
+  if (migratedCount === null) {
     printError(chalk.red("✗ Migrations did not finish. Another claude-multi process may be running them."));
     return false;
   }
-  await saveConfigAtomic(migrated);
-  print(chalk.green(`✓ Migrated ${config.instances.length} instance(s) to v${currentVersion}`));
+  print(chalk.green(`✓ Migrated ${migratedCount} instance(s) to v${currentVersion}`));
   return true;
 }
 

@@ -286,25 +286,77 @@ describe("Migration", () => {
     });
   });
 
-  describe("Lock mechanism", () => {
-    test("prevents concurrent migration", async () => {
-      const { runMigration } = await import("@/migration");
+  describe("Concurrent processes", () => {
+    const registry = () => join(testDir, ".claude-multi", "config.json");
+    const instance = (name: string) => ({
+      name,
+      configDir: join(testDir, `.claude-${name}`),
+      binaryPath: join(testDir, "bin", name),
+      createdAt: new Date().toISOString(),
+      createdWithVersion: getClaudeMultiVersion(),
+    });
 
-      const cmDir = join(testDir, ".claude-multi");
-      mkdirSync(cmDir, { recursive: true });
+    beforeEach(async () => {
+      const { setTestConfigDir } = await import("@/config");
+      setTestConfigDir(join(testDir, ".claude-multi"));
+      mkdirSync(join(testDir, ".claude-multi"), { recursive: true });
+    });
 
-      const lockFile = join(cmDir, ".migration.lock");
-      writeFileSync(
-        lockFile,
-        JSON.stringify({
-          pid: process.pid,
-          startedAt: new Date().toISOString(),
-        }),
-      );
+    afterEach(async () => {
+      const { clearTestConfigDir } = await import("@/config");
+      clearTestConfigDir();
+    });
 
-      const config = makeConfig();
-      const result = runMigration(config);
-      expect(result.version).toBe("1.0.0");
+    const lockFile = () => join(testDir, ".claude-multi", ".migration.lock");
+    const holdLock = () =>
+      writeFileSync(lockFile(), JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }));
+
+    test("a load during another process's migration leaves the registry file as it was", async () => {
+      const onDisk = JSON.stringify(makeConfig({ instances: [{ ...instance("old"), createdWithVersion: "" }] }));
+      writeFileSync(registry(), onDisk);
+      holdLock();
+
+      const { loadConfig } = await import("@/config");
+      const loaded = await loadConfig();
+
+      expect(loaded.version).toBe("1.0.0");
+      expect(readFileSync(registry(), "utf-8")).toBe(onDisk);
+      expect(existsSync(join(testDir, ".claude-multi", "backups"))).toBe(false);
+    });
+
+    test("a retry during another process's migration reports the lock and writes nothing", async () => {
+      const failed = makeConfig({ migrationMeta: { migrationStatus: "failed" } });
+      const onDisk = JSON.stringify({ ...failed, instances: [instance("old")] });
+      writeFileSync(registry(), onDisk);
+      holdLock();
+      const { retryFailedMigration, migrateStoredInstances } = await import("@/config");
+
+      expect(await retryFailedMigration()).toBe("locked");
+      expect(await migrateStoredInstances()).toBeNull();
+      expect(readFileSync(registry(), "utf-8")).toBe(onDisk);
+    });
+
+    test("instance migrations keep an instance added after the registry was first read", async () => {
+      const { loadConfig, migrateStoredInstances } = await import("@/config");
+      writeFileSync(registry(), JSON.stringify({ version: "2.0.0", instances: [instance("first")] }));
+      await loadConfig();
+      writeFileSync(registry(), JSON.stringify({ version: "2.0.0", instances: [instance("first"), instance("late")] }));
+
+      expect(await migrateStoredInstances()).toBe(2);
+      expect((await loadConfig()).instances.map((entry) => entry.name)).toEqual(["first", "late"]);
+      expect(existsSync(lockFile())).toBe(false);
+    });
+
+    test("backup folders stay inside the backup for an unsafe instance name", async () => {
+      const { createBackup } = await import("@/migration");
+      const unsafe = { ...instance("unsafe"), name: "../../../../escaped" };
+      mkdirSync(unsafe.configDir, { recursive: true });
+      writeFileSync(join(unsafe.configDir, "settings.json"), "{}");
+
+      const backup = createBackup(makeConfig({ instances: [unsafe] }));
+
+      expect(existsSync(join(testDir, "escaped"))).toBe(false);
+      expect(readdirSync(join(backup, "instances"))).toEqual(["_instance-0"]);
     });
   });
 

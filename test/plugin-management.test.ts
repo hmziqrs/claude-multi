@@ -1,4 +1,5 @@
-import { describe, test, expect, beforeAll, afterAll, beforeEach, afterEach } from "bun:test";
+import { describe, test, expect, beforeAll, afterAll, beforeEach, afterEach, spyOn } from "bun:test";
+import * as fs from "node:fs";
 import {
   chmodSync,
   mkdtempSync,
@@ -445,6 +446,26 @@ describe("Plugin install safety", () => {
       await expect(copySinglePlugin(instanceDir, "kept", "external")).rejects.toThrow();
     } finally {
       chmodSync(pluginsDir, 0o700);
+    }
+
+    expect(readFileSync(join(installedDir("kept"), "local.txt"), "utf-8")).toBe("mine");
+    expect(readdirSync(join(installedDir("kept"), ".."))).toEqual(["kept"]);
+  });
+
+  test("a failed rename during reinstall leaves no staging folder behind", async () => {
+    addPlugin("kept");
+    await copySinglePlugin(instanceDir, "kept", "external");
+    writeFileSync(join(installedDir("kept"), "local.txt"), "mine");
+    const rename = fs.renameSync;
+    const spy = spyOn(fs, "renameSync").mockImplementation((from, to) => {
+      if (String(to).endsWith(".previous")) throw new Error("rename refused");
+      rename(from, to);
+    });
+
+    try {
+      await expect(copySinglePlugin(instanceDir, "kept", "external")).rejects.toThrow("rename refused");
+    } finally {
+      spy.mockRestore();
     }
 
     expect(readFileSync(join(installedDir("kept"), "local.txt"), "utf-8")).toBe("mine");

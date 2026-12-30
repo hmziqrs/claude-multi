@@ -75,16 +75,20 @@ async function stagePluginFiles(source: string, target: string): Promise<string>
 async function replacePluginFiles(source: string, target: string, register: () => Promise<void>): Promise<void> {
   const staging = await stagePluginFiles(source, target);
   const previous = `${target}.previous`;
-  rmSync(previous, { force: true, recursive: true });
   const replacesInstall = lstatSafe(target) !== null;
-  if (replacesInstall) renameSync(target, previous);
+  let setAside = false;
   try {
+    rmSync(previous, { force: true, recursive: true });
+    if (replacesInstall) {
+      renameSync(target, previous);
+      setAside = true;
+    }
     renameSync(staging, target);
     await register();
   } catch (err) {
     rmSync(staging, { force: true, recursive: true });
-    rmSync(target, { force: true, recursive: true });
-    if (replacesInstall) restoreStagedPlugin(previous, target);
+    if (!replacesInstall || setAside) rmSync(target, { force: true, recursive: true });
+    if (setAside) restoreStagedPlugin(previous, target);
     throw err;
   }
   rmSync(previous, { force: true, recursive: true });

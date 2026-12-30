@@ -2,7 +2,6 @@ import type { Config, MigrationMeta } from "@/config";
 import { MigrationStatus } from "@/constants";
 import { toMessage } from "@/errors";
 import { createBackup } from "./backup";
-import { createLock, releaseLock } from "./lock";
 import { CONFIG_VERSION, storedSchemaVersion } from "./versions";
 
 export function needsMigration(config: Config): boolean {
@@ -34,7 +33,6 @@ function failedMeta(err: unknown, fromVersion: string): MigrationMeta {
 
 export function runMigration(config: Config): Config {
   if (!needsMigration(config)) return config;
-  if (!createLock()) return config;
 
   const fromVersion = storedSchemaVersion(config);
 
@@ -52,8 +50,6 @@ export function runMigration(config: Config): Config {
   } catch (err: unknown) {
     config.migrationMeta = failedMeta(err, fromVersion);
     throw err;
-  } finally {
-    releaseLock();
   }
 }
 

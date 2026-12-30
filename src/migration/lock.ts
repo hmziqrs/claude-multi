@@ -53,7 +53,7 @@ function writeExclusively(path: string, payload: string): boolean {
   }
 }
 
-export function createLock(): boolean {
+function createLock(): boolean {
   const lockFile = getLockFile();
   const lockDir = dirname(lockFile);
   if (!existsSync(lockDir)) mkdirSync(lockDir, { recursive: true });
@@ -70,8 +70,17 @@ export function createLock(): boolean {
   return false;
 }
 
-export function releaseLock(): void {
+function releaseLock(): void {
   try {
     rmSync(getLockFile(), { force: true });
   } catch {}
+}
+
+export async function withMigrationLock<T>(run: () => Promise<T>): Promise<T | null> {
+  if (!createLock()) return null;
+  try {
+    return await run();
+  } finally {
+    releaseLock();
+  }
 }

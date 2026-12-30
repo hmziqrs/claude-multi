@@ -68,6 +68,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updating claude-multi or Claude Code from the terminal UI gives the installer the whole terminal, then redraws the screen with the result.
 - Esc and `q` do nothing while the terminal UI removes an instance, plugins or an MCP server.
 - A failed self-update in the terminal UI exits 1 when you quit.
+- A plugin reinstall that cannot move the installed copy aside no longer leaves a `.installing` folder.
+- Two claude-multi processes that migrate at the same time no longer overwrite each other's `config.json`.
+- Migration backups stay inside the backup directory when an instance name in `config.json` contains path separators or `..`.
 
 ## [0.16.0] - 2026-12-11
 

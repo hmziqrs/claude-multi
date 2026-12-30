@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:f
 import { join } from "node:path";
 import type { Config, Instance } from "@/config";
 import { getConfigFile } from "@/config/location";
+import { isSafeInstanceName } from "@/config/names";
 import { getBaseDir } from "@/paths";
 import { CONFIG_VERSION, storedSchemaVersion } from "./versions";
 
@@ -12,10 +13,10 @@ function getBackupDir(): string {
 }
 
 function copyInstanceSettings(instances: Instance[], targetDir: string): void {
-  for (const inst of instances) {
+  for (const [index, inst] of instances.entries()) {
     const settingsFile = join(inst.configDir, "settings.json");
     if (!existsSync(settingsFile)) continue;
-    const instDir = join(targetDir, inst.name);
+    const instDir = join(targetDir, isSafeInstanceName(inst.name) ? inst.name : `_instance-${index}`);
     mkdirSync(instDir, { recursive: true });
     copyFileSync(settingsFile, join(instDir, "settings.json"));
   }

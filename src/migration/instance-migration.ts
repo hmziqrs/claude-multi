@@ -3,7 +3,6 @@ import type { Config } from "@/config";
 import { getClaudeMultiVersion } from "@/version";
 import { createBackup } from "./backup";
 import { INSTANCE_MIGRATIONS } from "./instance-steps";
-import { createLock, releaseLock } from "./lock";
 import { hasProviderEnvDrift, syncInstanceEnv } from "./provider-env";
 
 function storedInstanceVersion(config: Config): string {
@@ -59,18 +58,12 @@ export async function runInstanceMigrations(config: Config): Promise<Config> {
     return config;
   }
 
-  if (!createLock()) return config;
+  createBackup(config);
 
-  try {
-    createBackup(config);
+  const currentVersion = getClaudeMultiVersion();
+  await applyPendingMigrations(config, currentVersion);
+  repairProviderEnvDrift(config);
 
-    const currentVersion = getClaudeMultiVersion();
-    await applyPendingMigrations(config, currentVersion);
-    repairProviderEnvDrift(config);
-
-    config.instanceMigrationVersion = currentVersion;
-    return config;
-  } finally {
-    releaseLock();
-  }
+  config.instanceMigrationVersion = currentVersion;
+  return config;
 }

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { loadConfig, retryFailedMigration, saveConfigAtomic, type Instance } from "@/config";
+import { loadConfig, migrateStoredInstances, retryFailedMigration, type Instance } from "@/config";
 import { toMessage } from "@/errors";
 import { fixWrapperVersions } from "@/health";
 import type { DoctorOutcome } from "@/ink/screens/DoctorResult";
-import { needsInstanceMigration, runInstanceMigrations } from "@/migration";
+import { needsInstanceMigration } from "@/migration";
 import { tryGetClaudePath } from "@/wrapper";
 
 const MIGRATIONS_UNFINISHED = "Migrations did not finish. Another claude-multi process may be running them.";
@@ -16,10 +16,8 @@ async function migrateInstances(): Promise<MigrationOutcome> {
     if ((await retryFailedMigration()) === "locked") return unfinished;
     const config = await loadConfig();
     if (!needsInstanceMigration(config)) return { migratedCount: 0, problems: [] };
-    const migrated = await runInstanceMigrations(config);
-    if (needsInstanceMigration(migrated)) return unfinished;
-    await saveConfigAtomic(migrated);
-    return { migratedCount: config.instances.length, problems: [] };
+    const migratedCount = await migrateStoredInstances();
+    return migratedCount === null ? unfinished : { migratedCount, problems: [] };
   } catch (err: unknown) {
     return { migratedCount: 0, problems: [`Migration failed: ${toMessage(err)}`] };
   }

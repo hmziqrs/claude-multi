@@ -70,13 +70,23 @@ function backfillCreatedWithVersion(config: Config, version: string): boolean {
   return backfilled;
 }
 
-async function upgradeConfig(stored: Config): Promise<Config> {
+async function upgradeStoredConfig(): Promise<Config> {
   const { needsMigration, runMigration, LEGACY_INSTANCE_VERSION } = await import("@/migration");
+  const stored = await readConfigFile();
   const config = needsMigration(stored) ? await migrateAndSave(stored, runMigration) : stored;
   if (backfillCreatedWithVersion(config, LEGACY_INSTANCE_VERSION)) {
     await saveConfigAtomic(config);
   }
   return config;
+}
+
+async function upgradeConfig(stored: Config): Promise<Config> {
+  const { needsMigration, withMigrationLock, LEGACY_INSTANCE_VERSION } = await import("@/migration");
+  if (!needsMigration(stored) && stored.instances.every((instance) => instance.createdWithVersion)) return stored;
+  const upgraded = await withMigrationLock(upgradeStoredConfig);
+  if (upgraded) return upgraded;
+  backfillCreatedWithVersion(stored, LEGACY_INSTANCE_VERSION);
+  return stored;
 }
 
 export async function loadConfig(): Promise<Config> {
@@ -86,10 +96,22 @@ export async function loadConfig(): Promise<Config> {
 }
 
 export async function retryFailedMigration(): Promise<"not-needed" | "completed" | "locked"> {
-  const { clearMigrationFailure, needsMigration } = await import("@/migration");
+  const { clearMigrationFailure, runMigration, withMigrationLock } = await import("@/migration");
   const config = await loadConfig();
   if (config.migrationMeta?.migrationStatus !== MigrationStatus.Failed) return "not-needed";
 
-  await saveConfigAtomic(clearMigrationFailure(config));
-  return needsMigration(await loadConfig()) ? "locked" : "completed";
+  const retried = await withMigrationLock(async () =>
+    migrateAndSave(clearMigrationFailure(await readConfigFile()), runMigration),
+  );
+  return retried ? "completed" : "locked";
+}
+
+export async function migrateStoredInstances(): Promise<number | null> {
+  const { needsInstanceMigration, runInstanceMigrations, withMigrationLock } = await import("@/migration");
+  return withMigrationLock(async () => {
+    const config = await runInstanceMigrations(await readConfigFile());
+    if (needsInstanceMigration(config)) return null;
+    await saveConfigAtomic(config);
+    return config.instances.length;
+  });
 }

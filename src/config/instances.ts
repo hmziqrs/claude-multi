@@ -1,15 +1,14 @@
 import { resolve } from "node:path";
 import { canConvertSyncMode, SyncMode } from "@/constants";
 import { ClaudeMultiError, ErrorCode } from "@/errors";
+import { isSafeInstanceName } from "./names";
 import { loadConfig, saveConfigAtomic } from "./store";
 import { halfSyncPluginsAndSkills, syncPluginsAndSkills, unsyncPluginsAndSkills } from "./sync";
 import { getSyncMode, syncModeLabel } from "./sync-mode";
 import type { Instance } from "./types";
 
-const SAFE_INSTANCE_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
-
 function validateInstanceName(name: string): void {
-  if (!name || !SAFE_INSTANCE_NAME_RE.test(name) || name.includes("..")) {
+  if (!isSafeInstanceName(name)) {
     throw new ClaudeMultiError(
       ErrorCode.INVALID_INPUT,
       `Invalid instance name '${name}'. Use letters, numbers, hyphens, underscores, or dots (no path separators or '..').`,
