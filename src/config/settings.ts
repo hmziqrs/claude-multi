@@ -25,7 +25,7 @@ export async function readClaudeSettings(configDir: string): Promise<ClaudeSetti
   }
 }
 
-async function readSettingsForUpdate(configDir: string): Promise<ClaudeSettings> {
+export async function readSettingsForUpdate(configDir: string): Promise<ClaudeSettings> {
   const settingsFile = join(configDir, "settings.json");
   if (!existsSync(settingsFile)) return {};
   try {
@@ -73,13 +73,12 @@ export function listAvailablePlugins(): Promise<Record<string, boolean> | null> 
 }
 
 export async function copySettingsFromDefault(targetConfigDir: string): Promise<void> {
-  const sourceSettings = join(getDefaultClaudeDir(), "settings.json");
-  if (!existsSync(sourceSettings)) {
+  const defaultDir = getDefaultClaudeDir();
+  if (!existsSync(join(defaultDir, "settings.json"))) {
     throw new ClaudeMultiError(ErrorCode.DEFAULT_SETTINGS_NOT_FOUND, "Default Claude settings.json not found");
   }
 
-  const content = await readFile(sourceSettings, "utf-8");
-  const settings = JSON.parse(content) as Record<string, unknown>;
+  const settings: Record<string, unknown> = { ...(await readSettingsForUpdate(defaultDir)) };
   const safeSettings: Record<string, unknown> = {};
   for (const key of SECRET_FREE_SETTINGS_KEYS) {
     if (settings[key] !== undefined) safeSettings[key] = settings[key];

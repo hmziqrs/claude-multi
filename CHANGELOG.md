@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migration backups contain the config file when `CLAUDE_MULTI_HOME` is set.
 - `claude-multi fix-symlinks <name>` fails when no instance has that name.
 - A failed update of claude-multi prints the reason.
+- `add` names the file when a `settings.json` it has to read is corrupt.
 - In the terminal UI, a failed add keeps its error on screen, and you can retry with the same name.
 - Removing the last instance in the terminal UI shows the success message.
 - A corrupt `installed_plugins.json` now stops a plugin install or removal with an error that names the file. It was previously overwritten.

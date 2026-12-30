@@ -1,5 +1,4 @@
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { ClaudeMultiError, ErrorCode, toMessage } from "@/errors";
@@ -11,6 +10,7 @@ import {
 } from "@/templates";
 import { writeJsonFileAtomic } from "@/util/json-file";
 import { ensureDir } from "./fs";
+import { readSettingsForUpdate } from "./settings";
 import { loadConfig, saveConfigAtomic } from "./store";
 import type { Instance } from "./types";
 
@@ -43,10 +43,7 @@ export async function initializeInstanceState(configDir: string): Promise<void> 
 export async function mergeProviderEnv(configDir: string, template: ProviderTemplate, apiKey: string): Promise<void> {
   const settingsFile = join(configDir, "settings.json");
 
-  let existing: Record<string, unknown> = {};
-  if (existsSync(settingsFile)) {
-    existing = JSON.parse(await readFile(settingsFile, "utf-8")) as Record<string, unknown>;
-  }
+  const existing: Record<string, unknown> = { ...(await readSettingsForUpdate(configDir)) };
 
   const env = (existing.env as Record<string, string> | undefined) ?? {};
   const templateSettings = applyProviderTemplate(template, apiKey) as { env: Record<string, string> };
