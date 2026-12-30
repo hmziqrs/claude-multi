@@ -42,7 +42,7 @@ Instances share the Claude Code executable, not its state. Upgrading Claude Code
 
 All 20 templates match the current model lists. Every template except `openrouter` maps `ANTHROPIC_DEFAULT_FABLE_MODEL` to its primary model, and the effort-capable templates set `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT=1`. Qwen coverage differs by plan, not by endpoint. The `qwen` template maps Qwen4-Max, Qwen3.7-Plus, and Qwen3.8-Flash. The `qwen-coding` template uses Qwen3.7-Plus in every slot because the Coding Plan does not include Qwen4-Max, Qwen3.8-Max, or Qwen3.8-Flash.
 
-Run `claude-multi doctor check` after upgrading claude-multi. It reports pending instance migrations, and `claude-multi doctor fix` refreshes model slots and known legacy defaults. Your API keys and values you changed yourself survive.
+Run `claude-multi doctor check` after upgrading claude-multi. It reports pending instance migrations, and `claude-multi doctor fix` refreshes model slots and known legacy defaults. Your API keys and custom tuning values survive.
 
 ## What is isolated per instance
 

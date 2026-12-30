@@ -129,7 +129,7 @@ Legacy `on`/`off` still work with `auto-sync` (`on` maps to `auto`, `off` maps t
 
 Conversions are one-way: `auto` to `half-manual` to `full-manual`. claude-multi rejects upgrades because reconciling directories that have diverged is a data-loss problem. The TUI Sync Mode screen shows the current mode and which downgrades are available, plus a **Force re-sync** option that rebuilds symlinks without changing the mode.
 
-In `auto` and `half-manual` modes, `plugins install` and `plugins remove` are blocked. Both operate on real files, and both modes use symlinks. Switch to `full-manual` first.
+In `auto` and `half-manual` modes, `plugins install` and `plugins remove` are blocked when plugins are symlinked. Both operate on real files, and both modes use symlinks. Switch to `full-manual` first.
 
 If symlinks break because you moved or deleted `~/.claude`, repair them with `claude-multi fix-symlinks`.
 
@@ -168,21 +168,21 @@ All plugin commands use the `plugins` subcommand:
 claude-multi plugins <action> [args]
 ```
 
-| Action                                       | Description                                                                               |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `list [instance]`                            | List enabled plugins. With no instance, shows the default setup and every instance        |
-| `enable <instance> <plugin-key>...`          | Enable one or more plugins for an instance. Use the full `plugin-id@marketplace-name` key |
-| `disable <instance> <plugin-key>...`         | Disable one or more plugins                                                               |
-| `install <instance> <plugin-id>...`          | Copy plugins from `~/.claude` into the instance. Full-manual only                         |
-| `remove <instance> <plugin-id>...`           | Remove installed plugins. Full-manual only                                                |
-| `copy <instance>`                            | Copy the enabled plugin map from `~/.claude/settings.json` into one instance              |
-| `list-defaults`                              | List plugins available in `~/.claude`, with category and MCP badges                       |
-| `list-installed [instance]`                  | List plugin files installed in one instance, or in every instance                         |
-| `check-collisions <instance> <plugin-id>...` | Check whether the named plugins register MCP server names already in use                  |
+| Action                                       | Description                                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `list [instance]`                            | List enabled plugins. With no instance, shows the default setup and every instance          |
+| `enable <instance> <plugin-key>...`          | Enable one or more plugins for an instance. A bare plugin ID means the official marketplace |
+| `disable <instance> <plugin-key>...`         | Disable one or more plugins                                                                 |
+| `install <instance> <plugin-id>...`          | Copy plugins from `~/.claude` into the instance. Full-manual only                           |
+| `remove <instance> <plugin-id>...`           | Remove installed plugins. Full-manual only                                                  |
+| `copy <instance>`                            | Copy the enabled plugin map from `~/.claude/settings.json` into one instance                |
+| `list-defaults`                              | List plugins available in `~/.claude`, with category and MCP badges                         |
+| `list-installed [instance]`                  | List plugin files installed in one instance, or in every instance                           |
+| `check-collisions <instance> <plugin-id>...` | Check whether the named plugins register MCP server names already in use                    |
 
 `plugins copy` takes one instance name. It reads `enabledPlugins` from `~/.claude/settings.json` and writes that map into the instance's `settings.json`. It does not copy plugin files. Use `plugins install` for files, or `plugins copy` for the enable/disable list.
 
-Claude Code stores plugin keys as `plugin-id@marketplace-name`. `enable` and `disable` take that full key, while `install` and `remove` take the bare plugin ID. Plugins from the official marketplace use `@claude-plugins-official`.
+Claude Code stores plugin keys as `plugin-id@marketplace-name`. `enable` and `disable` take that full key or a bare ID from the official marketplace, while `install` and `remove` take the bare plugin ID. Plugins from the official marketplace use `@claude-plugins-official`.
 
 `plugins install` refuses to run while a Claude Code session is open on that instance. Close the session first.
 

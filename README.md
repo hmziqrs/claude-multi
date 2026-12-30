@@ -50,7 +50,7 @@ claude-multi
 Pick **Add new instance**, then give it a name, a provider template and an API key. You get a `claude-<name>` command that runs Claude Code with its own config in `~/.claude-<name>/`.
 
 - If the menu shows a `!` health hint, press `!` to see the problem and fix it.
-- After you update claude-multi, run `claude-multi doctor check` to see provider template changes and `claude-multi doctor fix` to apply them. `doctor fix` backs up `settings.json` first and keeps values you changed yourself.
+- After you update claude-multi, run `claude-multi doctor check` to see provider template changes and `claude-multi doctor fix` to apply them. `doctor fix` backs up `settings.json` first and keeps your API key and custom tuning values.
 
 ## Providers
 

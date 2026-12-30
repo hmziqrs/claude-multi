@@ -80,7 +80,7 @@ claude-multi plugins enable deepseek some-plugin@claude-plugins-official
 claude-multi plugins disable deepseek some-plugin@claude-plugins-official
 ```
 
-Claude Code stores plugin keys in `plugin-id@marketplace-name` form. Plugins from the official marketplace use `@claude-plugins-official`. Pass the full key to `enable` and `disable`; `install` and `remove` take the bare plugin ID.
+Claude Code stores plugin keys in `plugin-id@marketplace-name` form. Plugins from the official marketplace use `@claude-plugins-official`. `enable` and `disable` take the full key, and add that suffix when you pass a bare ID. `install` and `remove` take the bare plugin ID.
 
 ## Copying the enabled plugin list
 
@@ -245,7 +245,7 @@ Or close the instance and add the entry to the `mcpServers` block of `~/.claude-
 
 MCP servers load when a Claude Code session starts. Save the file, then start the instance.
 
-claude-multi 0.16.0 and older wrote servers to `settings.json`, which Claude Code does not read for MCP servers. Move that `mcpServers` block to `.claude.json`.
+claude-multi 0.16.0 and older wrote servers to `settings.json` or `mcp.json`, which Claude Code does not read. Move that `mcpServers` block to `.claude.json`.
 
 ### End-to-end: add a server and check it
 

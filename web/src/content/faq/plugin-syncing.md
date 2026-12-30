@@ -5,14 +5,13 @@ category: "Plugins & MCP"
 order: 6
 ---
 
-Auto-sync symlinks each instance's `plugins/` and `skills/` directories to your primary `~/.claude`, so you install or update a plugin once and every synced instance sees it. Toggle it per instance:
+Auto-sync symlinks each instance's `plugins/` and `skills/` directories to your primary `~/.claude`, so you install or update a plugin once and every synced instance sees it. Turn it off for one instance with:
 
 ```sh
-claude-multi auto-sync deepseek on
 claude-multi auto-sync deepseek off
 ```
 
-`on` maps to auto-sync. `off` maps to full-manual.
+This converts the instance to full-manual, and `auto-sync deepseek on` cannot convert it back.
 
 If a symlink breaks after you move `~/.claude`, restore the directory if needed, then repair it with:
 

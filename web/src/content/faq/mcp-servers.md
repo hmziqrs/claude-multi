@@ -15,6 +15,6 @@ With no arguments, `mcp copy` asks for the source and target instances.
 
 When you create an instance through the TUI, the Copy Options step can bring MCP configs over from your default Claude Code install. The CLI equivalent is `--copy-mcp`.
 
-MCP configs live in the `mcpServers` block of `~/.claude-<name>/.claude.json`, where Claude Code keeps user-scope servers. claude-multi 0.16.0 and older wrote them to `settings.json`, which Claude Code does not read for MCP servers.
+MCP configs live in the `mcpServers` block of `~/.claude-<name>/.claude.json`, where Claude Code keeps user-scope servers. claude-multi 0.16.0 and older wrote them to `settings.json` or `mcp.json`, which Claude Code does not read.
 
 The [plugins and MCP guide](/docs/plugins-mcp/) covers setup details and edge cases. The implementation is in [src/config/](https://github.com/hmziqrs/claude-multi/tree/master/src/config).

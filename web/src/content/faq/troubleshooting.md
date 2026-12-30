@@ -11,7 +11,7 @@ claude-multi has a health monitor. Press `!` in the TUI when the warning banner 
 claude-multi doctor check
 ```
 
-It reports missing config directories, deleted wrapper scripts, broken symlinks, corrupted `settings.json`, and failed migrations, each with a suggested fix. It does not change anything unless you run `claude-multi doctor fix`.
+It reports missing config directories, deleted wrapper scripts, broken symlinks, corrupted `settings.json`, and failed migrations, each with a suggested fix. It repairs nothing until you run `claude-multi doctor fix`.
 
 Broken symlinks are a common problem. Repair them across every instance:
 
