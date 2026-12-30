@@ -18,7 +18,9 @@
     "brand:check:source": "bunx --bun hmziq-brand check --no-html",
     "i18n:check": "bunx --bun hmziq-brand i18n --project project.inlang --outdir src/paraglide --strict",
     "doctor": "bunx --bun hmziq-brand doctor",
-    "indexnow": "bun indexnow.ts"
+    "indexnow": "bun indexnow.ts",
+    "deploy": "cf deploy ./dist",
+    "deploy:dry": "cf deploy ./dist --dry-run"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -35,6 +37,7 @@
     "@hmziqrs/brand-check": "0.7.1",
     "@inlang/paraglide-js": "3.5.1",
     "@resvg/resvg-js": "2.6.2",
+    "cf": "1.1.0",
     "pagefind": "^1.6.0",
     "playwright": "^1.66.1",
     "typescript": "npm:tsrs@7.1.0"
